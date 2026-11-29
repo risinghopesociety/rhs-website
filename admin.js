@@ -481,20 +481,38 @@ function previewLogo(input){
   });
 }
 
-function previewSignature(input){
+// Save one or two settings fields straight away (so nothing depends on remembering to press "Save Settings")
+function saveFieldsNow(fields){
+  return RHS.saveNGOSettings(fields).then(()=>{ loadNGOSettings(); });
+}
+
+async function previewSignature(input){
   const file = input.files && input.files[0];
   if(!file) return;
+  if(!window.RHS){ showMsg("adminSettingsMsg","Still connecting... please try again in a moment.","error"); input.value=""; return; }
   const preview = document.getElementById("currentSignaturePreview");
-  const localUrl = URL.createObjectURL(file);
-  if(preview){ preview.src = localUrl; preview.style.display = "block"; }
-  if(!window.RHS){ return; }
+  showMsg("adminSettingsMsg","Cleaning signature...","");
+  let ready = file;
+  try {
+    ready = window.RHSSig ? await RHSSig.clean(file) : file;      // removes paper background, crops, fits
+  } catch(e) {
+    input.value = "";
+    showMsg("adminSettingsMsg", e && e.message === "empty"
+      ? "⚠️ No signature found in this picture. Use a clear photo or scan of the signature (dark pen on plain paper)."
+      : "⚠️ This file could not be read. Please use a JPG or PNG picture.", "error");
+    return;
+  }
+  if(preview){ preview.src = URL.createObjectURL(ready); preview.style.display = "block"; }
   showMsg("adminSettingsMsg","Uploading signature...","");
-  RHS.uploadImage(file, "rhs/settings").then(url=>{
-    __pendingSignatureUrl = url;
-    showMsg("adminSettingsMsg","✅ Signature uploaded. Click 'Save Settings' to apply.","success");
-  }).catch(()=>{
-    showMsg("adminSettingsMsg","⚠️ Signature upload failed. Please try again.","error");
-  });
+  try {
+    const url = await RHS.uploadImage(ready, "rhs/settings");
+    await saveFieldsNow({ presidentSignatureUrl: url });
+    __pendingSignatureUrl = null;
+    showMsg("adminSettingsMsg","✅ Signature uploaded and saved. It now appears on the membership card (front and back) and the Charity Ledger.","success");
+  } catch(e) {
+    showMsg("adminSettingsMsg","⚠️ Signature upload failed. Please check the internet and try again.","error");
+  }
+  input.value = "";
 }
 
 function previewStamp(input){
@@ -504,26 +522,28 @@ function previewStamp(input){
   if(preview) preview.src = URL.createObjectURL(file);
   if(!window.RHS){ return; }
   showMsg("adminSettingsMsg","Uploading stamp...","");
-  RHS.uploadImage(file, "rhs/settings").then(url=>{
-    __pendingStampUrl = url;
-    showMsg("adminSettingsMsg","✅ Stamp uploaded. Click 'Save Settings' to apply.","success");
-  }).catch(()=>{
-    showMsg("adminSettingsMsg","⚠️ Stamp upload failed. Please try again.","error");
-  });
+  RHS.uploadImage(file, "rhs/settings")
+    .then(url => saveFieldsNow({ stampUrl: url }))
+    .then(()=>{ __pendingStampUrl = null; showMsg("adminSettingsMsg","✅ Stamp uploaded and saved. It is used on the Charity Ledger.","success"); })
+    .catch(()=>{ showMsg("adminSettingsMsg","⚠️ Stamp upload failed. Please try again.","error"); });
 }
 
 function removeStamp(){
-  __pendingStampUrl = "";
+  if(!window.RHS) return;
   const preview = document.getElementById("currentStampPreview");
   if(preview) preview.src = "images/stamp.png";
-  showMsg("adminSettingsMsg","The default stamp will be used after you click Save Settings.","");
+  saveFieldsNow({ stampUrl: "" })
+    .then(()=>showMsg("adminSettingsMsg","Default stamp is in use now.","success"))
+    .catch(()=>showMsg("adminSettingsMsg","⚠️ Could not save. Please try again.","error"));
 }
 
 function removeSignature(){
-  __pendingSignatureUrl = "";
+  if(!window.RHS) return;
   const preview = document.getElementById("currentSignaturePreview");
   if(preview){ preview.src=""; preview.style.display="none"; }
-  showMsg("adminSettingsMsg","Signature will be removed on next Save.","");
+  saveFieldsNow({ presidentSignatureUrl: "" })
+    .then(()=>showMsg("adminSettingsMsg","Signature removed.","success"))
+    .catch(()=>showMsg("adminSettingsMsg","⚠️ Could not remove the signature. Please try again.","error"));
 }
 
 // ====== SAVE ADMIN SETTINGS ======

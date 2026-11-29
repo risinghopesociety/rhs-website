@@ -422,7 +422,7 @@
       T(g, "Remarks", 64, top + 7, { font: `700 11px ${SANS}`, color: CRIM2, ls: 2.86, upper: true });
       lines.forEach((ln, i) => T(g, ln, 64, top + 17 + lh * i + lh / 2, { font, color: INK }));
     }
-    if (im.sig) fitImg(g, im.sig, 722, 461, 240, 44, "contain");
+    if (im.sig) fitImg(g, im.sig, 717, 428, 250, 76, "contain");
     g.fillStyle = INK; g.fillRect(712, 509, 260, 1.6);
     T(g, "AUTHORIZED SIGNATURE", 842, 525, { font: `700 11px ${SANS}`, color: SUB, ls: 2.2, align: "center" });
 
@@ -496,7 +496,7 @@
     T(g, "this membership online", 831, 447.5, { font: `400 15px ${SANS}`, color: SUB, align: "center" });
 
     drawSeal(g, 470, 462, 92);
-    if (im.sig) fitImg(g, im.sig, 38, 496, 260, 46, "contain", "left");
+    if (im.sig) fitImg(g, im.sig, 38, 460, 280, 82, "contain", "left");
     g.fillStyle = INK; g.fillRect(38, 546, 290, 1.6);
     T(g, "AUTHORIZED SIGNATORY", 38, 562, { font: `700 11px ${SANS}`, color: SUB, ls: 2.2 });
     T(g, "ISSUED", 973, 495, { font: `700 11px ${SANS}`, color: LAB, ls: 2.86, align: "right" });
