@@ -1098,7 +1098,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
           }
           if (donResult) {
-            donResult.innerHTML = `
+            donResult.innerHTML = (window.RHSLedger && window.RHSLedger.screenHTML) ? window.RHSLedger.screenHTML(window.__ledgerData) : `
               <div id="ledgerContent" style="border:2px solid #E7DFD2;border-radius:12px;overflow:hidden;background:#fff;font-family:Georgia,serif">
                 <div style="background:#222222;padding:18px 24px;display:flex;align-items:center">
                   <img src="${logoSrc}" style="width:50px;height:50px;border-radius:50%;object-fit:contain;background:#fff;padding:4px;border:2px solid rgba(255,255,255,0.3);flex-shrink:0">

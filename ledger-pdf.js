@@ -322,5 +322,58 @@
     });
   }
 
-  window.RHSLedger = { download: download, buildPagesHTML: buildPagesHTML, _words: words, _paginate: paginate };
+  /* ---------- on-screen ledger (website) — same scheme as the PDF ---------- */
+  var STATUS = {
+    ACTIVE: "#1fa35a", EXPIRED: "#e07b2a", BANNED: "#d9483a"
+  };
+  function screenHTML(data) {
+    var ctx = build(data), m = ctx.m, n = ctx.ngo;
+    var donations = data.donations || [];
+    var status = String(m.status || "—").toUpperCase(), dot = STATUS[status] || "#d9a21b";
+    var rows = donations.map(function (d, i) {
+      var val = d.daysAdded ? "+" + d.daysAdded + " days · till " + esc(d.validUpto || "—") : "—";
+      return '<tr><td class="mu">' + (i + 1) + '</td><td>' + esc(d.date || "—") + '</td><td>' + esc(d.paymentMethod || d.method || "Cash") + '</td>' +
+        '<td class="r amt">' + esc(num(d.amount)) + '</td><td class="r">' + esc(num(d.runningTotal)) + '</td><td class="mu">' + val + '</td></tr>';
+    }).join("");
+    if (!rows) rows = '<tr><td colspan="6" class="lg-empty">No charity records found.</td></tr>';
+    var photo = ctx.photo
+      ? '<img class="lg-photo" src="' + esc(ctx.photo) + '" alt="">'
+      : '<div class="lg-photo"><i class="fa-solid fa-user"></i></div>';
+    return '<div id="ledgerContent" class="lg">' +
+      '<div class="lg-top"></div><div class="lg-in">' +
+        '<div class="lg-letter">' +
+          '<img class="lg-logo" src="' + esc(ctx.logo) + '" alt="">' +
+          '<div class="lg-org"><h3>' + esc(n.name || "Rising Hope Society") + '</h3><p>' + esc(n.address || "") + '</p></div>' +
+          '<div class="lg-doc">CHARITY DONATION LEDGER<span>' + esc(ctx.generated) + '</span></div>' +
+        '</div><div class="lg-rule"></div>' +
+        '<div class="lg-title"><h4>Charity Donation Statement</h4><small>' + esc(ctx.period) + '</small></div>' +
+        '<div class="lg-member">' + photo + '<div class="lg-mgrid">' +
+          '<div><div class="lg-k">Member name</div><div class="lg-v">' + esc(m.fullName || "—") + '</div></div>' +
+          '<div><div class="lg-k">Registration no.</div><div class="lg-v">' + esc(m.registrationNo || "—") + '</div></div>' +
+          '<div><div class="lg-k">Membership type</div><div class="lg-v">' + esc(m.membershipType || "Member") + '</div></div>' +
+          '<div><div class="lg-k">CNIC</div><div class="lg-v">' + esc(maskCnic(m.cnic)) + '</div></div>' +
+          '<div><div class="lg-k">Valid upto</div><div class="lg-v">' + esc(m.validUpto || "—") + '</div></div>' +
+          '<div><div class="lg-k">Status</div><div class="lg-v"><span class="lg-chip"><i style="background:' + dot + '"></i><span>' + esc(status) + '</span></span></div></div>' +
+        '</div></div>' +
+        '<div class="lg-sum">' +
+          '<div class="lg-box main"><div class="lg-k">Total charity donated</div><div class="lg-big">' + esc(money(ctx.total)) + '</div></div>' +
+          '<div class="lg-box"><div class="lg-k">Donations</div><div class="lg-mid">' + ctx.count + '</div><div class="lg-sub">recorded</div></div>' +
+          '<div class="lg-box"><div class="lg-k">Last donation</div><div class="lg-mid">' + esc(ctx.lastDate) + '</div><div class="lg-sub">' + esc(ctx.lastAmt) + '</div></div>' +
+        '</div>' +
+        '<div class="lg-tw"><table class="lg-table"><thead><tr><th>#</th><th>Date</th><th>Method</th><th class="r">Amount</th><th class="r">Running total</th><th>Membership validity</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="lg-total"><span>Total charity donated (' + ctx.count + (ctx.count === 1 ? ' donation' : ' donations') + ')</span><span>' + esc(money(ctx.total)) + '</span></div>' +
+        '<div class="lg-words"><b>AMOUNT IN WORDS</b>Rupees ' + esc(words(ctx.total)) + ' only.</div>' +
+        '<p class="lg-note">Computer-generated statement of the charity donations recorded by ' + esc(n.name || "Rising Hope Society") + '. Download the PDF for the official copy with signature and stamp.</p>' +
+      '</div>' +
+      '<div class="lg-actions" data-ledger-actions>' +
+        '<button class="btn btn-primary" onclick="printLedger(this)"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>' +
+        '<button class="btn btn-ghost" onclick="window.closeLedger()"><i class="fa-solid fa-rotate-left"></i> Search Again</button>' +
+        '<button class="btn btn-ghost" onclick="hideMemberSection()"><i class="fa-solid fa-arrow-left"></i> Back to Portal</button>' +
+      '</div>' +
+      '<div class="lg-foot">' + esc(n.name || "") + (n.phone ? ' · ' + esc(n.phone) : '') + (n.email ? ' · ' + esc(n.email) : '') + '</div>' +
+    '</div>';
+  }
+
+  window.RHSLedger = { download: download, buildPagesHTML: buildPagesHTML, screenHTML: screenHTML, _words: words, _paginate: paginate };
+
 })();
