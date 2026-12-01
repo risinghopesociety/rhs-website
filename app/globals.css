@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/wght.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource/noto-nastaliq-urdu/400.css";
+@import "@fontsource/noto-nastaliq-urdu/700.css";
+
+/* Rising Hope Society — design tokens.
+   Palette is taken from the society's own emblem: navy, field green, wheat gold. */
+@theme {
+  --color-paper: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-wash: #eaf1f8;
+  --color-ink: #0e2347;
+  --color-ink-soft: #3b4a66;
+  --color-muted: #6b7890;
+  --color-line: #dbe3ee;
+  --color-green: #3d7a2a;
+  --color-green-deep: #2c5c1e;
+  --color-green-wash: #e8f2e3;
+  --color-gold: #e9a21b;
+  --color-gold-deep: #b97a06;
+  --color-gold-wash: #fdf1d6;
+  --color-danger: #b42318;
+
+  --font-display: "Fraunces Variable", "Noto Nastaliq Urdu", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Noto Nastaliq Urdu", system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink-soft);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Urdu needs more vertical room for Nastaliq and reads better with less tracking */
+:lang(ur) body, html:lang(ur) body { line-height: 2.1; letter-spacing: 0; }
+:lang(ur) h1, :lang(ur) h2, :lang(ur) h3 { line-height: 1.7; letter-spacing: 0; font-family: "Noto Nastaliq Urdu", serif; }
+
+h1, h2, h3 { font-family: var(--font-display); color: var(--color-ink); letter-spacing: -0.015em; line-height: 1.1; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; border-radius: 6px; }
+}
+
+@layer components {
+  .container-x { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+}
+
+/* One orchestrated moment: the sun rises behind the hero once on load. */
+@keyframes sunrise {
+  from { transform: translateY(38%) scale(0.92); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+.sun-rise { animation: sunrise 1.6s var(--ease-out-soft) 0.1s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sun-rise { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Urdu (Nastaliq) needs extra vertical room. Kept outside any layer so it wins over size utilities. */
+html:lang(ur) :is(h1, h2, h3) { line-height: 1.8 !important; }
+html:lang(ur) h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem) !important; }
+html:lang(ur) :is(p, li, figcaption) { line-height: 2.1 !important; }
+html:lang(ur) :is(h2) { font-size: clamp(1.9rem, 3.6vw, 2.9rem) !important; }
+html:lang(ur) header a[aria-label] > span > span { line-height: 1.9 !important; }
