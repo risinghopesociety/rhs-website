@@ -1,0 +1,130 @@
+"use server";
+
+import type { FormState } from "@/lib/action-types";
+import { dobToIso, effectiveStatus, isoToDmy } from "@/lib/format";
+import { F, msgDuplicateMember, msgRegistered } from "@/lib/forms-i18n";
+import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, pick } from "@/lib/forms-server";
+import { t } from "@/lib/i18n";
+import { deleteObject, putPrivate, r2Configured, sniffImage } from "@/lib/r2";
+import { lookupSchema, memberSchema } from "@/lib/schemas";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyTurnstile } from "@/lib/turnstile";
+
+const MAX_PHOTO = 2 * 1024 * 1024;
+const FIELDS = ["cnic", "dob", "fullName", "fatherName", "gender", "profession", "mobile", "email", "province", "membershipType", "address"];
+
+export async function registerMemberAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const lang = langOf(fd);
+  const err = (key: keyof typeof F): FormState => ({ status: "error", message: t(F[key], lang) });
+  if (isBot(fd)) return { status: "ok", message: "" };
+
+  const parsed = memberSchema.safeParse(pick(fd, FIELDS));
+  const errors = parsed.success ? {} : localizeErrors(parsed.error, lang);
+
+  // Photo: required, real image bytes, small.
+  const file = fd.get("photo");
+  let photo: { bytes: Uint8Array; ext: string; mime: string } | null = null;
+  if (file instanceof File && file.size > 0 && file.size <= MAX_PHOTO) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const kind = sniffImage(bytes);
+    if (kind) photo = { bytes, ...kind };
+  }
+  if (!photo) errors.photo = t(F.e_photo, lang);
+  if (!parsed.success || !photo) return { status: "error", errors };
+
+  if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null))) return err("e_human");
+
+  const db = createAdminClient();
+  if (!db || !r2Configured()) {
+    console.error("registerMember: Supabase or R2 is not configured");
+    return err("e_server");
+  }
+  const m = parsed.data;
+  const contact = await contactOf();
+
+  // Already registered?
+  const existing = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
+  if (existing.error) return err("e_server");
+  if (existing.data) {
+    return { status: "error", message: msgDuplicateMember(lang, m.fullName, existing.data.registration_no, contact), data: { duplicate: "1" } };
+  }
+
+  const now = new Date();
+  const prefix = `RHS-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
+  const num = await db.rpc("next_number", { p_prefix: prefix });
+  if (num.error || typeof num.data !== "string") return err("e_server");
+  const regNo = num.data;
+
+  const key = `members/${regNo}.${photo.ext}`;
+  try {
+    await putPrivate(key, photo.bytes, photo.mime);
+  } catch (e) {
+    console.error("registerMember: R2 upload failed", e);
+    return err("e_server");
+  }
+
+  const ins = await db.from("members").insert({
+    registration_no: regNo,
+    cnic: m.cnic,
+    dob: dobToIso(m.dob),
+    full_name: m.fullName,
+    father_name: m.fatherName,
+    gender: m.gender,
+    profession: m.profession,
+    email: m.email || null,
+    mobile: m.mobile,
+    province: m.province,
+    address: m.address,
+    membership_type: m.membershipType,
+    photo_url: key,
+  });
+  if (ins.error) {
+    await deleteObject(key);
+    if (isUniqueViolation(ins.error)) {
+      const again = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
+      if (again.data) return { status: "error", message: msgDuplicateMember(lang, m.fullName, again.data.registration_no, contact) };
+    }
+    console.error("registerMember: insert failed", ins.error.message);
+    return err("e_server");
+  }
+  return { status: "ok", message: msgRegistered(lang, m.fullName, regNo, contact), data: { regNo } };
+}
+
+/** Public lookup by CNIC + date of birth. Returns only non-sensitive fields (no photo, address, phone or email). */
+export async function verifyMemberAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const lang = langOf(fd);
+  const err = (key: keyof typeof F): FormState => ({ status: "error", message: t(F[key], lang) });
+  const parsed = lookupSchema.safeParse(pick(fd, ["cnic", "dob"]));
+  if (!parsed.success) return { status: "error", errors: localizeErrors(parsed.error, lang) };
+  if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null))) return err("e_human");
+
+  const db = createAdminClient();
+  if (!db) return err("e_server");
+  const { cnic, dob } = parsed.data;
+
+  const res = await db
+    .from("members")
+    .select("registration_no, full_name, membership_type, status, valid_upto")
+    .eq("cnic", cnic)
+    .eq("dob", dobToIso(dob))
+    .maybeSingle();
+  if (res.error) return err("e_server");
+  if (!res.data) return err("e_notfound"); // same answer whether the CNIC or the date was wrong
+
+  const don = await db.from("charity_donations").select("donated_on, amount").eq("cnic", cnic).order("donated_on", { ascending: false });
+  if (don.error) return err("e_server");
+  const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount) }));
+
+  return {
+    status: "ok",
+    member: {
+      regNo: res.data.registration_no,
+      name: res.data.full_name,
+      membership: res.data.membership_type,
+      status: effectiveStatus(res.data.status, res.data.valid_upto),
+      validUpto: isoToDmy(res.data.valid_upto),
+      donations,
+      total: donations.reduce((s, d) => s + d.amount, 0),
+    },
+  };
+}
