@@ -21,7 +21,7 @@ while visitors are still served from cache (this is what keeps 10,000+ visitors/
    If you used an extra folder, set Vercel → Project → Settings → General → **Root Directory** to that folder.
 2. **Vercel:** Framework Preset must be **Next.js** (`vercel.json` forces it). Clear any *Output Directory* override. An old static-site project that is
    still on "Other" serves only `public/` and answers `404 NOT_FOUND` for every page.
-3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, in that order.
+3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, in that order.
 4. **Supabase → Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Create each staff user yourself (Authentication → Users → Add user).
    A new account has *no role* and sees nothing until you give it one:
    ```sql
@@ -52,9 +52,18 @@ It was run against a local PostgreSQL 16 with stand-ins for Supabase's roles.
 Uploads: only JPG, PNG, WebP (up to 10 MB) and MP4/WebM (up to 60 MB). SVG and HTML are refused on purpose. The server picks the file name and locks the
 file type in the upload link.
 
+## Membership card and ledger
+- The card is one SVG design (front and back, 85.6 x 54 mm like a CNIC). The same drawing is shown on screen and exported as PNG (2022 x 1276) and as an
+  A4 print sheet PDF. The QR code opens the verify page.
+- **Who gets a card:** members whose status is Active or Expired (Expired is printed on the card). New (Under process) and Banned members do not.
+- **Remarks:** the member page has a "Remarks" box. Whatever is written there is printed on the card, so do not write private notes in it.
+- **Signature:** upload it in Admin → Site settings → Authorized signature.
+- **Donation ledger:** an A4 PDF statement (paginated, amount in words with lakh / crore). Available to the member after verifying, and to staff on the member page.
+- The member's photo is read from the private bucket on the server and sent to the browser only for that member or for staff.
+- **Rate limit:** verify, case tracking, registration and help requests are limited per CNIC and per IP address (`0004_rate_limit.sql`), so nobody can
+  guess dates of birth to open someone else's card.
+
 ## Status
-Done: public site (home, donate, contact, team, news, stories, work, privacy, terms, members, help), English/Urdu (RTL), mobile friendly.
-Admin (`/admin`, mobile friendly): sign-in with roles, dashboard, members (review, photo, status), donations (atomic: donation + validity + cashbook),
-donation rules, help requests, messages, bank accounts, site settings. Every change is written to an audit log.
-Content editing from the admin: Home page, News, Stories, Team, Our work (photos and videos upload straight to R2).
-Next: member card + ledger PDF, cashbook screen, APK build (Capacitor).
+Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, rules, help, messages, banks, site settings, content editors with R2 uploads),
+membership card (PNG/PDF) and donation ledger (PDF), rate limiting.
+Next: cashbook screen, Android APK (Capacitor) with the download button.

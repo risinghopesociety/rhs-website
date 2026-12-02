@@ -1,11 +1,16 @@
+import type { CardData } from "./card-types";
+
 export type MemberLookup = {
   regNo: string;
   name: string;
   membership: string;
   status: string;
   validUpto: string;
-  donations: { date: string; amount: number }[];
+  cnic: string;
+  donations: { date: string; amount: number; method?: string; reference?: string }[];
   total: number;
+  /** The membership card (null when the member is not approved yet, or banned). */
+  card: CardData | null;
 };
 
 export type CaseView = {

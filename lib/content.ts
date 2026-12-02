@@ -17,6 +17,7 @@ export type SiteSettings = {
   email: string;
   phone: string;
   androidApkUrl: string;
+  signatureUrl: string;
 };
 
 export type HomeContent = {
@@ -41,6 +42,7 @@ export const defaultSite: SiteSettings = {
   email: "risinghopesociety@gmail.com",
   phone: "0308-8919628",
   androidApkUrl: "",
+  signatureUrl: "",
 };
 
 export const defaultHome: HomeContent = {

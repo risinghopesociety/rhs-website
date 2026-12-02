@@ -109,6 +109,7 @@ export const F = {
   e_photo: b("Add a photo (JPG, PNG or WebP, under 2 MB).", "تصویر لگائیں (JPG، PNG یا WebP، 2 ایم بی سے کم)۔"),
   e_human: b("Spam check failed. Please try again.", "اسپام چیک ناکام رہا۔ دوبارہ کوشش کریں۔"),
   e_server: b("Something went wrong on our side. Please try again, or message us on WhatsApp.", "ہماری طرف سے کوئی مسئلہ ہو گیا۔ دوبارہ کوشش کریں یا واٹس ایپ پر پیغام کریں۔"),
+  e_rate: b("Too many attempts. Please wait an hour and try again, or contact us on WhatsApp.", "بہت زیادہ کوششیں ہو گئیں۔ براہِ کرم ایک گھنٹے بعد دوبارہ کوشش کریں یا واٹس ایپ پر رابطہ کریں۔"),
   e_notfound: b("No record found for these details.", "ان تفصیلات پر کوئی ریکارڈ نہیں ملا۔"),
 } as const;
 
