@@ -34,6 +34,11 @@ export const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin/rules", label: "Donation rules", roles: ["super_admin", "finance", "editor", "viewer"] },
   { href: "/admin/help", label: "Help requests", roles: ["super_admin", "finance", "viewer"] },
   { href: "/admin/messages", label: "Messages", roles: ["super_admin", "editor", "finance"] },
+  { href: "/admin/content/home", label: "Home page", roles: ["super_admin", "editor"] },
+  { href: "/admin/content/news", label: "News", roles: ["super_admin", "editor"] },
+  { href: "/admin/content/stories", label: "Stories", roles: ["super_admin", "editor"] },
+  { href: "/admin/content/team", label: "Team", roles: ["super_admin", "editor"] },
+  { href: "/admin/content/work", label: "Our work", roles: ["super_admin", "editor"] },
   { href: "/admin/banks", label: "Bank accounts", roles: ["super_admin", "finance"] },
   { href: "/admin/settings", label: "Site settings", roles: ["super_admin", "editor"] },
 ];
