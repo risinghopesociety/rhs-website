@@ -4,6 +4,10 @@ import { updateMember } from "../actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { effectiveStatus } from "@/lib/format";
+import { CardActions } from "@/components/card/CardActions";
+import { buildCardData } from "@/lib/card-data";
+import { getSite } from "@/lib/cms";
+import { isoToDmy } from "@/lib/format";
 import { signedUrl } from "@/lib/r2";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,9 +20,10 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   const db = await createClient();
   const { data: m } = await db.from("members").select("*").eq("id", id).maybeSingle();
   if (!m) notFound();
-  const { data: donations } = await db.from("charity_donations").select("id, donated_on, amount, method, valid_upto, days_added").eq("member_id", id).order("donated_on", { ascending: false });
+  const { data: donations } = await db.from("charity_donations").select("id, donated_on, amount, method, reference, valid_upto, days_added").eq("member_id", id).order("donated_on", { ascending: false });
   const photo = m.photo_url ? await signedUrl(m.photo_url, 300).catch(() => null) : null;
   const writable = can(staff.role, WRITE_MEMBERS);
+  const card = await buildCardData(m, await getSite());
   const shown = effectiveStatus(m.status, m.valid_upto);
 
   const fact = (label: string, value: React.ReactNode) => (
@@ -57,6 +62,11 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
             </div>
           </Card>
 
+          <Card>
+            <CardActions card={card} memberName={m.full_name} regNo={m.registration_no} membership={m.membership_type} status={shown} validUpto={isoToDmy(m.valid_upto)}
+              ledger={{ cnic: m.cnic, donations: (donations ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount), method: d.method ?? undefined, reference: d.reference ?? undefined })) }} />
+          </Card>
+
           <div>
             <h2 className="mb-3 text-2xl font-semibold">Donations</h2>
             <Table head={["Date", "Amount", "Method", "Days added", "Valid up to"]} empty={donations?.length ? undefined : "No donations yet."}>
@@ -83,7 +93,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
               <div><Label htmlFor="valid_upto">Valid up to</Label>
                 <input id="valid_upto" name="valid_upto" type="date" defaultValue={m.valid_upto ?? ""} className={inputCls} />
                 <p className="mt-1 text-sm text-muted">Donations extend this automatically. Change it by hand only to correct a mistake.</p></div>
-              <div><Label htmlFor="admin_comments">Internal comments</Label>
+              <div><Label htmlFor="admin_comments">Remarks (printed on the member's card)</Label>
                 <textarea id="admin_comments" name="admin_comments" rows={4} defaultValue={m.admin_comments} className={inputCls} /></div>
               <button className={btnCls}>Save</button>
             </form>

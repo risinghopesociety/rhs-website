@@ -1,4 +1,5 @@
 import { saveSite } from "./actions";
+import { ImageField } from "@/components/admin/MediaFields";
 import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { defaultSite, type SiteSettings } from "@/lib/content";
@@ -42,6 +43,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <h2 className="text-2xl font-semibold">Android app</h2>
           <div><Label htmlFor="androidApkUrl">APK download link</Label><input id="androidApkUrl" name="androidApkUrl" defaultValue={site.androidApkUrl} dir="ltr" placeholder="https://…/rhs.apk" className={inputCls} />
             <p className="mt-1 text-sm text-muted">When this is filled, a “Download Android app” button appears in the footer. Leave empty to hide it.</p></div>
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="text-2xl font-semibold">Authorized signature</h2>
+          <p className="text-muted">Printed on every membership card. Use a photo or scan of the signature on a white background.</p>
+          <ImageField name="signatureUrl" defaultValue={site.signatureUrl} label="Signature image" />
         </Card>
         <button className={btnCls}>Save settings</button>
       </form>

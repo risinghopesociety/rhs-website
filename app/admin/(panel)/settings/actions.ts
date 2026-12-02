@@ -20,6 +20,7 @@ const schema = z.object({
   email: z.string().trim().max(200).refine((v) => v === "" || z.string().email().safeParse(v).success, "email"),
   phone: s(40),
   androidApkUrl: linkOrEmpty,
+  signatureUrl: linkOrEmpty,
 });
 
 export async function saveSite(fd: FormData) {
@@ -33,7 +34,7 @@ export async function saveSite(fd: FormData) {
     motto: { en: v.motto_en, ur: v.motto_ur },
     location: { en: v.location_en, ur: v.location_ur },
     footerBlurb: { en: v.footer_en, ur: v.footer_ur },
-    whatsapp: v.whatsapp, email: v.email, phone: v.phone, androidApkUrl: v.androidApkUrl,
+    whatsapp: v.whatsapp, email: v.email, phone: v.phone, androidApkUrl: v.androidApkUrl, signatureUrl: v.signatureUrl,
   };
   const { error } = await (await createClient()).from("site_content").upsert({ key: "site", data, updated_at: new Date().toISOString(), updated_by: staff.id });
   if (error) flash(BACK, "error", "Could not save. You may not have permission.");

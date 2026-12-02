@@ -9,6 +9,9 @@ import { deleteObject, putPrivate, r2Configured, sniffImage } from "@/lib/r2";
 import { lookupSchema, memberSchema } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { buildCardData } from "@/lib/card-data";
+import { allow, clientIp } from "@/lib/rate-limit";
+import { getSite } from "@/lib/cms";
 
 const MAX_PHOTO = 2 * 1024 * 1024;
 const FIELDS = ["cnic", "dob", "fullName", "fatherName", "gender", "profession", "mobile", "email", "province", "membershipType", "address"];
@@ -39,6 +42,7 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
     console.error("registerMember: Supabase or R2 is not configured");
     return err("e_server");
   }
+  if (!(await allow(db, `register:ip:${await clientIp()}`, 20))) return err("e_rate");
   const m = parsed.data;
   const contact = await contactOf();
 
@@ -101,19 +105,24 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
   const db = createAdminClient();
   if (!db) return err("e_server");
   const { cnic, dob } = parsed.data;
+  // Stops someone who knows a CNIC from trying every date of birth.
+  if (!(await allow(db, `verify:cnic:${cnic}`, 10)) || !(await allow(db, `verify:ip:${await clientIp()}`, 40))) return err("e_rate");
 
   const res = await db
     .from("members")
-    .select("registration_no, full_name, membership_type, status, valid_upto")
+    .select("registration_no, full_name, designation, membership_type, status, valid_upto, gender, mobile, address, profession, email, admin_comments, registered_on, photo_url")
     .eq("cnic", cnic)
     .eq("dob", dobToIso(dob))
     .maybeSingle();
   if (res.error) return err("e_server");
   if (!res.data) return err("e_notfound"); // same answer whether the CNIC or the date was wrong
 
-  const don = await db.from("charity_donations").select("donated_on, amount").eq("cnic", cnic).order("donated_on", { ascending: false });
+  const don = await db.from("charity_donations").select("donated_on, amount, method, reference").eq("cnic", cnic).order("donated_on", { ascending: false });
   if (don.error) return err("e_server");
-  const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount) }));
+  const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount), method: d.method ?? undefined, reference: d.reference ?? undefined }));
+  const shown = effectiveStatus(res.data.status, res.data.valid_upto);
+  // A card is only issued to approved members (Active, or Expired which is marked as such). Not to new or banned ones.
+  const card = shown === "Active" || shown === "Expired" ? await buildCardData(res.data, await getSite()) : null;
 
   return {
     status: "ok",
@@ -121,10 +130,12 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
       regNo: res.data.registration_no,
       name: res.data.full_name,
       membership: res.data.membership_type,
-      status: effectiveStatus(res.data.status, res.data.valid_upto),
+      status: shown,
       validUpto: isoToDmy(res.data.valid_upto),
+      cnic,
       donations,
       total: donations.reduce((s, d) => s + d.amount, 0),
+      card,
     },
   };
 }

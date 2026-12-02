@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { grantSchema, lookupSchema } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { allow, clientIp } from "@/lib/rate-limit";
 
 const FIELDS = ["cnic", "dob", "name", "fatherName", "gender", "email", "mobile", "helpType", "amountRequired", "address"];
 
@@ -25,6 +26,7 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
     console.error("submitHelp: Supabase is not configured");
     return err("e_server");
   }
+  if (!(await allow(db, `help:ip:${await clientIp()}`, 20))) return err("e_rate");
   const g = parsed.data;
   const contact = await contactOf();
 
@@ -74,6 +76,7 @@ export async function helpStatusAction(_prev: FormState, fd: FormData): Promise<
 
   const db = createAdminClient();
   if (!db) return err("e_server");
+  if (!(await allow(db, `track:cnic:${parsed.data.cnic}`, 10)) || !(await allow(db, `track:ip:${await clientIp()}`, 40))) return err("e_rate");
   const res = await db
     .from("grant_requests")
     .select("crn, help_type, amount_required, amount_approved, status, decision, decision_note, assigned_to, assigned_contact")

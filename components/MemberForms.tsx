@@ -6,6 +6,7 @@ import { idle } from "@/lib/action-types";
 import { formatCnic, formatDob, formatMobile } from "@/lib/format";
 import { OPTIONS, f, statusLabel } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
+import { CardActions } from "./card/CardActions";
 import { Field, HumanCheck, MaskedInput, Notice, PhotoField, Select, SubmitButton, Text, useTurnstileReset } from "./form-kit";
 
 export function RegisterForm({ lang }: { lang: Locale }) {
@@ -155,6 +156,9 @@ export function VerifyForm({ lang }: { lang: Locale }) {
               </p>
             </>
           )}
+          <div className="mt-8 border-t border-line pt-6">
+            <CardActions lang={lang} card={m.card} ledger={{ cnic: m.cnic, donations: m.donations }} memberName={m.name} regNo={m.regNo} membership={m.membership} status={statusLabel(m.status, "en")} validUpto={m.validUpto} />
+          </div>
         </div>
       )}
     </div>
