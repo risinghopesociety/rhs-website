@@ -1,0 +1,39 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type Role = "super_admin" | "editor" | "finance" | "viewer";
+export type Staff = { id: string; email: string; name: string; role: Role | null };
+
+export async function getStaff(): Promise<Staff | null> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const user = data.user;
+  if (!user) return null;
+  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle();
+  return { id: user.id, email: user.email ?? "", name: profile?.full_name || user.email || "", role: (profile?.role as Role | null) ?? null };
+}
+
+/** Use at the top of every admin page and action. A signed-in account with no role gets nothing. */
+export async function requireStaff(roles?: Role[]): Promise<Staff & { role: Role }> {
+  const s = await getStaff();
+  if (!s) redirect("/admin/login");
+  if (!s.role) redirect("/admin/login?e=noaccess");
+  if (roles && !roles.includes(s.role)) redirect("/admin?e=forbidden");
+  return s as Staff & { role: Role };
+}
+
+export const WRITE_MEMBERS: Role[] = ["super_admin", "finance"];
+export const can = (role: Role, allowed: Role[]) => allowed.includes(role);
+
+export const NAV: { href: string; label: string; roles: Role[] }[] = [
+  { href: "/admin", label: "Dashboard", roles: ["super_admin", "editor", "finance", "viewer"] },
+  { href: "/admin/members", label: "Members", roles: ["super_admin", "editor", "finance", "viewer"] },
+  { href: "/admin/donations", label: "Donations", roles: ["super_admin", "finance", "viewer"] },
+  { href: "/admin/rules", label: "Donation rules", roles: ["super_admin", "finance", "editor", "viewer"] },
+  { href: "/admin/help", label: "Help requests", roles: ["super_admin", "finance", "viewer"] },
+  { href: "/admin/messages", label: "Messages", roles: ["super_admin", "editor", "finance"] },
+  { href: "/admin/banks", label: "Bank accounts", roles: ["super_admin", "finance"] },
+  { href: "/admin/settings", label: "Site settings", roles: ["super_admin", "editor"] },
+];
