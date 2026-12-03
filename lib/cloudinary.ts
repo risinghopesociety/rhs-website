@@ -1,0 +1,87 @@
+import "server-only";
+import { v2 as cloudinary } from "cloudinary";
+import { buildPublicUpload, type SignedUpload, type UploadKind } from "./cloudinary-sign";
+import { sniffImage } from "./image-sniff";
+
+/* All files live on Cloudinary (https://cloudinary.com).
+   - Website photos, videos, the signature and the Android app file are PUBLIC: staff upload them straight from the browser
+     using a one-time signature made here (the secret never leaves the server).
+   - Member photos are PRIVATE ("authenticated" delivery): only this server can build a working link, and it never gives that link to a browser. */
+
+function config() {
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+  const key = process.env.CLOUDINARY_API_KEY;
+  const secret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloud || !key || !secret) return null;
+  cloudinary.config({ cloud_name: cloud, api_key: key, api_secret: secret, secure: true });
+  return { cloud, key, secret };
+}
+
+export const cloudinaryConfigured = () => config() !== null;
+
+/** Public files must come from our own Cloudinary account. */
+export function ownPublicPrefix(): string | null {
+  const c = config();
+  return c ? `https://res.cloudinary.com/${c.cloud}/` : null;
+}
+
+export type { SignedUpload, UploadKind } from "./cloudinary-sign";
+
+export function signPublicUpload(kind: UploadKind, publicId: string): SignedUpload | null {
+  const c = config();
+  return c ? buildPublicUpload(kind, publicId, c) : null;
+}
+
+/* ───────── private member photos ───────── */
+
+/** Stores a member photo as a private file. Returns its id (e.g. "members/RHS-2026-12-01"). */
+export async function uploadPrivatePhoto(bytes: Uint8Array, mime: string, publicId: string): Promise<string> {
+  if (!config()) throw new Error("Cloudinary is not configured");
+  const dataUri = `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
+  const res = await cloudinary.uploader.upload(dataUri, { public_id: publicId, type: "authenticated", resource_type: "image", overwrite: false, allowed_formats: ["jpg", "png", "webp"] });
+  return res.public_id as string;
+}
+
+export async function deletePrivatePhoto(publicId: string) {
+  if (!config()) return;
+  await cloudinary.uploader.destroy(publicId, { type: "authenticated", resource_type: "image", invalidate: true }).catch(() => undefined);
+}
+
+/** The photo's bytes, fetched on the server through a signed link. Null when missing, too big, or not a real image. */
+export async function privatePhotoBytes(publicId: string | null | undefined, maxBytes = 2 * 1024 * 1024): Promise<{ bytes: Uint8Array; mime: string } | null> {
+  if (!publicId || !config() || !/^[\w\-./]+$/.test(publicId)) return null;
+  try {
+    const url = cloudinary.url(publicId, { type: "authenticated", sign_url: true, secure: true, resource_type: "image" });
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const kind = sniffImage(bytes);
+    return kind && bytes.length <= maxBytes ? { bytes, mime: kind.mime } : null;
+  } catch {
+    return null;
+  }
+}
+
+const dataUrl = (b: { bytes: Uint8Array; mime: string }) => `data:${b.mime};base64,${Buffer.from(b.bytes).toString("base64")}`;
+const CARD_MAX = 600 * 1024;
+
+/** Member photo as a data URL for the membership card (so the card can be exported as an image or PDF). */
+export async function privatePhotoDataUrl(publicId: string | null | undefined): Promise<string | null> {
+  const p = await privatePhotoBytes(publicId, CARD_MAX);
+  return p ? dataUrl(p) : null;
+}
+
+/** A public image (the signature) as a data URL. Only files from our own Cloudinary account are fetched. */
+export async function publicImageDataUrl(url: string | null | undefined): Promise<string | null> {
+  const prefix = ownPublicPrefix();
+  if (!url || !prefix || !url.startsWith(prefix)) return null;
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const kind = sniffImage(bytes);
+    return kind && bytes.length <= CARD_MAX ? dataUrl({ bytes, mime: kind.mime }) : null;
+  } catch {
+    return null;
+  }
+}

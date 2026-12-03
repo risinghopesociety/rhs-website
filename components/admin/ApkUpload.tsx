@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { APK_TYPE } from "@/lib/upload-rules";
+import { uploadToCloudinary } from "./upload-client";
 import { btn2Cls } from "./ui";
 
-/** Picks an .apk, checks it really is one, uploads it straight to R2, and fills two hidden fields (link and size) for the form. */
+/** Picks an .apk, checks it really is one, uploads it straight to Cloudinary, and fills two hidden fields (link and size) for the form. */
 export function ApkUpload({ version }: { version?: string }) {
   const [url, setUrl] = useState("");
   const [size, setSize] = useState(0);
@@ -28,12 +28,8 @@ export function ApkUpload({ version }: { version?: string }) {
           if (!(head[0] === 0x50 && head[1] === 0x4b)) { setErr("This file is not a valid APK."); return; }   // an APK is a ZIP file ("PK")
           setBusy(true);
           try {
-            const ask = await fetch("/admin/api/upload", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: APK_TYPE, size: f.size, version: v }) });
-            const info = (await ask.json().catch(() => ({}))) as { uploadUrl?: string; publicUrl?: string; error?: string };
-            if (!ask.ok || !info.uploadUrl || !info.publicUrl) throw new Error(info.error ?? "Upload was refused.");
-            const put = await fetch(info.uploadUrl, { method: "PUT", headers: { "content-type": APK_TYPE }, body: f });
-            if (!put.ok) throw new Error("The file could not be stored. Check the R2 bucket's CORS setting.");
-            setUrl(info.publicUrl); setSize(f.size); setName(f.name);
+            const r = await uploadToCloudinary(f, { apk: true, version: v });
+            setUrl(r.url); setSize(r.bytes); setName(f.name);
           } catch (x) { setErr(x instanceof Error ? x.message : "Upload failed."); }
           finally { setBusy(false); }
         }} />

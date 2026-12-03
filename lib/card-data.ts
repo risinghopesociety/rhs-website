@@ -1,7 +1,7 @@
 import "server-only";
 import type { CardData } from "./card-types";
 import type { SiteSettings } from "./content";
-import { privateImageDataUrl, publicImageDataUrl } from "./r2";
+import { privatePhotoDataUrl, publicImageDataUrl } from "./cloudinary";
 import { effectiveStatus, isoToDmy } from "./format";
 
 export type MemberRow = {
@@ -17,7 +17,7 @@ const longDate = (iso: string | null) =>
 
 /** Everything the card shows. Card text is English; photo and signature are embedded as data URLs. */
 export async function buildCardData(m: MemberRow, site: SiteSettings): Promise<CardData> {
-  const [photo, signature] = await Promise.all([privateImageDataUrl(m.photo_url), publicImageDataUrl(site.signatureUrl)]);
+  const [photo, signature] = await Promise.all([privatePhotoDataUrl(m.photo_url), publicImageDataUrl(site.signatureUrl)]);
   return {
     orgName: site.name.en,
     orgTagline: site.tagline.en,

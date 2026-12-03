@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dobToIso, effectiveStatus, formatCnic, formatDob, formatMobile, isoToDmy, todayKarachi } from "../lib/format";
 import { grantSchema, lookupSchema, memberSchema } from "../lib/schemas";
-import { sniffImage } from "../lib/r2-sniff";
+import { sniffImage } from "../lib/image-sniff";
 
 test("formatters add hyphens while typing", () => {
   assert.equal(formatCnic("3520112345671"), "35201-1234567-1");

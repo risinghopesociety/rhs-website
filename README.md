@@ -1,6 +1,6 @@
 # Rising Hope Society website
 
-Next.js 16 · React 19 · TypeScript 7 · Tailwind CSS 4 · Supabase (PostgreSQL) · Zod · Cloudflare R2 · Vercel · Capacitor
+Next.js 16 · React 19 · TypeScript 7 · Tailwind CSS 4 · Supabase (PostgreSQL) · Zod · Cloudinary · Vercel · Capacitor
 
 ## Run locally
 ```bash
@@ -21,7 +21,7 @@ while visitors are still served from cache (this is what keeps 10,000+ visitors/
    If you used an extra folder, set Vercel → Project → Settings → General → **Root Directory** to that folder.
 2. **Vercel:** Framework Preset must be **Next.js** (`vercel.json` forces it). Clear any *Output Directory* override. An old static-site project that is
    still on "Other" serves only `public/` and answers `404 NOT_FOUND` for every page.
-3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, then `0005_app_versions.sql`, in that order.
+3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, then `0005_app_versions.sql`, then `0006_cloudinary_note.sql`, in that order.
 4. **Supabase → Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Create each staff user yourself (Authentication → Users → Add user).
    A new account has *no role* and sees nothing until you give it one:
    ```sql
@@ -39,18 +39,20 @@ npm test            # formatters, date rules, Zod schemas, image sniffing
 `supabase/tests/rls_check.sql` is a script that checks numbering, the one-open-case rule and who can read/write what.
 It was run against a local PostgreSQL 16 with stand-ins for Supabase's roles.
 
-## Cloudflare R2 (two buckets)
-1. **Private bucket** (`R2_BUCKET`): member photos. Never made public. Admins see a photo through a 5-minute signed link.
-2. **Public bucket** (`R2_PUBLIC_BUCKET`, `R2_PUBLIC_URL`): website photos and videos uploaded from the admin. Give it a public domain
-   (e.g. `media.yourdomain.org`) and set `NEXT_PUBLIC_MEDIA_HOST` to that host name so Next.js may show the photos.
-3. **CORS on the public bucket** (R2 → bucket → Settings → CORS), so the admin page can upload straight from the browser:
-   ```json
-   [{ "AllowedOrigins": ["https://YOUR-SITE"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type", "content-length"], "MaxAgeSeconds": 3600 }]
-   ```
-4. Create an R2 API token with *Object Read & Write* on both buckets and put it in `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`.
+## Files on Cloudinary
+Everything uploaded lives on [Cloudinary](https://cloudinary.com): website photos and videos, the authorized signature, the Android app file, and member photos.
+1. Create a free Cloudinary account. In the dashboard open **Settings → API Keys** and copy the *cloud name*, *API key* and *API secret*.
+2. Put them in Vercel → Environment Variables as `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, then redeploy.
+3. Nothing else to set up: no buckets, no CORS.
 
-Uploads: only JPG, PNG, WebP (up to 10 MB) and MP4/WebM (up to 60 MB). SVG and HTML are refused on purpose. The server picks the file name and locks the
-file type in the upload link.
+How it is used:
+- **Photos and videos** go from the admin's browser straight to Cloudinary with a one-time signature made by our server (the secret never reaches the browser).
+  Cloudinary itself only accepts JPG/PNG/WebP and MP4/WebM, so SVG and HTML files are refused. Pictures are shown through `f_auto,q_auto`, so phones download small WebP/AVIF files.
+- **Member photos** are stored as *private* ("authenticated") files. Only our server can build a working link, and it never hands that link to a browser:
+  staff see a photo through `/admin/api/photo/<member>` after the login check, and the card embeds it on the server.
+- **Free plan limits** (check your plan): 10 MB per photo or file, 100 MB per video. The Android app file is only a few MB.
+- If Cloudinary refuses to deliver the APK (some accounts block "ZIP" style downloads): Settings → Security → turn on delivery of PDF and ZIP files, or host the APK on GitHub Releases and paste its link in Admin → Android app (super admin only).
+
 
 ## Membership card and ledger
 - The card is one SVG design (front and back, 85.6 x 54 mm like a CNIC). The same drawing is shown on screen and exported as PNG (2022 x 1276) and as an
@@ -59,7 +61,7 @@ file type in the upload link.
 - **Remarks:** the member page has a "Remarks" box. Whatever is written there is printed on the card, so do not write private notes in it.
 - **Signature:** upload it in Admin → Site settings → Authorized signature.
 - **Donation ledger:** an A4 PDF statement (paginated, amount in words with lakh / crore). Available to the member after verifying, and to staff on the member page.
-- The member's photo is read from the private bucket on the server and sent to the browser only for that member or for staff.
+- The member's photo is read from Cloudinary on the server and sent to the browser only for that member or for staff.
 - **Rate limit:** verify, case tracking, registration and help requests are limited per CNIC and per IP address (`0004_rate_limit.sql`), so nobody can
   guess dates of birth to open someone else's card.
 
@@ -84,5 +86,5 @@ Open the finished run, download the artifact, then in the admin: **Android app �
 The version code must always be higher than the last release.
 
 ## Status
-Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, cashbook, rules, help, messages, banks, site settings, content editors with R2 uploads,
+Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, cashbook, rules, help, messages, banks, site settings, content editors with Cloudinary uploads,
 Android app releases), membership card (PNG/PDF), donation ledger (PDF), rate limiting, Android app project and build workflow.

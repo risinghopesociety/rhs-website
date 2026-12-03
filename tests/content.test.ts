@@ -7,12 +7,12 @@ const form = (o: Record<string, string>) => (n: string) => (n in o ? o[n] : null
 
 test("upload rules: allowlist, sizes", () => {
   assert.deepEqual(checkUpload("image/jpeg", 500_000), { ok: true, ext: "jpg", kind: "image" });
-  assert.deepEqual(checkUpload("video/mp4", 50 * 1024 * 1024), { ok: true, ext: "mp4", kind: "video" });
+  assert.deepEqual(checkUpload("video/mp4", 90 * 1024 * 1024), { ok: true, ext: "mp4", kind: "video" });
   assert.equal(checkUpload("image/svg+xml", 1000).ok, false); // SVG can carry scripts
   assert.equal(checkUpload("text/html", 1000).ok, false);
   assert.equal(checkUpload("application/x-msdownload", 1000).ok, false);
   assert.equal(checkUpload("image/png", 11 * 1024 * 1024).ok, false);
-  assert.equal(checkUpload("video/mp4", 61 * 1024 * 1024).ok, false);
+  assert.equal(checkUpload("video/mp4", 101 * 1024 * 1024).ok, false);
   assert.equal(checkUpload("image/png", 0).ok, false);
   assert.equal(checkUpload("image/png", "5").ok, false);
   assert.equal(checkUpload(undefined, 5).ok, false);
@@ -53,7 +53,7 @@ test("work media list is validated item by item", () => {
 
 test("APK uploads: right type, size limit, and not accepted as an image", () => {
   assert.deepEqual(checkUpload(APK_TYPE, 20 * 1024 * 1024), { ok: true, ext: "apk", kind: "apk" });
-  assert.equal(checkUpload(APK_TYPE, 151 * 1024 * 1024).ok, false);
+  assert.equal(checkUpload(APK_TYPE, 101 * 1024 * 1024).ok, false);
   assert.equal(checkUpload("application/zip", 1000).ok, false);
   assert.equal(checkUpload("application/java-archive", 1000).ok, false);
 });

@@ -3,10 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    // Cloudflare R2 public bucket / custom media domain (set in env)
-    remotePatterns: process.env.NEXT_PUBLIC_MEDIA_HOST
-      ? [{ protocol: "https", hostname: process.env.NEXT_PUBLIC_MEDIA_HOST }]
-      : [],
+    // Photos uploaded from the admin panel are served by Cloudinary.
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
 };
 

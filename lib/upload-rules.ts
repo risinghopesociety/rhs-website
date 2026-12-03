@@ -1,13 +1,13 @@
 const MB = 1024 * 1024;
 
-/** What the admin may upload to the public media bucket. The server decides the file name and extension, never the browser. */
+/** What the admin may upload to Cloudinary. The server decides the file name and extension, never the browser. */
 export const UPLOAD_TYPES = {
   "image/jpeg": { ext: "jpg", max: 10 * MB, kind: "image" },
   "image/png": { ext: "png", max: 10 * MB, kind: "image" },
   "image/webp": { ext: "webp", max: 10 * MB, kind: "image" },
-  "video/mp4": { ext: "mp4", max: 60 * MB, kind: "video" },
-  "video/webm": { ext: "webm", max: 60 * MB, kind: "video" },
-  "application/vnd.android.package-archive": { ext: "apk", max: 150 * MB, kind: "apk" },
+  "video/mp4": { ext: "mp4", max: 100 * MB, kind: "video" },
+  "video/webm": { ext: "webm", max: 100 * MB, kind: "video" },
+  "application/vnd.android.package-archive": { ext: "apk", max: 100 * MB, kind: "apk" },
 } as const;
 
 export type UploadCheck = { ok: true; ext: string; kind: "image" | "video" | "apk" } | { ok: false; error: string };
