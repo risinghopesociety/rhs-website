@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getWork } from "@/lib/cms";
+import { optimize } from "@/lib/media";
 import { UI, isLocale, t } from "@/lib/i18n";
 
 export const revalidate = 300;
@@ -37,10 +38,10 @@ export default async function WorkDetail({ params }: { params: Promise<{ lang: s
           {work.media.map((m, i) => (
             <li key={i} className="overflow-hidden rounded-2xl bg-wash">
               {m.type === "video" ? (
-                <video src={m.url} controls preload="metadata" className="aspect-video w-full bg-ink object-cover" />
+                <video src={optimize(m.url)} controls preload="metadata" className="aspect-video w-full bg-ink object-cover" />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={m.url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <img src={optimize(m.url, { w: 900 })} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
               )}
             </li>
           ))}

@@ -8,7 +8,6 @@ import { CardActions } from "@/components/card/CardActions";
 import { buildCardData } from "@/lib/card-data";
 import { getSite } from "@/lib/cms";
 import { isoToDmy } from "@/lib/format";
-import { signedUrl } from "@/lib/r2";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function MemberPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -21,7 +20,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   const { data: m } = await db.from("members").select("*").eq("id", id).maybeSingle();
   if (!m) notFound();
   const { data: donations } = await db.from("charity_donations").select("id, donated_on, amount, method, reference, valid_upto, days_added").eq("member_id", id).order("donated_on", { ascending: false });
-  const photo = m.photo_url ? await signedUrl(m.photo_url, 300).catch(() => null) : null;
+  const photo = m.photo_url ? `/admin/api/photo/${m.id}` : null;   // served by our own protected route
   const writable = can(staff.role, WRITE_MEMBERS);
   const card = await buildCardData(m, await getSite());
   const shown = effectiveStatus(m.status, m.valid_upto);

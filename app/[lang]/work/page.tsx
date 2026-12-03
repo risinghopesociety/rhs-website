@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
 import { getWorks } from "@/lib/cms";
+import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
 export const revalidate = 300;
@@ -35,7 +36,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
                 <Link href={`/${lang}/work/${w.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-wash">
                   {w.cover_url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={w.cover_url} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    <img src={optimize(w.cover_url, { w: 800 })} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                   )}
                   <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-6 pt-20 text-white">
                     <span className="block font-display text-xl font-semibold">{t(w.title, lang)}</span>

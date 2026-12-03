@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
 import { getNews } from "@/lib/cms";
+import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
 export const revalidate = 300;
@@ -38,7 +39,7 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
                   <h2 className="text-2xl font-semibold sm:text-3xl">{t(n.title, lang)}</h2>
                   {n.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={n.image_url} alt="" loading="lazy" className="mt-4 max-h-96 w-full rounded-2xl object-cover" />
+                    <img src={optimize(n.image_url, { w: 1200 })} alt="" loading="lazy" className="mt-4 max-h-96 w-full rounded-2xl object-cover" />
                   )}
                   <details className="group mt-4">
                     <summary className="cursor-pointer list-none font-semibold text-green group-open:hidden">{t(L.more, lang)}</summary>

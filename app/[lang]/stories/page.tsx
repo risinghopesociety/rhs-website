@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
 import { getStories } from "@/lib/cms";
+import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
 export const revalidate = 300;
@@ -36,7 +37,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ lang: 
                   {s.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={s.image_url}
+                      src={optimize(s.image_url, { w: 1000 })}
                       alt=""
                       loading={i === 0 ? "eager" : "lazy"}
                       className={`w-full rounded-[1.5rem] object-cover ${i === 0 ? "aspect-[4/3]" : "mb-5 aspect-[16/10]"}`}

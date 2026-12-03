@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
+import { optimize } from "@/lib/media";
 import { getTeam } from "@/lib/cms";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
@@ -34,7 +35,7 @@ export default async function TeamPage({ params }: { params: Promise<{ lang: str
                 <div className="aspect-square overflow-hidden rounded-[1.5rem] bg-wash">
                   {m.photo_url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={m.photo_url} alt={t(m.name, lang)} loading="lazy" className="size-full object-cover" />
+                    <img src={optimize(m.photo_url, { w: 600, h: 600, crop: "fill" })} alt={t(m.name, lang)} loading="lazy" className="size-full object-cover" />
                   )}
                 </div>
                 <h2 className="mt-4 font-display text-xl font-semibold">{t(m.name, lang)}</h2>

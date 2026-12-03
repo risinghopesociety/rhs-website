@@ -5,7 +5,8 @@ import { dobToIso, effectiveStatus, isoToDmy } from "@/lib/format";
 import { F, msgDuplicateMember, msgRegistered } from "@/lib/forms-i18n";
 import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, pick } from "@/lib/forms-server";
 import { t } from "@/lib/i18n";
-import { deleteObject, putPrivate, r2Configured, sniffImage } from "@/lib/r2";
+import { cloudinaryConfigured, deletePrivatePhoto, uploadPrivatePhoto } from "@/lib/cloudinary";
+import { sniffImage } from "@/lib/image-sniff";
 import { lookupSchema, memberSchema } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -38,8 +39,8 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null))) return err("e_human");
 
   const db = createAdminClient();
-  if (!db || !r2Configured()) {
-    console.error("registerMember: Supabase or R2 is not configured");
+  if (!db || !cloudinaryConfigured()) {
+    console.error("registerMember: Supabase or Cloudinary is not configured");
     return err("e_server");
   }
   if (!(await allow(db, `register:ip:${await clientIp()}`, 20))) return err("e_rate");
@@ -59,11 +60,12 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   if (num.error || typeof num.data !== "string") return err("e_server");
   const regNo = num.data;
 
-  const key = `members/${regNo}.${photo.ext}`;
+  // The photo is stored as a PRIVATE Cloudinary file; the database keeps only its id.
+  let photoId: string;
   try {
-    await putPrivate(key, photo.bytes, photo.mime);
+    photoId = await uploadPrivatePhoto(photo.bytes, photo.mime, `members/${regNo}`);
   } catch (e) {
-    console.error("registerMember: R2 upload failed", e);
+    console.error("registerMember: photo upload failed", e);
     return err("e_server");
   }
 
@@ -80,10 +82,10 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
     province: m.province,
     address: m.address,
     membership_type: m.membershipType,
-    photo_url: key,
+    photo_url: photoId,
   });
   if (ins.error) {
-    await deleteObject(key);
+    await deletePrivatePhoto(photoId);
     if (isUniqueViolation(ins.error)) {
       const again = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
       if (again.data) return { status: "error", message: msgDuplicateMember(lang, m.fullName, again.data.registration_no, contact) };

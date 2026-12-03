@@ -4,6 +4,7 @@ import { deleteEntity } from "../actions";
 import { Badge, Flash, H1, Table, Td, btn2Cls, btnCls, dmy } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
+import { optimize } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
 
 type Row = Record<string, unknown> & { id: string; is_published: boolean };
@@ -30,7 +31,7 @@ export default async function EntityList({ params, searchParams }: { params: Pro
         {rows.map((r) => (
           <tr key={r.id}>
             <Td className="w-20">
-              {entity.imageField && r[entity.imageField] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r[entity.imageField] as string} alt="" className="size-14 rounded-lg object-cover" /> : null}
+              {entity.imageField && r[entity.imageField] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={optimize(r[entity.imageField] as string, { w: 112, h: 112, crop: "fill" })} alt="" className="size-14 rounded-lg object-cover" /> : null}
             </Td>
             <Td><Link href={`/admin/content/${key}/${r.id}`} className="font-semibold text-green hover:underline">{titleOf(r)}</Link></Td>
             {entity.dateField && <Td className="whitespace-nowrap">{dmy(r[entity.dateField] as string | null)}</Td>}

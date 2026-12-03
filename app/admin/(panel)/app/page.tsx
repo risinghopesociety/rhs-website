@@ -28,7 +28,9 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             <div><Label htmlFor="version_code">Version code</Label><input id="version_code" name="version_code" required inputMode="numeric" defaultValue={next} dir="ltr" className={inputCls} />
               <p className="mt-1 text-sm text-muted">Must be higher than the last one ({next - 1}). It is the same number the build used (the run number).</p></div>
           </div>
-          <div><span className="text-sm font-medium text-ink">APK file</span><div className="mt-2"><ApkUpload /></div></div>
+          <div><span className="text-sm font-medium text-ink">APK file</span><div className="mt-2"><ApkUpload /></div>
+            <p className="mt-2 text-sm text-muted">Cloudinary’s free plan accepts files up to 10 MB. This app’s APK is far smaller than that.</p></div>
+          <div><Label htmlFor="link">Or paste a link to an APK hosted elsewhere (super admin only)</Label><input id="link" name="link" dir="ltr" placeholder="https://github.com/…/releases/download/…/app.apk" className={inputCls} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div><Label htmlFor="notes_en">What is new (English)</Label><textarea id="notes_en" name="notes_en" rows={3} className={inputCls} /></div>
             <div><Label htmlFor="notes_ur">What is new (اردو)</Label><textarea id="notes_ur" name="notes_ur" rows={3} dir="rtl" lang="ur" className={inputCls} /></div>
