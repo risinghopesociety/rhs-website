@@ -4,7 +4,7 @@ import { LogoMark } from "./Logo";
 import { UI, t, type Locale } from "@/lib/i18n";
 import type { SiteSettings } from "@/lib/content";
 
-export function Footer({ lang, site }: { lang: Locale; site: SiteSettings }) {
+export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSettings; apkUrl: string }) {
   const base = `/${lang}`;
   const col = (title: string, items: { href: string; label: string }[]) => (
     <div>
@@ -36,15 +36,14 @@ export function Footer({ lang, site }: { lang: Locale; site: SiteSettings }) {
           </div>
           <p className="mt-5 max-w-xs text-white/70">{t(site.footerBlurb, lang)}</p>
           <p className="mt-5 font-display text-gold">{t(site.motto, lang)}</p>
-          {site.androidApkUrl && (
-            <a
-              href={site.androidApkUrl}
-              download
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-medium text-white hover:border-gold hover:text-gold"
-            >
-              <Download className="size-4" aria-hidden />
-              {t(UI.common.installApp, lang)}
-            </a>
+          {apkUrl && (
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a href={apkUrl} download className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-medium text-white hover:border-gold hover:text-gold">
+                <Download className="size-4" aria-hidden />
+                {t(UI.common.installApp, lang)}
+              </a>
+              <Link href={`${base}/app`} className="text-sm text-white/70 underline-offset-4 hover:text-gold hover:underline">{t(UI.common.howInstall, lang)}</Link>
+            </div>
           )}
         </div>
         {col(t(UI.common.explore, lang), [
