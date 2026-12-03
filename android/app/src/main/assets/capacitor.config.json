@@ -1,0 +1,16 @@
+{
+	"appId": "pk.rhs.app",
+	"appName": "Rising Hope Society",
+	"webDir": "android-www",
+	"server": {
+		"url": "https://rhs-pk.vercel.app",
+		"cleartext": false,
+		"allowNavigation": [
+			"rhs-pk.vercel.app"
+		],
+		"errorPath": "offline.html"
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}

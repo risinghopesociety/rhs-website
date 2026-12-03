@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rising Hope Society</string>
+    <string name="title_activity_main">Rising Hope Society</string>
+    <string name="package_name">pk.rhs.app</string>
+    <string name="custom_url_scheme">pk.rhs.app</string>
+</resources>
