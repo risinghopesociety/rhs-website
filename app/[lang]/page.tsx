@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { ArrowRight, Camera, CreditCard, HeartHandshake, LifeBuoy, ShieldCheck } from "lucide-react";
+import { ArrowRight, Smartphone, Camera, CreditCard, HeartHandshake, LifeBuoy, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ButtonLink } from "@/components/ui";
-import { getHome, getSite } from "@/lib/cms";
+import { getAppVersion, getHome, getSite } from "@/lib/cms";
 import { UI, isLocale, t } from "@/lib/i18n";
 import type { Service } from "@/lib/content";
 
@@ -20,7 +20,8 @@ export const revalidate = 300;
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const [home, site] = await Promise.all([getHome(), getSite()]);
+  const [home, site, app] = await Promise.all([getHome(), getSite(), getAppVersion()]);
+  const hasApp = Boolean(app?.apk_url || site.androidApkUrl);
   const base = `/${lang}`;
 
   return (
@@ -112,6 +113,22 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           </ul>
         </div>
       </section>
+
+      {/* ANDROID APP (only when a version has been published) */}
+      {hasApp && (
+        <section className="pb-4">
+          <div className="container-x">
+            <div className="flex flex-wrap items-center gap-5 rounded-[1.75rem] border border-line bg-surface p-6 sm:p-8">
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-green-wash text-green-deep"><Smartphone className="size-7" aria-hidden /></span>
+              <div className="min-w-60 flex-1">
+                <h2 className="text-2xl font-semibold sm:text-3xl">{lang === "ur" ? "ہماری اینڈرائیڈ ایپ" : "Our Android app"}</h2>
+                <p className="mt-1">{lang === "ur" ? "اپنے فون پر رکنیت کارڈ، عطیات اور امداد کی درخواست ایک ہی جگہ۔" : "Your membership card, donations and help requests, right on your phone."}</p>
+              </div>
+              <ButtonLink href={`${base}/app`} variant="primary">{t(UI.common.installApp, lang)}</ButtonLink>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CLOSING */}
       <section className="py-16 sm:py-24">

@@ -4,7 +4,7 @@ import "../globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
-import { getSite } from "@/lib/cms";
+import { getAppVersion, getSite } from "@/lib/cms";
 import { LOCALES, UI, dirOf, isLocale, t } from "@/lib/i18n";
 
 export const viewport: Viewport = { themeColor: "#f7f9fb", width: "device-width", initialScale: 1 };
@@ -36,7 +36,8 @@ export default async function LangLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const site = await getSite();
+  const [site, app] = await Promise.all([getSite(), getAppVersion()]);
+  const apkUrl = app?.apk_url || site.androidApkUrl;
 
   return (
     <html lang={lang} dir={dirOf(lang)}>
@@ -49,7 +50,7 @@ export default async function LangLayout({
         </a>
         <Header lang={lang} name={t(site.name, lang)} tagline={t(site.tagline, lang)} />
         <main id="main">{children}</main>
-        <Footer lang={lang} site={site} />
+        <Footer lang={lang} site={site} apkUrl={apkUrl} />
         <WhatsAppFloat lang={lang} number={site.whatsapp} />
       </body>
     </html>

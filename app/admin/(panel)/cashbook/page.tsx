@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { addCashEntry } from "./actions";
+import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { todayKarachi } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+
+const shift = (ym: string, by: number) => {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + by, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+};
+
+export default async function Cashbook({ searchParams }: { searchParams: Promise<{ m?: string; ok?: string; error?: string }> }) {
+  const staff = await requireStaff(["super_admin", "finance", "viewer"]);
+  const sp = await searchParams;
+  const thisMonth = todayKarachi().slice(0, 7);
+  const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : thisMonth;
+  const next = shift(ym, 1);
+
+  const db = await createClient();
+  const [{ data: sum }, { data: rows }] = await Promise.all([
+    db.rpc("cash_summary", { p_month_start: `${ym}-01` }),
+    db.from("cash_entries").select("id, entry_type, entry_date, source, amount, note").gte("entry_date", `${ym}-01`).lt("entry_date", `${next}-01`).order("entry_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
+  ]);
+  const s = (sum as { month_in: number; month_out: number; total_in: number; total_out: number }[] | null)?.[0] ?? { month_in: 0, month_out: 0, total_in: 0, total_out: 0 };
+  const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+  const tile = (name: string, v: number, tone?: "in" | "out") => (
+    <div className="rounded-[1.25rem] border border-line bg-surface p-5">
+      <p className="text-sm text-muted">{name}</p>
+      <p className={`mt-1 font-display text-3xl font-semibold ${tone === "in" ? "text-green-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
+    </div>
+  );
+
+  return (
+    <>
+      <H1 sub="Every donation adds an entry here by itself. Add other money in or out below. Entries cannot be deleted; to fix a mistake, add an opposite entry.">Cashbook</H1>
+      <Flash ok={sp.ok} error={sp.error} />
+
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Link href={`/admin/cashbook?m=${shift(ym, -1)}`} className={btn2Cls}>← Earlier</Link>
+        <span className="min-w-36 text-center text-xl font-semibold text-ink">{label}</span>
+        {ym < thisMonth ? <Link href={`/admin/cashbook?m=${next}`} className={btn2Cls}>Later →</Link> : <span className="px-6 text-muted">This month</span>}
+      </div>
+
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {tile("Money in this month", Number(s.month_in), "in")}
+        {tile("Money out this month", Number(s.month_out), "out")}
+        {tile("Change this month", Number(s.month_in) - Number(s.month_out))}
+        {tile("Balance, all time", Number(s.total_in) - Number(s.total_out))}
+      </div>
+
+      {can(staff.role, WRITE_MEMBERS) && (
+        <Card className="mb-8">
+          <h2 className="text-2xl font-semibold">Add an entry</h2>
+          <form action={addCashEntry} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <input type="hidden" name="m" value={ym} />
+            <div><Label htmlFor="entry_type">Type</Label><select id="entry_type" name="entry_type" className={inputCls}><option value="Outflow">Money out</option><option value="Inflow">Money in</option></select></div>
+            <div><Label htmlFor="entry_date">Date</Label><input id="entry_date" name="entry_date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>
+            <div className="lg:col-span-2"><Label htmlFor="source">Description</Label><input id="source" name="source" required placeholder="e.g. Ration for 20 families" className={inputCls} /></div>
+            <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
+            <div className="sm:col-span-2 lg:col-span-4"><Label htmlFor="note">Note (optional)</Label><input id="note" name="note" className={inputCls} /></div>
+            <div className="self-end"><button className={btnCls}>Save entry</button></div>
+          </form>
+        </Card>
+      )}
+
+      <Table head={["Date", "Type", "Description", "Amount", "Note"]} empty={rows?.length ? undefined : "No entries in this month."}>
+        {(rows ?? []).map((r) => (
+          <tr key={r.id}>
+            <Td className="whitespace-nowrap">{dmy(r.entry_date)}</Td>
+            <Td><Badge value={r.entry_type === "Inflow" ? "Approved" : "Rejected"} /></Td>
+            <Td>{r.source}</Td>
+            <Td className={`whitespace-nowrap font-medium ${r.entry_type === "Inflow" ? "text-green-deep" : "text-danger"}`}>{r.entry_type === "Inflow" ? "+" : "−"} {rs(r.amount)}</Td>
+            <Td>{r.note || "—"}</Td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  );
+}
