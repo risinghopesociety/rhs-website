@@ -21,7 +21,7 @@ while visitors are still served from cache (this is what keeps 10,000+ visitors/
    If you used an extra folder, set Vercel → Project → Settings → General → **Root Directory** to that folder.
 2. **Vercel:** Framework Preset must be **Next.js** (`vercel.json` forces it). Clear any *Output Directory* override. An old static-site project that is
    still on "Other" serves only `public/` and answers `404 NOT_FOUND` for every page.
-3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, in that order.
+3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, then `0005_app_versions.sql`, in that order.
 4. **Supabase → Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Create each staff user yourself (Authentication → Users → Add user).
    A new account has *no role* and sees nothing until you give it one:
    ```sql
@@ -63,7 +63,26 @@ file type in the upload link.
 - **Rate limit:** verify, case tracking, registration and help requests are limited per CNIC and per IP address (`0004_rate_limit.sql`), so nobody can
   guess dates of birth to open someone else's card.
 
+## Android app (Capacitor)
+The app is a thin shell that opens the live website (`capacitor.config.ts`, address from `CAP_SERVER_URL`). Because of that,
+**every website update reaches the app immediately** and a new APK is only needed to change the app itself (icon, name, Android settings).
+It shows `android-www/offline.html` when the phone has no internet. Google may refuse a Play Store listing for a pure website shell,
+so the APK is meant to be downloaded from this website (Play Store would need native features first).
+
+**One-time: create the signing key** (on any computer with Java; keep the file and passwords safe, in two places).
+If this key is lost, nobody can update the app; everyone would have to uninstall and reinstall.
+```bash
+keytool -genkeypair -v -keystore rhs.jks -alias rhs -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 rhs.jks      # on Windows PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes("rhs.jks"))
+```
+GitHub → Settings → Secrets and variables → Actions → add four secrets:
+`ANDROID_KEYSTORE_BASE64` (the long text), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (rhs), `ANDROID_KEY_PASSWORD`.
+
+**Every release:** GitHub → Actions → **Android build** → Run workflow (version name like 1.0.1). It builds a signed APK and AAB (about 5-10 minutes).
+Open the finished run, download the artifact, then in the admin: **Android app → Publish a new version**, with the same version name and
+**version code** shown in the run summary, and the APK file. The website's footer button, the home page band and the `/app` page switch to it at once.
+The version code must always be higher than the last release.
+
 ## Status
-Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, rules, help, messages, banks, site settings, content editors with R2 uploads),
-membership card (PNG/PDF) and donation ledger (PDF), rate limiting.
-Next: cashbook screen, Android APK (Capacitor) with the download button.
+Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, cashbook, rules, help, messages, banks, site settings, content editors with R2 uploads,
+Android app releases), membership card (PNG/PDF), donation ledger (PDF), rate limiting, Android app project and build workflow.

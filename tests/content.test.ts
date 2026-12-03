@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ENTITIES, buildPayload } from "../lib/admin/entities";
-import { checkUpload } from "../lib/upload-rules";
+import { APK_TYPE, checkUpload } from "../lib/upload-rules";
 
 const form = (o: Record<string, string>) => (n: string) => (n in o ? o[n] : null);
 
@@ -49,4 +49,11 @@ test("work media list is validated item by item", () => {
   assert.equal((good.data.media as unknown[]).length, 2);
   assert.equal(buildPayload(ENTITIES.work, form({ title_en: "x", media: JSON.stringify([{ type: "script", url: "https://a.b/c" }]) })).ok, false);
   assert.equal(buildPayload(ENTITIES.work, form({ title_en: "x", media: "not json" })).ok, false);
+});
+
+test("APK uploads: right type, size limit, and not accepted as an image", () => {
+  assert.deepEqual(checkUpload(APK_TYPE, 20 * 1024 * 1024), { ok: true, ext: "apk", kind: "apk" });
+  assert.equal(checkUpload(APK_TYPE, 151 * 1024 * 1024).ok, false);
+  assert.equal(checkUpload("application/zip", 1000).ok, false);
+  assert.equal(checkUpload("application/java-archive", 1000).ok, false);
 });

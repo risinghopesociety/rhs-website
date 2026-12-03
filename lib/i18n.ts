@@ -25,6 +25,7 @@ export const UI = {
     team: { en: "Our team", ur: "ٹیم" },
     contact: { en: "Contact", ur: "رابطہ" },
     more: { en: "More", ur: "مزید" },
+    app: { en: "Android app", ur: "اینڈرائیڈ ایپ" },
   },
   common: {
     menu: { en: "Menu", ur: "مینو" },
@@ -37,6 +38,7 @@ export const UI = {
     switchTo: { en: "اردو", ur: "English" },
     whatsapp: { en: "Chat on WhatsApp", ur: "واٹس ایپ پر بات کریں" },
     installApp: { en: "Download Android app", ur: "اینڈرائیڈ ایپ ڈاؤن لوڈ کریں" },
+    howInstall: { en: "How to install", ur: "انسٹال کرنے کا طریقہ" },
     privacy: { en: "Privacy policy", ur: "پرائیویسی پالیسی" },
     terms: { en: "Terms", ur: "شرائط" },
     explore: { en: "Explore", ur: "دیکھیں" },

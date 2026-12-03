@@ -93,3 +93,20 @@ export async function getBanks(): Promise<Bank[]> {
   const { data } = await db.from("bank_accounts").select("id,bank_name,account_title,account_no,iban,branch").eq("is_active", true).order("sort_order");
   return (data ?? []) as Bank[];
 }
+
+export type AppVersion = {
+  version_name: string;
+  version_code: number;
+  apk_url: string;
+  release_notes: { en?: string; ur?: string } | null;
+  size_bytes: number | null;
+  created_at: string;
+};
+
+/** The release the website's download button points to (null until an APK has been published). */
+export async function getAppVersion(): Promise<AppVersion | null> {
+  const db = publicClient(["content", "app"]);
+  if (!db) return null;
+  const { data } = await db.from("app_versions").select("version_name,version_code,apk_url,release_notes,size_bytes,created_at").eq("is_current", true).maybeSingle();
+  return (data as AppVersion | null) ?? null;
+}
