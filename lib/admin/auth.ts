@@ -42,5 +42,6 @@ export const NAV: { href: string; label: string; roles: Role[] }[] = [
   { href: "/admin/content/work", label: "Our work", roles: ["super_admin", "editor"] },
   { href: "/admin/banks", label: "Bank accounts", roles: ["super_admin", "finance"] },
   { href: "/admin/app", label: "Android app", roles: ["super_admin", "editor"] },
+  { href: "/admin/health", label: "System check", roles: ["super_admin"] },
   { href: "/admin/settings", label: "Site settings", roles: ["super_admin", "editor"] },
 ];

@@ -34,3 +34,8 @@ export async function contactOf(): Promise<Contact> {
 
 /** Postgres unique-violation. */
 export const isUniqueViolation = (e: { code?: string } | null) => e?.code === "23505";
+
+/** Writes WHY a form failed to the server log (Vercel -> Logs), never to the visitor. Only codes and messages, no personal data. */
+export function logFail(step: string, e?: { code?: string; message?: string } | null) {
+  console.error(`[rhs] ${step}${e ? ` | ${e.code ?? ""} ${e.message ?? ""}` : ""}`);
+}

@@ -32,6 +32,18 @@ while visitors are still served from cache (this is what keeps 10,000+ visitors/
 
 Roles: **super_admin** everything · **finance** members, donations, rules, help requests, banks · **editor** site content, messages · **viewer** read-only.
 
+## First sign-in and System check
+1. Supabase → Authentication → Users → **Add user** (your email and a strong password, tick auto-confirm).
+2. Supabase → SQL Editor, give that user the top role (replace the email):
+   ```sql
+   insert into public.profiles (id, role)
+   select id, 'super_admin' from auth.users where email = 'you@example.com'
+   on conflict (id) do update set role = 'super_admin';
+   ```
+3. Open `/admin`, sign in, then open **System check** in the menu. It lists every Vercel variable (by name, never the value), every table and function
+   the migrations should have created, and runs a real Cloudinary test. Fix the items marked ✕ from the top down.
+4. If a public form shows "Something went wrong on our side", open Vercel → your project → **Logs** and search for `[rhs]`. The line says exactly which step failed.
+
 ## Tests
 ```bash
 npm test            # formatters, date rules, Zod schemas, image sniffing

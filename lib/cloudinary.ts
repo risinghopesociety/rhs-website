@@ -85,3 +85,39 @@ export async function publicImageDataUrl(url: string | null | undefined): Promis
     return null;
   }
 }
+
+/* ───────── self test (Admin → System check) ───────── */
+const errText = (e: unknown) => {
+  const x = e as { message?: string; error?: { message?: string }; http_code?: number } | undefined;
+  return x?.error?.message ?? x?.message ?? String(e);
+};
+
+export type Step = { step: string; ok: boolean; detail?: string };
+
+/** Checks the keys, stores a 1-pixel private test photo, reads it back through a signed link, and deletes it. */
+export async function cloudinarySelfTest(): Promise<Step[]> {
+  const c = config();
+  if (!c) return [{ step: "Keys are present", ok: false, detail: "CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY or CLOUDINARY_API_SECRET is missing (or the site was not redeployed after adding them)." }];
+  const out: Step[] = [{ step: "Keys are present", ok: true }];
+  try {
+    await cloudinary.api.ping();
+    out.push({ step: "Cloudinary accepts the keys", ok: true });
+  } catch (e) {
+    out.push({ step: "Cloudinary accepts the keys", ok: false, detail: errText(e) });
+    return out;
+  }
+  const id = `health/check-${Date.now()}`;
+  const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+  try {
+    await uploadPrivatePhoto(png, "image/png", id);
+    out.push({ step: "A private photo can be stored", ok: true });
+  } catch (e) {
+    out.push({ step: "A private photo can be stored", ok: false, detail: errText(e) });
+    return out;
+  }
+  const back = await privatePhotoBytes(id);
+  out.push(back ? { step: "…and read back through a signed link", ok: true } : { step: "…and read back through a signed link", ok: false, detail: "Cloudinary stored it but refused to deliver it. In Cloudinary: Settings → Security, check that restricted delivery is not blocking images." });
+  await deletePrivatePhoto(id);
+  out.push({ step: "Test photo removed", ok: true });
+  return out;
+}
