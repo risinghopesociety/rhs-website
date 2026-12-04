@@ -22,7 +22,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
       </Card>
 
       <Card className="mb-8">
-        <h2 className="text-2xl font-semibold">Publish a new version</h2>
+        <h2 className="text-xl font-bold">Publish a new version</h2>
         <form action={publishVersion} className="mt-5 grid max-w-3xl gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div><Label htmlFor="version_name">Version name</Label><input id="version_name" name="version_name" required placeholder="1.0.1" dir="ltr" className={inputCls} /></div>

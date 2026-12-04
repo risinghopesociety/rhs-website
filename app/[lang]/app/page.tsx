@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Download, ShieldCheck } from "lucide-react";
+import { Download, ShieldCheck } from "@/components/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { getAppVersion, getSite } from "@/lib/cms";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
@@ -47,10 +47,10 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
     <>
       <PageHeader title={t(UI.nav.app, lang)} lead={t(L.lead, lang)} />
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-        <div className="self-start rounded-[1.75rem] border border-line bg-surface card-gloss p-8">
+        <div className="self-start rounded-2xl border border-line bg-surface card-flat p-8">
           {url ? (
             <>
-              <a href={url} download className="flex items-center justify-center gap-3 gloss rounded-xl bg-green px-8 py-5 text-lg font-semibold text-white hover:bg-green-deep">
+              <a href={url} download className="flex items-center justify-center gap-3 btn-press h-12 rounded-lg bg-green px-8 text-lg font-medium text-white hover:bg-green-deep disabled:bg-green-disabled">
                 <Download className="size-6" aria-hidden />
                 {t(L.download, lang)}
               </a>
@@ -69,16 +69,16 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
         </div>
 
         <div>
-          <h2 className="text-3xl font-semibold">{t(L.stepsTitle, lang)}</h2>
+          <h2 className="font-semibold">{t(L.stepsTitle, lang)}</h2>
           <ol className="mt-6 space-y-5">
             {L.steps.map((s, i) => (
               <li key={i} className="flex gap-4">
-                <span className="mt-1 inline-flex size-9 shrink-0 items-center justify-center gloss rounded-xl bg-ink font-semibold text-white" aria-hidden>{i + 1}</span>
+                <span className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-green font-semibold text-white" aria-hidden>{i + 1}</span>
                 <p className="pt-1">{t(s, lang)}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-10 flex gap-4 rounded-[1.5rem] bg-green-wash p-6">
+          <div className="mt-10 flex gap-4 rounded-2xl bg-green-wash p-6">
             <ShieldCheck className="mt-1 size-6 shrink-0 text-green-deep" aria-hidden />
             <div><h3 className="text-xl font-semibold">{t(L.safeTitle, lang)}</h3><p className="mt-1 text-ink-soft">{t(L.safe, lang)}</p></div>
           </div>

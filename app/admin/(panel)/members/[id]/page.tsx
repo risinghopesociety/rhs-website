@@ -68,7 +68,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           </Card>
 
           <div>
-            <h2 className="mb-3 text-2xl font-semibold">Donations</h2>
+            <h2 className="mb-3 text-xl font-bold">Donations</h2>
             <Table head={["Date", "Amount", "Method", "Days added", "Valid up to"]} empty={donations?.length ? undefined : "No donations yet."}>
               {(donations ?? []).map((d) => (
                 <tr key={d.id}><Td>{dmy(d.donated_on)}</Td><Td>{rs(d.amount)}</Td><Td>{d.method ?? "—"}</Td><Td>{d.days_added ?? 0}</Td><Td>{dmy(d.valid_upto)}</Td></tr>
@@ -78,7 +78,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
         </div>
 
         <Card className="self-start">
-          <h2 className="text-2xl font-semibold">{writable ? "Review and update" : "Details"}</h2>
+          <h2 className="text-xl font-bold">{writable ? "Review and update" : "Details"}</h2>
           {writable ? (
             <form action={updateMember} className="mt-5 space-y-4">
               <input type="hidden" name="id" value={m.id} />

@@ -25,7 +25,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
 
       {can(staff.role, WRITE_MEMBERS) && (
         <Card className="mb-8">
-          <h2 className="text-2xl font-semibold">Record a donation</h2>
+          <h2 className="text-xl font-bold">Record a donation</h2>
           <form action={addDonation} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="sm:col-span-2 lg:col-span-1"><Label htmlFor="who">Member CNIC or registration no.</Label>
               <input id="who" name="who" placeholder="35201-1234567-1 or RHS-2026-12-01" className={inputCls} />

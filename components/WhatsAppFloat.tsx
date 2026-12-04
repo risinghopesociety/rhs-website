@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { MessageCircle } from "@/components/icons";
 import { UI, t, type Locale } from "@/lib/i18n";
 
 export function WhatsAppFloat({ lang, number }: { lang: Locale; number: string }) {
@@ -10,7 +10,7 @@ export function WhatsAppFloat({ lang, number }: { lang: Locale; number: string }
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t(UI.common.whatsapp, lang)}
-      className="fixed bottom-5 end-5 z-30 inline-flex size-14 items-center justify-center rounded-full bg-[#1fa855] text-white shadow-lg shadow-black/20 transition-transform hover:scale-105"
+      className="fixed bottom-5 end-5 z-30 inline-flex size-14 items-center justify-center rounded-full bg-[#1fa855] text-white shadow-sm transition-transform hover:scale-105"
     >
       <MessageCircle className="size-7" aria-hidden />
     </a>

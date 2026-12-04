@@ -69,7 +69,7 @@ export default async function HealthPage() {
       </Card>
       {[["Vercel environment variables", env], ["Supabase (database)", dbSteps], ["Cloudinary (files)", cloud]].map(([title, steps]) => (
         <Card key={title as string} className="mb-6">
-          <h2 className="text-2xl font-semibold">{title as string}</h2>
+          <h2 className="text-xl font-bold">{title as string}</h2>
           <ul className="mt-2 divide-y divide-line">{(steps as Step[]).map((s) => <Row key={s.step} s={s} />)}</ul>
         </Card>
       ))}

@@ -36,7 +36,7 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
               <li key={n.id} className="grid gap-5 py-8 sm:grid-cols-[11rem_1fr]">
                 <time dateTime={n.published_on} className="text-muted">{fmt.format(new Date(n.published_on))}</time>
                 <div>
-                  <h2 className="text-2xl font-semibold sm:text-3xl">{t(n.title, lang)}</h2>
+                  <h2 className="text-xl font-bold">{t(n.title, lang)}</h2>
                   {n.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={optimize(n.image_url, { w: 1200 })} alt="" loading="lazy" className="mt-4 max-h-96 w-full rounded-2xl object-cover" />

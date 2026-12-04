@@ -40,11 +40,11 @@ export default async function StoriesPage({ params }: { params: Promise<{ lang: 
                       src={optimize(s.image_url, { w: 1000 })}
                       alt=""
                       loading={i === 0 ? "eager" : "lazy"}
-                      className={`w-full rounded-[1.5rem] object-cover ${i === 0 ? "aspect-[4/3]" : "mb-5 aspect-[16/10]"}`}
+                      className={`w-full rounded-2xl object-cover ${i === 0 ? "aspect-[4/3]" : "mb-5 aspect-[16/10]"}`}
                     />
                   )}
                   <div>
-                    <h2 className={`font-semibold ${i === 0 ? "text-4xl" : "text-2xl"}`}>{t(s.title, lang)}</h2>
+                    <h2 className={`font-semibold ${i === 0 ? "text-[1.75rem]" : "text-xl"}`}>{t(s.title, lang)}</h2>
                     <details className="group mt-4">
                       <summary className="cursor-pointer list-none font-semibold text-green group-open:hidden">{t(L.more, lang)}</summary>
                       <p className="whitespace-pre-line">{t(s.body, lang)}</p>

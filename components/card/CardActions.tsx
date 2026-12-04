@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Maximize2, X } from "lucide-react";
-import { Download, FileText, Printer } from "lucide-react";
+import { Maximize2, X } from "@/components/icons";
+import { Download, FileText, Printer } from "@/components/icons";
 import { MemberCardSvg } from "./MemberCardSvg";
 import { buildCardSheetPdf } from "@/lib/card-pdf";
 import type { CardData, LedgerInput } from "@/lib/card-types";
@@ -47,7 +47,7 @@ export function CardActions({ lang = "en", card, ledger, memberName, regNo, memb
           </div>
           {/* The card is drawn at 1011x638 and scales down to fit; both sides stay in the page so they can be exported. */}
           <button type="button" onClick={() => dialog.current?.showModal()} className="ms-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-green hover:underline"><Maximize2 className="size-4" aria-hidden />{t.zoom}</button>
-          <div className="mt-4 overflow-hidden rounded-[1.1rem] shadow-lg shadow-ink/10 ring-1 ring-line" dir="ltr">
+          <div className="mt-4 overflow-hidden rounded-2xl shadow-sm ring-1 ring-line" dir="ltr">
             <div ref={front} className={side === "front" ? "[&>svg]:h-auto [&>svg]:w-full" : "hidden"}><MemberCardSvg data={card} side="front" /></div>
             <div ref={back} className={side === "back" ? "[&>svg]:h-auto [&>svg]:w-full" : "hidden"}><MemberCardSvg data={card} side="back" /></div>
           </div>
@@ -55,9 +55,9 @@ export function CardActions({ lang = "en", card, ledger, memberName, regNo, memb
       )}
 
       {card && (
-        <dialog ref={dialog} className="m-auto w-[min(94vw,60rem)] rounded-[1.5rem] bg-surface p-3 backdrop:bg-ink/70" dir="ltr" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
+        <dialog ref={dialog} className="m-auto w-[min(94vw,60rem)] rounded-2xl bg-surface p-3 backdrop:bg-ink/70" dir="ltr" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
           <button type="button" onClick={() => dialog.current?.close()} className="mb-2 ms-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-ink hover:bg-wash"><X className="size-4" aria-hidden />{t.close}</button>
-          <div className="overflow-hidden rounded-[1.1rem] ring-1 ring-line [&>svg]:h-auto [&>svg]:w-full"><MemberCardSvg data={card} side={side} /></div>
+          <div className="overflow-hidden rounded-2xl ring-1 ring-line [&>svg]:h-auto [&>svg]:w-full"><MemberCardSvg data={card} side={side} /></div>
         </dialog>
       )}
 

@@ -14,7 +14,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
       <Flash ok={sp.ok} error={sp.error} />
       <Table head={["Date", "From", "Message", "Status", ""]} empty={data?.length ? undefined : "No messages yet."}>
         {(data ?? []).map((m) => (
-          <tr key={m.id} className={m.is_read ? "" : "bg-gold-wash/40"}>
+          <tr key={m.id} className={m.is_read ? "" : "bg-green-wash"}>
             <Td className="whitespace-nowrap">{dmy(m.created_at)}</Td>
             <Td>{m.name}{m.email && <><br /><a className="text-green hover:underline" href={`mailto:${m.email}`}>{m.email}</a></>}</Td>
             <Td className="max-w-xl whitespace-pre-line text-start">{m.message}</Td>

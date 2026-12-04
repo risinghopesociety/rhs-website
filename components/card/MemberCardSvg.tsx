@@ -5,9 +5,10 @@ import type { CardData } from "@/lib/card-types";
 
 export const CARD_W = 1011;
 export const CARD_H = 638;
-const SANS = "Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif";
-const SERIF = "Georgia, Times New Roman, DejaVu Serif, serif";
-const NAVY = "#0e2347", GOLD = "#e9a21b", GREEN = "#3d7a2a", INK = "#161b26", MUTED = "#6b7890";
+// Airbnb palette: white, ink #222, muted #6a6a6a, one Rausch accent. No serif, no navy/gold.
+const SANS = "Inter, Helvetica Neue, Helvetica, Arial, Liberation Sans, sans-serif";
+const SERIF = SANS;
+const NAVY = "#222222", GOLD = "#ff385c", GREEN = "#ff385c", INK = "#222222", MUTED = "#6a6a6a";
 
 function qrPath(text: string, box: number) {
   const q = QRCode.create(text, { errorCorrectionLevel: "M" });
@@ -20,7 +21,7 @@ function qrPath(text: string, box: number) {
 
 const Logo = ({ cx, cy, r }: { cx: number; cy: number; r: number }) => (
   <g>
-    <circle cx={cx} cy={cy} r={r} fill="#fff" />
+    <circle cx={cx} cy={cy} r={r} fill="#fff" stroke="#dddddd" strokeWidth="2" />
     <g transform={`translate(${cx - r * 0.86} ${cy - r * 0.86}) scale(${(r * 1.72) / 64})`}><LogoPaths /></g>
   </g>
 );
@@ -31,7 +32,7 @@ const Label = ({ x, y, children, anchor }: { x: number; y: number; children: Rea
 
 function Silhouette() {
   return (
-    <g fill="#c3cfdf">
+    <g fill="#c1c1c1">
       <circle cx="164" cy="262" r="48" />
       <path d="M72 420c0-58 42-92 92-92s92 34 92 92z" />
     </g>
@@ -47,37 +48,37 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD_W} ${CARD_H}`} width={CARD_W} height={CARD_H} role="img" aria-label={`${side === "front" ? "Front" : "Back"} of the membership card of ${data.fullName}`}>
       <defs>
         <clipPath id={`clip-${side}`}><rect width={CARD_W} height={CARD_H} rx="30" /></clipPath>
-        <clipPath id={`photo-${side}`}><rect x="48" y="150" width="232" height="290" rx="22" /></clipPath>
+        <clipPath id={`photo-${side}`}><rect x="48" y="150" width="232" height="290" rx="14" /></clipPath>
       </defs>
       <g clipPath={`url(#clip-${side})`}>
         <rect width={CARD_W} height={CARD_H} fill="#ffffff" />
-        <circle cx="900" cy="690" r="330" fill={GOLD} opacity="0.07" />
-        <circle cx="900" cy="690" r="230" fill={GOLD} opacity="0.08" />
-        <circle cx="900" cy="690" r="130" fill={GOLD} opacity="0.1" />
+        <circle cx="900" cy="690" r="330" fill={GOLD} opacity="0.05" />
+        <circle cx="900" cy="690" r="230" fill={GOLD} opacity="0.05" />
+        <circle cx="900" cy="690" r="130" fill={GOLD} opacity="0.06" />
 
         {side === "front" ? (
           <>
-            <rect width={CARD_W} height="112" fill={NAVY} />
-            <rect y="112" width={CARD_W} height="5" fill={GOLD} />
+            <rect width={CARD_W} height="112" fill="#ffffff" />
+            <rect y="112" width={CARD_W} height="4" fill={GOLD} />
             <Logo cx={78} cy={56} r={40} />
-            <text x="134" y="54" fontFamily={SERIF} fontSize="36" fontWeight="700" fill="#fff">{data.orgName}</text>
-            <text x="134" y="84" fontFamily={SANS} fontSize="18" fill="#f0d89a">{data.orgTagline}</text>
-            <text x="965" y="44" textAnchor="end" fontFamily={SANS} fontSize="17" fontWeight="700" fill="#fff" letterSpacing="3">MEMBERSHIP CARD</text>
+            <text x="134" y="54" fontFamily={SERIF} fontSize="34" fontWeight="800" fill={INK} letterSpacing="-0.5">{data.orgName}</text>
+            <text x="134" y="84" fontFamily={SANS} fontSize="18" fill={MUTED}>{data.orgTagline}</text>
+            <text x="965" y="44" textAnchor="end" fontFamily={SANS} fontSize="17" fontWeight="800" fill={GOLD} letterSpacing="3">MEMBERSHIP CARD</text>
             <g transform={`translate(${965 - chipW} 58)`}>
               <rect width={chipW} height="34" rx="17" fill={st.bg} stroke={st.bd} strokeWidth="2" />
               <circle cx="20" cy="17" r="6" fill={st.dot} />
               <text x="36" y="23" fontFamily={SANS} fontSize="17" fontWeight="800" fill={st.tx} letterSpacing="1.6">{st.label}</text>
             </g>
 
-            <rect x="44" y="146" width="240" height="298" rx="25" fill="#fff" stroke="#cdd6e3" strokeWidth="2" />
-            {data.photo ? <image href={data.photo} x="48" y="150" width="232" height="290" preserveAspectRatio="xMidYMid slice" clipPath={`url(#photo-${side})`} /> : <g clipPath={`url(#photo-${side})`}><rect x="48" y="150" width="232" height="290" fill="#eaf1f8" /><Silhouette /></g>}
+            <rect x="44" y="146" width="240" height="298" rx="14" fill="#fff" stroke="#dddddd" strokeWidth="2" />
+            {data.photo ? <image href={data.photo} x="48" y="150" width="232" height="290" preserveAspectRatio="xMidYMid slice" clipPath={`url(#photo-${side})`} /> : <g clipPath={`url(#photo-${side})`}><rect x="48" y="150" width="232" height="290" fill="#f2f2f2" /><Silhouette /></g>}
 
-            <text x="316" y="200" fontFamily={SERIF} fontSize={nameSize(data.fullName)} fontWeight="700" fill={NAVY}>{dash(data.fullName)}</text>
+            <text x="316" y="200" fontFamily={SERIF} fontSize={nameSize(data.fullName)} fontWeight="800" fill={INK} letterSpacing="-0.6">{dash(data.fullName)}</text>
             <text x="316" y="240" fontFamily={SANS} fontSize="24" fontWeight="700" fill={GREEN}>{data.designation || "General Member"}</text>
             <g transform="translate(316 260)">
-              <rect width={textWidth(data.membershipType || "General Member", 19, 0.4) + 46} height="36" rx="18" fill="#fdf1d6" />
+              <rect width={textWidth(data.membershipType || "General Member", 19, 0.4) + 46} height="36" rx="18" fill="#fff1f3" />
               <circle cx="20" cy="18" r="5" fill={GOLD} />
-              <text x="34" y="25" fontFamily={SANS} fontSize="19" fontWeight="700" fill="#7a5206">{data.membershipType || "General Member"}</text>
+              <text x="34" y="25" fontFamily={SANS} fontSize="19" fontWeight="700" fill="#e00b41">{data.membershipType || "General Member"}</text>
             </g>
 
             <Label x={316} y={346}>REG NO</Label>
@@ -98,20 +99,20 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
 
             <g>
               {data.signature && <image href={data.signature} x="740" y="484" width="220" height="62" preserveAspectRatio="xMidYMax meet" />}
-              <line x1="740" y1="552" x2="960" y2="552" stroke="#8a94a6" strokeWidth="1.5" />
+              <line x1="740" y1="552" x2="960" y2="552" stroke="#929292" strokeWidth="1.5" />
               <text x="850" y="574" textAnchor="middle" fontFamily={SANS} fontSize="13" fontWeight="700" fill={MUTED} letterSpacing="1.6">AUTHORIZED SIGNATURE</text>
             </g>
 
-            <line x1="48" y1="588" x2="963" y2="588" stroke="#dbe3ee" strokeWidth="1.5" />
+            <line x1="48" y1="588" x2="963" y2="588" stroke="#ebebeb" strokeWidth="1.5" />
             <text x="48" y="616" fontFamily={SANS} fontSize="16" fill={MUTED}>Scan the QR code on the back or visit <tspan fontWeight="700" fill={INK}>{data.verifyUrl.replace(/^https?:\/\//, "").replace(/#.*$/, "")}</tspan></text>
           </>
         ) : (
           <>
-            <rect width={CARD_W} height="92" fill={NAVY} />
-            <rect y="92" width={CARD_W} height="5" fill={GOLD} />
+            <rect width={CARD_W} height="92" fill="#ffffff" />
+            <rect y="92" width={CARD_W} height="4" fill={GOLD} />
             <Logo cx={64} cy={46} r={32} />
-            <text x="112" y="46" fontFamily={SERIF} fontSize="30" fontWeight="700" fill="#fff">{data.orgName}</text>
-            <text x="112" y="72" fontFamily={SANS} fontSize="14" fontWeight="700" fill="#f0d89a" letterSpacing="3">MEMBER IDENTITY CARD</text>
+            <text x="112" y="46" fontFamily={SERIF} fontSize="29" fontWeight="800" fill={INK} letterSpacing="-0.4">{data.orgName}</text>
+            <text x="112" y="72" fontFamily={SANS} fontSize="14" fontWeight="800" fill={GOLD} letterSpacing="3">MEMBER IDENTITY CARD</text>
 
             <Label x={48} y={142}>ADDRESS</Label>
             {wrapLines(dash(data.address), 24, 560, 3).map((l, i) => <text key={i} x="48" y={174 + i * 30} fontFamily={SANS} fontSize="24" fontWeight="600" fill={INK}>{l}</text>)}
@@ -124,7 +125,7 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
               <text key={i} x="48" y={452 + i * 22} fontFamily={SANS} fontSize="15" fill={MUTED}>{l}</text>
             ))}
 
-            <rect x="684" y="118" width="280" height="282" rx="22" fill="#fff" stroke="#cdd6e3" strokeWidth="2" />
+            <rect x="684" y="118" width="280" height="282" rx="14" fill="#fff" stroke="#dddddd" strokeWidth="2" />
             <g transform="translate(724 136)"><rect x="-8" y="-8" width="216" height="216" fill="#fff" /><path d={qrPath(data.verifyUrl, 200)} fill={INK} /></g>
             <text x="824" y="372" textAnchor="middle" fontFamily={SANS} fontSize="17" fontWeight="800" fill={INK} letterSpacing="1.6">SCAN TO VERIFY</text>
             <text x="824" y="392" textAnchor="middle" fontFamily={SANS} fontSize="13" fill={MUTED}>this membership online</text>
@@ -132,16 +133,16 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
             <Label x={684} y={438}>ISSUED</Label>
             <text x="684" y="466" fontFamily={SANS} fontSize="22" fontWeight="700" fill={INK}>{data.issuedOn}</text>
             {data.signature && <image href={data.signature} x="744" y="478" width="220" height="52" preserveAspectRatio="xMidYMax meet" />}
-            <line x1="744" y1="534" x2="964" y2="534" stroke="#8a94a6" strokeWidth="1.5" />
+            <line x1="744" y1="534" x2="964" y2="534" stroke="#929292" strokeWidth="1.5" />
             <text x="854" y="554" textAnchor="middle" fontFamily={SANS} fontSize="13" fontWeight="700" fill={MUTED} letterSpacing="1.6">AUTHORIZED SIGNATORY</text>
 
-            <line x1="48" y1="580" x2="963" y2="580" stroke="#dbe3ee" strokeWidth="1.5" />
+            <line x1="48" y1="580" x2="963" y2="580" stroke="#ebebeb" strokeWidth="1.5" />
             <text x="48" y="606" fontFamily={SANS} fontSize="14" fill={MUTED}>If found, please return to {data.orgName}, {data.orgTagline}</text>
             <text x="963" y="606" textAnchor="end" fontFamily={SANS} fontSize="14" fontWeight="700" fill={INK}>{[data.orgPhone, data.orgEmail].filter(Boolean).join("  ·  ")}</text>
           </>
         )}
       </g>
-      <rect x="1" y="1" width={CARD_W - 2} height={CARD_H - 2} rx="29" fill="none" stroke="#b9c2d0" strokeWidth="2" />
+      <rect x="1" y="1" width={CARD_W - 2} height={CARD_H - 2} rx="29" fill="none" stroke="#dddddd" strokeWidth="2" />
     </svg>
   );
 }

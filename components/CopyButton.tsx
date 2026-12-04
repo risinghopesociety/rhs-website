@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@/components/icons";
 import { useState } from "react";
 
 export function CopyButton({ value, label, doneLabel }: { value: string; label: string; doneLabel: string }) {

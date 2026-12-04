@@ -13,7 +13,7 @@ export default async function BanksPage({ searchParams }: { searchParams: Promis
       <H1 sub="These appear on the public Donate page. Changes show within seconds.">Bank accounts</H1>
       <Flash ok={sp.ok} error={sp.error} />
       <Card className="mb-8">
-        <h2 className="text-2xl font-semibold">Add an account</h2>
+        <h2 className="text-xl font-bold">Add an account</h2>
         <form action={addBank} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div><Label htmlFor="bank_name">Bank</Label><input id="bank_name" name="bank_name" required className={inputCls} /></div>
           <div><Label htmlFor="account_title">Account title</Label><input id="account_title" name="account_title" required className={inputCls} /></div>

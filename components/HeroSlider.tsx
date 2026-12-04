@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type SlideView = { image: string; title: string; caption: string };
@@ -47,7 +47,7 @@ export function HeroSlider({ slides, labels }: { slides: SlideView[]; labels: La
         if (e.key === "ArrowLeft") go(-1);
       }}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] bg-wash shadow-2xl shadow-ink/20 ring-1 ring-ink/10">
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-wash">
         {slides.map((s, idx) => (
           <figure
             key={s.image + idx}
@@ -68,9 +68,9 @@ export function HeroSlider({ slides, labels }: { slides: SlideView[]; labels: La
               sizes="(min-width: 1024px) 34rem, 92vw"
               className="object-cover"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/55 to-transparent px-6 pb-20 pt-24 text-white">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-6 pb-20 pt-24 text-white">
               <figcaption>
-                <p className="font-display text-2xl font-semibold leading-snug">{s.title}</p>
+                <p className="font-display text-xl font-semibold leading-snug">{s.title}</p>
                 <p className="mt-2 max-w-sm text-[0.98rem] text-white/85">{s.caption}</p>
               </figcaption>
             </div>
@@ -92,7 +92,7 @@ export function HeroSlider({ slides, labels }: { slides: SlideView[]; labels: La
                 <span
                   className={cn(
                     "block h-1.5 rounded-full transition-all duration-300",
-                    idx === i ? "w-9 bg-gold" : "w-4 bg-white/55 group-hover:bg-white",
+                    idx === i ? "w-6 bg-white" : "w-1.5 bg-white/60 group-hover:bg-white",
                   )}
                 />
               </button>
@@ -103,25 +103,25 @@ export function HeroSlider({ slides, labels }: { slides: SlideView[]; labels: La
               type="button"
               onClick={() => setPlaying((v) => !v)}
               aria-label={playing ? labels.pause : labels.play}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-sm hover:scale-105 hover:bg-white"
             >
-              {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+              {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             </button>
             <button
               type="button"
               onClick={() => go(-1)}
               aria-label={labels.prev}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-sm hover:scale-105 hover:bg-white"
             >
-              <ChevronLeft className="size-5 rtl:rotate-180" />
+              <ChevronLeft className="size-4 rtl:rotate-180" />
             </button>
             <button
               type="button"
               onClick={() => go(1)}
               aria-label={labels.next}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-white text-ink shadow-sm hover:scale-105 hover:bg-white"
             >
-              <ChevronRight className="size-5 rtl:rotate-180" />
+              <ChevronRight className="size-4 rtl:rotate-180" />
             </button>
           </div>
         </div>

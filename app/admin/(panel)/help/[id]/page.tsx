@@ -26,7 +26,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
       <Flash ok={sp.ok} error={sp.error} />
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
         <Card>
-          <h2 className="mb-2 text-2xl font-semibold">Applicant</h2>
+          <h2 className="mb-2 text-xl font-bold">Applicant</h2>
           <dl>
             {fact("Status", <Badge value={g.status} />)}
             {g.decision && fact("Decision", <Badge value={g.decision} />)}
@@ -38,7 +38,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
           </dl>
         </Card>
         <Card className="self-start">
-          <h2 className="text-2xl font-semibold">{writable ? "Review" : "Review (read only)"}</h2>
+          <h2 className="text-xl font-bold">{writable ? "Review" : "Review (read only)"}</h2>
           {writable ? (
             <form action={updateCase} className="mt-5 space-y-4">
               <input type="hidden" name="id" value={g.id} />

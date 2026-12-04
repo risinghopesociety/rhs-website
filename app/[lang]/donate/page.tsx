@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle } from "@/components/icons";
 import { CopyButton } from "@/components/CopyButton";
 import { Empty, PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui";
@@ -53,7 +53,7 @@ export default async function DonatePage({ params }: { params: Promise<{ lang: s
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             {banks.map((b) => (
-              <article key={b.id} className="rounded-[1.5rem] border border-line bg-surface card-gloss p-7">
+              <article key={b.id} className="rounded-2xl border border-line bg-surface card-flat p-7">
                 <h2 className="text-2xl font-semibold">{b.bank_name}</h2>
                 <dl className="mt-4">
                   {row(L.title, b.account_title)}
@@ -66,13 +66,13 @@ export default async function DonatePage({ params }: { params: Promise<{ lang: s
           </div>
         )}
 
-        <div className="mt-10 flex flex-wrap items-center gap-4 rounded-[1.5rem] bg-green-wash p-7">
+        <div className="mt-10 flex flex-wrap items-center gap-4 rounded-2xl bg-green-wash p-7">
           <p className="min-w-60 flex-1 text-ink">{t(d.detail, lang)}</p>
           <a
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 gloss rounded-xl bg-green px-6 py-3.5 font-semibold text-white hover:bg-green-deep"
+            className="inline-flex items-center gap-2 btn-press h-12 rounded-lg bg-green px-6 font-medium text-white hover:bg-green-deep disabled:bg-green-disabled"
           >
             <MessageCircle className="size-5" aria-hidden />
             {t(L.slip, lang)}
@@ -83,7 +83,7 @@ export default async function DonatePage({ params }: { params: Promise<{ lang: s
       <section className="bg-surface py-14 sm:py-20">
         <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
-            <h2 className="text-4xl font-semibold">{t(d.areasHeading, lang)}</h2>
+            <h2 className="font-semibold">{t(d.areasHeading, lang)}</h2>
             <p className="mt-4 max-w-md text-lg">{t(d.areasText, lang)}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <ButtonLink href={`${base}/members`} variant="ghost">{t(L.record, lang)}</ButtonLink>

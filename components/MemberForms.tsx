@@ -22,9 +22,9 @@ function RegisterInner({ lang, again }: { lang: Locale; again: () => void }) {
 
   if (state.status === "ok" && state.message) {
     return (
-      <div className="rounded-[1.5rem] bg-ok-wash p-8" role="status">
+      <div className="rounded-2xl bg-ok-wash p-8" role="status">
         <p className="text-sm font-medium uppercase tracking-wide text-ok-deep">{f("regNo", lang)}</p>
-        <p className="mt-1 font-display text-4xl font-semibold text-ink" dir="ltr">{state.data?.regNo}</p>
+        <p className="mt-1 font-display text-3xl font-bold text-ink" dir="ltr">{state.data?.regNo}</p>
         <p className="mt-4 text-ink">{state.message}</p>
         <button type="button" onClick={again} className="mt-6 rounded-full border border-ink/25 px-6 py-3 font-semibold text-ink hover:border-ink">
           {f("another", lang)}
@@ -127,7 +127,7 @@ export function VerifyForm({ lang }: { lang: Locale }) {
       </form>
 
       {m && (
-        <div className="mt-8 rounded-[1.5rem] border border-line bg-surface card-gloss p-6" aria-live="polite">
+        <div className="mt-8 rounded-2xl border border-line bg-surface card-flat p-6" aria-live="polite">
           <dl>
             {row("regNo", <span dir="ltr">{m.regNo}</span>)}
             {row("memberName", m.name)}

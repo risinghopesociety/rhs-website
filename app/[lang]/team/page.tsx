@@ -32,7 +32,7 @@ export default async function TeamPage({ params }: { params: Promise<{ lang: str
           <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((m) => (
               <li key={m.id}>
-                <div className="aspect-square overflow-hidden rounded-[1.5rem] bg-wash">
+                <div className="aspect-square overflow-hidden rounded-2xl bg-wash">
                   {m.photo_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={optimize(m.photo_url, { w: 600, h: 600, crop: "fill" })} alt={t(m.name, lang)} loading="lazy" className="size-full object-cover" />

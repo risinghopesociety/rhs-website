@@ -25,12 +25,12 @@ export default async function HelpPage({ params }: { params: Promise<{ lang: str
       <PageHeader title={t(UI.nav.help, lang)} lead={t(L.lead, lang)} />
       <div className="container-x grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
         <section aria-labelledby="apply">
-          <h2 id="apply" className="text-3xl font-semibold sm:text-4xl">{t(L.applyTitle, lang)}</h2>
+          <h2 id="apply" className="font-bold">{t(L.applyTitle, lang)}</h2>
           <p className="mb-8 mt-3 max-w-xl">{t(L.applyText, lang)}</p>
           <HelpForm lang={lang} />
         </section>
-        <section id="track" aria-labelledby="track-h" className="scroll-mt-28 self-start rounded-[1.75rem] border border-line bg-wash/50 p-7 lg:sticky lg:top-28">
-          <h2 id="track-h" className="text-3xl font-semibold">{t(L.trackTitle, lang)}</h2>
+        <section id="track" aria-labelledby="track-h" className="scroll-mt-28 self-start rounded-2xl border border-line bg-wash/50 p-7 lg:sticky lg:top-28">
+          <h2 id="track-h" className="font-semibold">{t(L.trackTitle, lang)}</h2>
           <p className="mb-6 mt-3">{t(L.trackText, lang)}</p>
           <HelpStatusForm lang={lang} />
         </section>

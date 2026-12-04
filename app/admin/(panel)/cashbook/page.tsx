@@ -28,7 +28,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
   const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const tile = (name: string, v: number, tone?: "in" | "out") => (
-    <div className="rounded-[1.25rem] border border-line bg-surface card-gloss p-5">
+    <div className="rounded-2xl border border-line bg-surface card-flat p-5">
       <p className="text-sm text-muted">{name}</p>
       <p className={`mt-1 font-display text-3xl font-semibold ${tone === "in" ? "text-ok-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
     </div>
@@ -54,7 +54,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
 
       {can(staff.role, WRITE_MEMBERS) && (
         <Card className="mb-8">
-          <h2 className="text-2xl font-semibold">Add an entry</h2>
+          <h2 className="text-xl font-bold">Add an entry</h2>
           <form action={addCashEntry} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <input type="hidden" name="m" value={ym} />
             <div><Label htmlFor="entry_type">Type</Label><select id="entry_type" name="entry_type" className={inputCls}><option value="Outflow">Money out</option><option value="Inflow">Money in</option></select></div>

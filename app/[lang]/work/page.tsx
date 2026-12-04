@@ -33,7 +33,7 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {works.map((w) => (
               <li key={w.id}>
-                <Link href={`/${lang}/work/${w.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-wash">
+                <Link href={`/${lang}/work/${w.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-wash">
                   {w.cover_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={optimize(w.cover_url, { w: 800 })} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />

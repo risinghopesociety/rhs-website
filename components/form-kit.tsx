@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "./Busy";
 
 export const inputCls =
-  "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] placeholder:text-muted focus:border-ink focus:outline-none aria-[invalid=true]:border-danger";
+  "mt-2 min-h-14 w-full rounded-lg border border-line-strong bg-surface px-4 py-3.5 text-base text-ink placeholder:text-muted focus:border-ink focus:shadow-[0_0_0_1px_#222] focus:outline-none aria-[invalid=true]:border-danger aria-[invalid=true]:shadow-[0_0_0_1px_#c13515]";
 
 export function Field({
   id, label, lang, optional, error, hint, children, className,
@@ -18,7 +18,7 @@ export function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="font-medium text-ink">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}{" "}
         {optional ? <span className="font-normal text-muted">({f("optional", lang)})</span> : <span className="text-danger" aria-hidden>*</span>}
       </label>
@@ -104,7 +104,7 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
   return (
     <button
       type="submit" disabled={pending} aria-busy={pending}
-      className="gloss inline-flex items-center justify-center gap-2 rounded-xl bg-green px-8 py-3.5 text-base font-semibold text-white hover:bg-green-deep"
+      className="inline-flex items-center justify-center gap-2 btn-press h-12 rounded-lg bg-green px-8 text-base font-medium text-white hover:bg-green-deep disabled:bg-green-disabled"
     >
       {pending && <Spinner />}
       {pending ? pendingLabel : label}
@@ -148,7 +148,7 @@ export function PhotoField({
         </div>
         <input
           id="photo" type="file" accept="image/jpeg,image/png,image/webp"
-          className="block w-full text-sm file:me-4 file:rounded-xl file:border-0 file:bg-ink file:px-5 file:py-2.5 file:font-semibold file:text-white"
+          className="block w-full text-sm file:me-4 file:rounded-lg file:border file:border-ink file:bg-white file:px-5 file:py-2.5 file:font-medium file:text-ink"
           onChange={async (e) => {
             const file = e.target.files?.[0];
             setBad(false);

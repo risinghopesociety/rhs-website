@@ -25,7 +25,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <Flash ok={sp.ok} error={sp.error} />
       <form action={saveSite} className="space-y-6">
         <Card className="space-y-5">
-          <h2 className="text-2xl font-semibold">Organisation</h2>
+          <h2 className="text-xl font-bold">Organisation</h2>
           {pair("name", "Name", site.name.en, site.name.ur)}
           {pair("tagline", "Short line under the name", site.tagline.en, site.tagline.ur)}
           {pair("motto", "Motto", site.motto.en, site.motto.ur)}
@@ -33,7 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {pair("footer", "Footer text", site.footerBlurb.en, site.footerBlurb.ur)}
         </Card>
         <Card className="space-y-5">
-          <h2 className="text-2xl font-semibold">Contact</h2>
+          <h2 className="text-xl font-bold">Contact</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <div><Label htmlFor="whatsapp">WhatsApp number</Label><input id="whatsapp" name="whatsapp" defaultValue={site.whatsapp} inputMode="numeric" dir="ltr" placeholder="923001234567" className={inputCls} /><p className="mt-1 text-sm text-muted">Country code first, digits only.</p></div>
             <div><Label htmlFor="phone">Phone</Label><input id="phone" name="phone" defaultValue={site.phone} dir="ltr" className={inputCls} /></div>
@@ -41,12 +41,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
         </Card>
         <Card className="space-y-3">
-          <h2 className="text-2xl font-semibold">Android app</h2>
+          <h2 className="text-xl font-bold">Android app</h2>
           <div><Label htmlFor="androidApkUrl">APK download link</Label><input id="androidApkUrl" name="androidApkUrl" defaultValue={site.androidApkUrl} dir="ltr" placeholder="https://…/rhs.apk" className={inputCls} />
             <p className="mt-1 text-sm text-muted">When this is filled, a “Download Android app” button appears in the footer. Leave empty to hide it.</p></div>
         </Card>
         <Card className="space-y-3">
-          <h2 className="text-2xl font-semibold">Authorized signature</h2>
+          <h2 className="text-xl font-bold">Authorized signature</h2>
           <p className="text-muted">Printed on every membership card. Use a photo or scan of the signature on a white background.</p>
           <ImageField name="signatureUrl" defaultValue={site.signatureUrl} label="Signature image" />
         </Card>

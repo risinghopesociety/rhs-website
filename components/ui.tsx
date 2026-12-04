@@ -2,11 +2,12 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { LinkSpinner } from "./Busy";
 
+/** Airbnb buttons: 8px radius, 48px tall, weight 500. Primary = flat Rausch, secondary = white with 1px ink outline. */
 const styles = {
-  primary: "gloss bg-green text-white hover:bg-green-deep",
-  secondary: "gloss bg-ink text-white hover:bg-ink/90",
-  ghost: "border border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-wash active:scale-[0.97]",
-  gold: "gloss bg-gold text-ink hover:bg-[#ffc233]",
+  primary: "btn-press bg-green text-white hover:bg-green-deep",
+  secondary: "border border-ink bg-white text-ink hover:bg-wash",
+  ghost: "border border-ink bg-transparent text-ink hover:bg-wash",
+  gold: "btn-press bg-green text-white hover:bg-green-deep",
 } as const;
 
 export function ButtonLink({
@@ -24,7 +25,7 @@ export function ButtonLink({
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-semibold transition-colors",
+        "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-base font-medium transition-colors",
         styles[variant],
         className,
       )}

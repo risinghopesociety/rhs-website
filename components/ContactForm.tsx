@@ -22,7 +22,7 @@ export function ContactForm({ lang, labels }: { lang: Locale; labels: Labels }) 
 
   if (state.status === "ok") {
     return (
-      <div role="status" className="rounded-[1.5rem] bg-ok-wash p-8 text-lg font-medium text-ok-deep">
+      <div role="status" className="rounded-2xl bg-ok-wash p-8 text-lg font-medium text-ok-deep">
         {state.message}
       </div>
     );
@@ -67,7 +67,7 @@ export function ContactForm({ lang, labels }: { lang: Locale; labels: Labels }) 
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="gloss inline-flex items-center justify-center gap-2 rounded-xl bg-green px-8 py-3.5 text-base font-semibold text-white hover:bg-green-deep"
+        className="inline-flex items-center justify-center gap-2 btn-press h-12 rounded-lg bg-green px-8 text-base font-medium text-white hover:bg-green-deep disabled:bg-green-disabled"
       >
         {pending && <Spinner />}
         {pending ? labels.sending : labels.send}

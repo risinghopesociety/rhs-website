@@ -20,9 +20,9 @@ function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
 
   if (state.status === "ok" && state.message) {
     return (
-      <div className="rounded-[1.5rem] bg-ok-wash p-8" role="status">
+      <div className="rounded-2xl bg-ok-wash p-8" role="status">
         <p className="text-sm font-medium uppercase tracking-wide text-ok-deep">{f("crn", lang)}</p>
-        <p className="mt-1 font-display text-4xl font-semibold text-ink" dir="ltr">{state.data?.crn}</p>
+        <p className="mt-1 font-display text-3xl font-bold text-ink" dir="ltr">{state.data?.crn}</p>
         <p className="mt-4 text-ink">{state.message}</p>
         <button type="button" onClick={again} className="mt-6 rounded-full border border-ink/25 px-6 py-3 font-semibold text-ink hover:border-ink">
           {f("another", lang)}
@@ -123,7 +123,7 @@ export function HelpStatusForm({ lang }: { lang: Locale }) {
 
       <div aria-live="polite" className="mt-8 space-y-5">
         {state.cases?.map((c) => (
-          <dl key={c.crn} className="rounded-[1.5rem] border border-line bg-surface card-gloss p-6">
+          <dl key={c.crn} className="rounded-2xl border border-line bg-surface card-flat p-6">
             {row("crn", <span dir="ltr">{c.crn}</span>)}
             {row("caseHelp", label(c.helpType))}
             {row("requested", `${rs} ${c.amountRequired.toLocaleString("en-PK")}`)}

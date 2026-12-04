@@ -31,13 +31,13 @@ export default async function HomeEditor({ searchParams }: { searchParams: Promi
       <Flash ok={sp.ok} error={sp.error} />
       <form action={saveHome} className="max-w-4xl space-y-6">
         <Card className="space-y-5">
-          <h2 className="text-2xl font-semibold">Top of the page</h2>
+          <h2 className="text-xl font-bold">Top of the page</h2>
           {pair("hero_title", "Main headline", h.hero.title)}
           {pair("hero_text", "Line under the headline", h.hero.text, true)}
         </Card>
 
         <Card className="space-y-6">
-          <div><h2 className="text-2xl font-semibold">Photo slideshow</h2><p className="text-muted">Up to {SLOTS} slides. Leave the photo empty to skip a slide. Best with tall (portrait) photos.</p></div>
+          <div><h2 className="text-xl font-bold">Photo slideshow</h2><p className="text-muted">Up to {SLOTS} slides. Leave the photo empty to skip a slide. Best with tall (portrait) photos.</p></div>
           {Array.from({ length: SLOTS }, (_, k) => {
             const i = k + 1;
             const s = h.slides[k];
@@ -53,7 +53,7 @@ export default async function HomeEditor({ searchParams }: { searchParams: Promi
         </Card>
 
         <Card className="space-y-5">
-          <h2 className="text-2xl font-semibold">“Our purpose” section</h2>
+          <h2 className="text-xl font-bold">“Our purpose” section</h2>
           {pair("purpose_heading", "Heading", h.purpose.heading)}
           {pair("purpose_text", "Text", h.purpose.text, true)}
           {pair("note_title", "Side note title", h.purpose.noteTitle)}
@@ -61,7 +61,7 @@ export default async function HomeEditor({ searchParams }: { searchParams: Promi
         </Card>
 
         <Card className="space-y-5">
-          <h2 className="text-2xl font-semibold">Closing banner</h2>
+          <h2 className="text-xl font-bold">Closing banner</h2>
           {pair("closing_heading", "Heading", h.closing.heading)}
           {pair("closing_text", "Text", h.closing.text, true)}
         </Card>

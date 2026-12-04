@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "@/components/icons";
 import { LogoMark } from "./Logo";
 import { cn } from "@/lib/utils";
 import { UI, t, type Locale } from "@/lib/i18n";
@@ -48,23 +48,23 @@ export function Header({ lang, name, tagline }: Props) {
 
   const link = (active: boolean) =>
     cn(
-      "rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors",
-      active ? "bg-wash text-ink" : "text-ink-soft hover:bg-wash/70 hover:text-ink",
+      "rounded-full px-4 py-2.5 text-base font-semibold transition-colors",
+      active ? "bg-wash-strong text-ink" : "text-muted hover:bg-wash hover:text-ink",
     );
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b glass transition-shadow",
-        scrolled ? "border-line shadow-[0_8px_24px_-18px_rgba(0,0,0,0.35)]" : "border-line/60",
+        "sticky top-0 z-40 border-b bg-white transition-shadow",
+        scrolled ? "border-line shadow-sm" : "border-line",
       )}
     >
-      <div className="container-x flex h-[4.5rem] items-center gap-4">
+      <div className="container-x flex h-20 items-center gap-4">
         <Link href={base} className="flex items-center gap-3" aria-label={name}>
           <LogoMark className="size-11" />
           <span className="leading-tight">
-            <span className="block whitespace-nowrap font-display text-[1.05rem] font-semibold text-ink sm:text-[1.2rem]">{name}</span>
-            <span className="hidden text-[0.78rem] text-muted sm:block">{tagline}</span>
+            <span className="block whitespace-nowrap font-display text-base font-semibold text-ink sm:text-lg">{name}</span>
+            <span className="hidden text-xs text-muted sm:block">{tagline}</span>
           </span>
         </Link>
 
@@ -90,13 +90,13 @@ export function Header({ lang, name, tagline }: Props) {
               onMouseEnter={() => setMoreOpen(true)}
             >
               {t(UI.nav.more, lang)}
-              <ChevronDown className="size-4" aria-hidden />
+              <ChevronDown className="size-3.5" aria-hidden />
             </button>
             {moreOpen && (
               <div className="absolute end-0 top-full w-48 pt-2">
-                <div className="rounded-2xl border border-line bg-surface p-2 shadow-xl shadow-ink/10">
+                <div className="rounded-2xl border border-line bg-surface py-2 shadow-sm">
                   {more.map((i) => (
-                    <Link key={i.key} href={base + i.href} className="block rounded-xl px-3 py-2 text-[0.95rem] text-ink-soft hover:bg-wash hover:text-ink">
+                    <Link key={i.key} href={base + i.href} className="block px-4 py-3 text-base text-ink hover:bg-wash">
                       {t(UI.nav[i.key], lang)}
                     </Link>
                   ))}
@@ -110,7 +110,7 @@ export function Header({ lang, name, tagline }: Props) {
           <Link
             href={switchHref}
             hrefLang={otherLang}
-            className="rounded-full border border-line bg-surface px-4 py-1.5 text-base font-medium leading-normal text-ink hover:border-ink/40"
+            className="rounded-full border border-line bg-surface px-4 py-2 text-base font-medium leading-normal text-ink hover:bg-wash"
             onClick={() => {
               document.cookie = `rhs_lang=${otherLang}; path=/; max-age=31536000; samesite=lax`;
             }}
@@ -119,13 +119,13 @@ export function Header({ lang, name, tagline }: Props) {
           </Link>
           <Link
             href={`${base}/donate`}
-            className="hidden gloss rounded-xl bg-green px-5 py-2.5 text-[0.95rem] font-semibold text-white hover:bg-green-deep sm:inline-flex"
+            className="btn-press hidden rounded-full bg-green px-5 py-2.5 text-sm font-medium text-white hover:bg-green-deep sm:inline-flex"
           >
             {t(UI.nav.donate, lang)}
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full bg-wash-strong text-ink hover:bg-line-soft lg:hidden"
             aria-label={t(open ? UI.common.close : UI.common.menu, lang)}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -143,7 +143,7 @@ export function Header({ lang, name, tagline }: Props) {
                 {t(UI.nav[i.key], lang)}
               </Link>
             ))}
-            <Link href={`${base}/donate`} className="mt-2 gloss rounded-xl bg-green px-5 py-3 text-center font-semibold text-white">
+            <Link href={`${base}/donate`} className="btn-press mt-2 rounded-lg bg-green px-5 py-3.5 text-center font-medium text-white hover:bg-green-deep">
               {t(UI.nav.donate, lang)}
             </Link>
           </div>

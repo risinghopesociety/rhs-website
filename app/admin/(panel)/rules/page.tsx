@@ -19,7 +19,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
       </Card>
       {writable && (
         <Card className="mb-8">
-          <h2 className="text-2xl font-semibold">Add a rule</h2>
+          <h2 className="text-xl font-bold">Add a rule</h2>
           <form action={addRule} className="mt-4 grid gap-4 sm:grid-cols-4">
             <div><Label htmlFor="label">Name</Label><input id="label" name="label" placeholder="Silver" className={inputCls} /></div>
             <div><Label htmlFor="min_amount">Minimum amount (Rs.)</Label><input id="min_amount" name="min_amount" inputMode="numeric" required className={inputCls} /></div>
