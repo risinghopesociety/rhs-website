@@ -3,7 +3,7 @@
 import type { FormState } from "@/lib/action-types";
 import { dobToIso, effectiveStatus, isoToDmy } from "@/lib/format";
 import { F, msgDuplicateMember, msgRegistered } from "@/lib/forms-i18n";
-import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, pick } from "@/lib/forms-server";
+import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, logFail, pick } from "@/lib/forms-server";
 import { t } from "@/lib/i18n";
 import { cloudinaryConfigured, deletePrivatePhoto, uploadPrivatePhoto } from "@/lib/cloudinary";
 import { sniffImage } from "@/lib/image-sniff";
@@ -39,17 +39,15 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null))) return err("e_human");
 
   const db = createAdminClient();
-  if (!db || !cloudinaryConfigured()) {
-    console.error("registerMember: Supabase or Cloudinary is not configured");
-    return err("e_server");
-  }
+  if (!db) { logFail("register: SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing in Vercel"); return err("e_server"); }
+  if (!cloudinaryConfigured()) { logFail("register: CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET is missing in Vercel"); return err("e_server"); }
   if (!(await allow(db, `register:ip:${await clientIp()}`, 20))) return err("e_rate");
   const m = parsed.data;
   const contact = await contactOf();
 
   // Already registered?
   const existing = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
-  if (existing.error) return err("e_server");
+  if (existing.error) { logFail("register: reading members table", existing.error); return err("e_server"); }
   if (existing.data) {
     return { status: "error", message: msgDuplicateMember(lang, m.fullName, existing.data.registration_no, contact), data: { duplicate: "1" } };
   }
@@ -57,7 +55,7 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   const now = new Date();
   const prefix = `RHS-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
   const num = await db.rpc("next_number", { p_prefix: prefix });
-  if (num.error || typeof num.data !== "string") return err("e_server");
+  if (num.error || typeof num.data !== "string") { logFail("register: next_number function (run migrations 0001 and 0002)", num.error); return err("e_server"); }
   const regNo = num.data;
 
   // The photo is stored as a PRIVATE Cloudinary file; the database keeps only its id.
@@ -65,7 +63,7 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   try {
     photoId = await uploadPrivatePhoto(photo.bytes, photo.mime, `members/${regNo}`);
   } catch (e) {
-    console.error("registerMember: photo upload failed", e);
+    logFail("register: Cloudinary photo upload failed", { message: e instanceof Error ? e.message : (e as { message?: string })?.message ?? String(e) });
     return err("e_server");
   }
 
@@ -90,7 +88,7 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
       const again = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
       if (again.data) return { status: "error", message: msgDuplicateMember(lang, m.fullName, again.data.registration_no, contact) };
     }
-    console.error("registerMember: insert failed", ins.error.message);
+    logFail("register: inserting into members", ins.error);
     return err("e_server");
   }
   return { status: "ok", message: msgRegistered(lang, m.fullName, regNo, contact), data: { regNo } };
@@ -105,7 +103,7 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
   if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null))) return err("e_human");
 
   const db = createAdminClient();
-  if (!db) return err("e_server");
+  if (!db) { logFail("verify: SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing in Vercel"); return err("e_server"); }
   const { cnic, dob } = parsed.data;
   // Stops someone who knows a CNIC from trying every date of birth.
   if (!(await allow(db, `verify:cnic:${cnic}`, 10)) || !(await allow(db, `verify:ip:${await clientIp()}`, 40))) return err("e_rate");
@@ -116,11 +114,11 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
     .eq("cnic", cnic)
     .eq("dob", dobToIso(dob))
     .maybeSingle();
-  if (res.error) return err("e_server");
+  if (res.error) { logFail("verify: reading members", res.error); return err("e_server"); }
   if (!res.data) return err("e_notfound"); // same answer whether the CNIC or the date was wrong
 
   const don = await db.from("charity_donations").select("donated_on, amount, method, reference").eq("cnic", cnic).order("donated_on", { ascending: false });
-  if (don.error) return err("e_server");
+  if (don.error) { logFail("verify: reading donations", don.error); return err("e_server"); }
   const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount), method: d.method ?? undefined, reference: d.reference ?? undefined }));
   const shown = effectiveStatus(res.data.status, res.data.valid_upto);
   // A card is only issued to approved members (Active, or Expired which is marked as such). Not to new or banned ones.

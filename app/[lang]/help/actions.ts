@@ -3,7 +3,7 @@
 import type { CaseView, FormState } from "@/lib/action-types";
 import { dobToIso } from "@/lib/format";
 import { F, msgCase, msgDuplicateCase } from "@/lib/forms-i18n";
-import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, pick } from "@/lib/forms-server";
+import { contactOf, isBot, isUniqueViolation, langOf, localizeErrors, logFail, pick } from "@/lib/forms-server";
 import { t } from "@/lib/i18n";
 import { grantSchema, lookupSchema } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,7 +23,7 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
 
   const db = createAdminClient();
   if (!db) {
-    console.error("submitHelp: Supabase is not configured");
+    logFail("help: SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is missing in Vercel");
     return err("e_server");
   }
   if (!(await allow(db, `help:ip:${await clientIp()}`, 20))) return err("e_rate");
@@ -34,12 +34,12 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
   const findOpen = () =>
     db.from("grant_requests").select("crn").eq("cnic", g.cnic).neq("status", "Closed").neq("decision", "Rejected").limit(1).maybeSingle();
   const open = await findOpen();
-  if (open.error) return err("e_server");
+  if (open.error) { logFail("help: reading grant_requests", open.error); return err("e_server"); }
   if (open.data) return { status: "error", message: msgDuplicateCase(lang, g.name, open.data.crn, contact) };
 
   const now = new Date();
   const num = await db.rpc("next_number", { p_prefix: `CRN-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-` });
-  if (num.error || typeof num.data !== "string") return err("e_server");
+  if (num.error || typeof num.data !== "string") { logFail("help: next_number function (run migrations 0001 and 0002)", num.error); return err("e_server"); }
   const crn = num.data;
 
   const ins = await db.from("grant_requests").insert({
@@ -60,7 +60,7 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
       const again = await findOpen();
       if (again.data) return { status: "error", message: msgDuplicateCase(lang, g.name, again.data.crn, contact) };
     }
-    console.error("submitHelp: insert failed", ins.error.message);
+    logFail("help: inserting into grant_requests", ins.error);
     return err("e_server");
   }
   return { status: "ok", message: msgCase(lang, g.name, crn, contact), data: { crn } };
