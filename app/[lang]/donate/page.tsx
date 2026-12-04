@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { WhatsappIcon3D as MessageCircle } from "@/components/Icons3D";
 import { CopyButton } from "@/components/CopyButton";
 import { Empty, PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui";

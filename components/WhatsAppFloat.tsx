@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { WhatsappIcon3D as MessageCircle } from "@/components/Icons3D";
 import { UI, t, type Locale } from "@/lib/i18n";
 
 export function WhatsAppFloat({ lang, number }: { lang: Locale; number: string }) {

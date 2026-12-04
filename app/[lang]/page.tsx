@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ArrowRight, Smartphone, Camera, CreditCard, HeartHandshake, LifeBuoy, ShieldCheck } from "lucide-react";
+import { ArrowRightIcon3D as ArrowRight, SmartphoneIcon3D as Smartphone, CameraIcon3D as Camera, CreditCardIcon3D as CreditCard, GiftIcon3D as HeartHandshake, SupportIcon3D as LifeBuoy, ShieldCheckIcon3D as ShieldCheck } from "@/components/Icons3D";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ButtonLink } from "@/components/ui";

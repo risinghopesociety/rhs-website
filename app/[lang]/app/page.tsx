@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Download, ShieldCheck } from "lucide-react";
+import { DownloadIcon3D as Download, ShieldCheckIcon3D as ShieldCheck } from "@/components/Icons3D";
 import { PageHeader } from "@/components/PageHeader";
 import { getAppVersion, getSite } from "@/lib/cms";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";

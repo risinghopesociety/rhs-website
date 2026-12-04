@@ -7,7 +7,7 @@ import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { getAppVersion, getSite } from "@/lib/cms";
 import { LOCALES, UI, dirOf, isLocale, t } from "@/lib/i18n";
 
-export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f5f8fe", width: "device-width", initialScale: 1 };
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
