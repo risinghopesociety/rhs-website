@@ -4,6 +4,7 @@ import { updateCase } from "../actions";
 import { Badge, Card, Flash, H1, Label, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
   const staff = await requireStaff(["super_admin", "finance", "viewer"]);
@@ -55,7 +56,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               </div>
               <div><Label htmlFor="verification_status">Field verification</Label><input id="verification_status" name="verification_status" defaultValue={g.verification_status} placeholder="e.g. Verified, Pending visit" className={inputCls} /></div>
               <div><Label htmlFor="verification_note">Internal verification note (not shown to the applicant)</Label><textarea id="verification_note" name="verification_note" rows={3} defaultValue={g.verification_note} className={inputCls} /></div>
-              <button className={btnCls}>Save</button>
+              <PBtn className={btnCls}>Save</PBtn>
             </form>
           ) : <p className="mt-3 text-muted">Your role can view requests but not change them.</p>}
         </Card>

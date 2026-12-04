@@ -4,6 +4,7 @@ import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui"
 import { requireStaff } from "@/lib/admin/auth";
 import { defaultHome, type HomeContent } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 const SLOTS = 6;
 
@@ -64,7 +65,7 @@ export default async function HomeEditor({ searchParams }: { searchParams: Promi
           {pair("closing_heading", "Heading", h.closing.heading)}
           {pair("closing_text", "Text", h.closing.text, true)}
         </Card>
-        <button className={btnCls}>Save home page</button>
+        <PBtn className={btnCls}>Save home page</PBtn>
       </form>
     </>
   );

@@ -53,7 +53,7 @@ export default async function DonatePage({ params }: { params: Promise<{ lang: s
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
             {banks.map((b) => (
-              <article key={b.id} className="rounded-[1.5rem] border border-line bg-surface p-7">
+              <article key={b.id} className="rounded-[1.5rem] border border-line bg-surface card-gloss p-7">
                 <h2 className="text-2xl font-semibold">{b.bank_name}</h2>
                 <dl className="mt-4">
                   {row(L.title, b.account_title)}
@@ -72,7 +72,7 @@ export default async function DonatePage({ params }: { params: Promise<{ lang: s
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-green px-6 py-3.5 font-semibold text-white hover:bg-green-deep"
+            className="inline-flex items-center gap-2 gloss rounded-xl bg-green px-6 py-3.5 font-semibold text-white hover:bg-green-deep"
           >
             <MessageCircle className="size-5" aria-hidden />
             {t(L.slip, lang)}

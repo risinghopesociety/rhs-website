@@ -1,5 +1,6 @@
 import { LogoMark } from "@/components/Logo";
 import { signIn } from "./actions";
+import { PBtn } from "@/components/Busy";
 
 const MESSAGES: Record<string, string> = {
   invalid: "Wrong email or password.",
@@ -11,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { e } = await searchParams;
   return (
     <main className="grid min-h-dvh place-items-center px-5">
-      <div className="w-full max-w-sm rounded-[1.75rem] border border-line bg-surface p-8 shadow-xl shadow-ink/5">
+      <div className="w-full max-w-sm rounded-[1.75rem] border border-line bg-surface card-gloss p-8 card-gloss shadow-xl shadow-ink/5">
         <div className="flex items-center gap-3">
           <LogoMark className="size-12" />
           <div>
@@ -29,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <label htmlFor="password" className="font-medium text-ink">Password</label>
             <input id="password" name="password" type="password" required autoComplete="current-password" className="mt-2 w-full rounded-2xl border border-line px-4 py-3 text-ink focus:border-ink focus:outline-none" />
           </div>
-          <button type="submit" className="w-full rounded-full bg-green px-6 py-3.5 font-semibold text-white hover:bg-green-deep">Sign in</button>
+          <PBtn type="submit" className="gloss w-full rounded-xl bg-green px-6 py-3.5 font-semibold text-white hover:bg-green-deep">Sign in</PBtn>
         </form>
       </div>
     </main>

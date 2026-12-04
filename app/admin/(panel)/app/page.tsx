@@ -3,6 +3,7 @@ import { ApkUpload } from "@/components/admin/ApkUpload";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function AppPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin", "editor"]);
@@ -35,7 +36,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             <div><Label htmlFor="notes_en">What is new (English)</Label><textarea id="notes_en" name="notes_en" rows={3} className={inputCls} /></div>
             <div><Label htmlFor="notes_ur">What is new (اردو)</Label><textarea id="notes_ur" name="notes_ur" rows={3} dir="rtl" lang="ur" className={inputCls} /></div>
           </div>
-          <div><button className={btnCls}>Publish</button></div>
+          <div><PBtn className={btnCls}>Publish</PBtn></div>
         </form>
       </Card>
 
@@ -48,7 +49,7 @@ export default async function AppPage({ searchParams }: { searchParams: Promise<
             <Td>{v.is_current ? <Badge value="Active" /> : null}</Td>
             <Td><div className="flex justify-end gap-2">
               <a href={v.apk_url} className={btn2Cls} rel="noopener">Download</a>
-              {!v.is_current && <form action={makeCurrent}><input type="hidden" name="id" value={v.id} /><button className={btn2Cls}>Make current</button></form>}
+              {!v.is_current && <form action={makeCurrent}><input type="hidden" name="id" value={v.id} /><PBtn className={btn2Cls}>Make current</PBtn></form>}
             </div></Td>
           </tr>
         ))}

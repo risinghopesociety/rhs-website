@@ -5,6 +5,7 @@ import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; page?: string }> }) {
   const staff = await requireStaff(["super_admin", "finance", "viewer"]);
@@ -35,7 +36,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
             <div><Label htmlFor="method">Method</Label><input id="method" name="method" placeholder="Bank, Cash, JazzCash…" className={inputCls} /></div>
             <div><Label htmlFor="reference">Reference / slip no.</Label><input id="reference" name="reference" className={inputCls} /></div>
             <div className="sm:col-span-2 lg:col-span-3"><Label htmlFor="note">Note</Label><input id="note" name="note" className={inputCls} /></div>
-            <div><button className={btnCls}>Save donation</button></div>
+            <div><PBtn className={btnCls}>Save donation</PBtn></div>
           </form>
         </Card>
       )}

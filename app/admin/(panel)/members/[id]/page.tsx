@@ -9,6 +9,7 @@ import { buildCardData } from "@/lib/card-data";
 import { getSite } from "@/lib/cms";
 import { isoToDmy } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function MemberPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
   const staff = await requireStaff();
@@ -94,7 +95,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                 <p className="mt-1 text-sm text-muted">Donations extend this automatically. Change it by hand only to correct a mistake.</p></div>
               <div><Label htmlFor="admin_comments">Remarks (printed on the member's card)</Label>
                 <textarea id="admin_comments" name="admin_comments" rows={4} defaultValue={m.admin_comments} className={inputCls} /></div>
-              <button className={btnCls}>Save</button>
+              <PBtn className={btnCls}>Save</PBtn>
             </form>
           ) : (
             <p className="mt-3 text-muted">Your role can view members but not change them.</p>

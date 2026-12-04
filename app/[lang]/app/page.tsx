@@ -47,10 +47,10 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
     <>
       <PageHeader title={t(UI.nav.app, lang)} lead={t(L.lead, lang)} />
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-        <div className="self-start rounded-[1.75rem] border border-line bg-surface p-8">
+        <div className="self-start rounded-[1.75rem] border border-line bg-surface card-gloss p-8">
           {url ? (
             <>
-              <a href={url} download className="flex items-center justify-center gap-3 rounded-full bg-green px-8 py-5 text-lg font-semibold text-white hover:bg-green-deep">
+              <a href={url} download className="flex items-center justify-center gap-3 gloss rounded-xl bg-green px-8 py-5 text-lg font-semibold text-white hover:bg-green-deep">
                 <Download className="size-6" aria-hidden />
                 {t(L.download, lang)}
               </a>
@@ -73,7 +73,7 @@ export default async function AppPage({ params }: { params: Promise<{ lang: stri
           <ol className="mt-6 space-y-5">
             {L.steps.map((s, i) => (
               <li key={i} className="flex gap-4">
-                <span className="mt-1 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-white" aria-hidden>{i + 1}</span>
+                <span className="mt-1 inline-flex size-9 shrink-0 items-center justify-center gloss rounded-xl bg-ink font-semibold text-white" aria-hidden>{i + 1}</span>
                 <p className="pt-1">{t(s, lang)}</p>
               </li>
             ))}

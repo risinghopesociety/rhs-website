@@ -34,7 +34,7 @@ export function ApkUpload({ version }: { version?: string }) {
           finally { setBusy(false); }
         }} />
       <label htmlFor="apk-file" className={btn2Cls + " cursor-pointer"}>{busy ? "Uploading… please wait" : url ? "Choose a different APK" : "Choose APK file"}</label>
-      {url && <p className="mt-2 font-medium text-green-deep" role="status">Uploaded: {name} ({(size / 1024 / 1024).toFixed(1)} MB)</p>}
+      {url && <p className="mt-2 font-medium text-ok-deep" role="status">Uploaded: {name} ({(size / 1024 / 1024).toFixed(1)} MB)</p>}
       {err && <p role="alert" className="mt-2 font-medium text-danger">{err}</p>}
     </div>
   );

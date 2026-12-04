@@ -2,6 +2,7 @@ import { addRule, deleteRule } from "./actions";
 import { Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, inputCls, rs } from "@/components/admin/ui";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function RulesPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const staff = await requireStaff();
@@ -23,7 +24,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
             <div><Label htmlFor="label">Name</Label><input id="label" name="label" placeholder="Silver" className={inputCls} /></div>
             <div><Label htmlFor="min_amount">Minimum amount (Rs.)</Label><input id="min_amount" name="min_amount" inputMode="numeric" required className={inputCls} /></div>
             <div><Label htmlFor="days">Valid for (days)</Label><input id="days" name="days" inputMode="numeric" required className={inputCls} /></div>
-            <div className="self-end"><button className={btnCls}>Add</button></div>
+            <div className="self-end"><PBtn className={btnCls}>Add</PBtn></div>
           </form>
         </Card>
       )}
@@ -31,7 +32,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
         {(data ?? []).map((r) => (
           <tr key={r.id}>
             <Td>{r.label || "—"}</Td><Td>{rs(r.min_amount)}</Td><Td>{r.days} days</Td>
-            <Td className="text-end">{writable && <form action={deleteRule}><input type="hidden" name="id" value={r.id} /><button className={btn2Cls}>Delete</button></form>}</Td>
+            <Td className="text-end">{writable && <form action={deleteRule}><input type="hidden" name="id" value={r.id} /><PBtn className={btn2Cls}>Delete</PBtn></form>}</Td>
           </tr>
         ))}
       </Table>

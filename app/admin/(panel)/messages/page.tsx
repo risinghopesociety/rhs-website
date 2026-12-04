@@ -2,6 +2,7 @@ import { toggleRead } from "./actions";
 import { Badge, Flash, H1, Table, Td, btn2Cls, dmy } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function Messages({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin", "editor", "finance"]);
@@ -18,7 +19,7 @@ export default async function Messages({ searchParams }: { searchParams: Promise
             <Td>{m.name}{m.email && <><br /><a className="text-green hover:underline" href={`mailto:${m.email}`}>{m.email}</a></>}</Td>
             <Td className="max-w-xl whitespace-pre-line text-start">{m.message}</Td>
             <Td>{m.is_read ? <Badge value="Closed" /> : <Badge value="New" />}</Td>
-            <Td><form action={toggleRead}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="to" value={m.is_read ? "0" : "1"} /><button className={btn2Cls}>{m.is_read ? "Mark unread" : "Mark read"}</button></form></Td>
+            <Td><form action={toggleRead}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="to" value={m.is_read ? "0" : "1"} /><PBtn className={btn2Cls}>{m.is_read ? "Mark unread" : "Mark read"}</PBtn></form></Td>
           </tr>
         ))}
       </Table>

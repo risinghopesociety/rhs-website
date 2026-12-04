@@ -4,6 +4,7 @@ import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui"
 import { requireStaff } from "@/lib/admin/auth";
 import { defaultSite, type SiteSettings } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin", "editor"]);
@@ -49,7 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p className="text-muted">Printed on every membership card. Use a photo or scan of the signature on a white background.</p>
           <ImageField name="signatureUrl" defaultValue={site.signatureUrl} label="Signature image" />
         </Card>
-        <button className={btnCls}>Save settings</button>
+        <PBtn className={btnCls}>Save settings</PBtn>
       </form>
     </>
   );

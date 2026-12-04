@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { f, type F } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Spinner } from "./Busy";
 
 export const inputCls =
-  "mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none aria-[invalid=true]:border-danger";
+  "mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] placeholder:text-muted focus:border-ink focus:outline-none aria-[invalid=true]:border-danger";
 
 export function Field({
   id, label, lang, optional, error, hint, children, className,
@@ -102,9 +103,10 @@ export function useTurnstileReset(pending: boolean) {
 export function SubmitButton({ pending, label, pendingLabel }: { pending: boolean; label: string; pendingLabel: string }) {
   return (
     <button
-      type="submit" disabled={pending}
-      className="inline-flex items-center justify-center rounded-full bg-green px-8 py-3.5 text-base font-semibold text-white transition-colors hover:bg-green-deep disabled:opacity-60"
+      type="submit" disabled={pending} aria-busy={pending}
+      className="gloss inline-flex items-center justify-center gap-2 rounded-xl bg-green px-8 py-3.5 text-base font-semibold text-white hover:bg-green-deep"
     >
+      {pending && <Spinner />}
       {pending ? pendingLabel : label}
     </button>
   );
@@ -113,7 +115,7 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
 export function Notice({ kind, children }: { kind: "error" | "ok"; children: React.ReactNode }) {
   return (
     <p role={kind === "error" ? "alert" : "status"}
-      className={cn("rounded-2xl px-4 py-3 font-medium", kind === "error" ? "bg-danger/10 text-danger" : "bg-green-wash text-green-deep")}>
+      className={cn("rounded-2xl px-4 py-3 font-medium", kind === "error" ? "bg-danger/10 text-danger" : "bg-ok-wash text-ok-deep")}>
       {children}
     </p>
   );
@@ -146,7 +148,7 @@ export function PhotoField({
         </div>
         <input
           id="photo" type="file" accept="image/jpeg,image/png,image/webp"
-          className="block w-full text-sm file:me-4 file:rounded-full file:border-0 file:bg-ink file:px-5 file:py-2.5 file:font-semibold file:text-white"
+          className="block w-full text-sm file:me-4 file:rounded-xl file:border-0 file:bg-ink file:px-5 file:py-2.5 file:font-semibold file:text-white"
           onChange={async (e) => {
             const file = e.target.files?.[0];
             setBad(false);

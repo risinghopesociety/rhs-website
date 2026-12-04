@@ -6,6 +6,7 @@ import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui"
 import { requireStaff } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function EntityEdit({ params, searchParams }: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin", "editor"]);
@@ -62,7 +63,7 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
             }
           })}
         </Card>
-        <div className="flex gap-3"><button className={btnCls}>Save</button><Link href={`/admin/content/${key}`} className="inline-flex items-center rounded-full border border-ink/25 px-6 py-2.5 font-semibold text-ink">Cancel</Link></div>
+        <div className="flex gap-3"><PBtn className={btnCls}>Save</PBtn><Link href={`/admin/content/${key}`} className="inline-flex items-center rounded-full border border-ink/25 px-6 py-2.5 font-semibold text-ink">Cancel</Link></div>
       </form>
     </>
   );

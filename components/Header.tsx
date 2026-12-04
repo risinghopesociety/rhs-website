@@ -55,8 +55,8 @@ export function Header({ lang, name, tagline }: Props) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b bg-paper/90 backdrop-blur-md transition-shadow",
-        scrolled ? "border-line shadow-[0_8px_24px_-18px_rgba(14,35,71,0.45)]" : "border-transparent",
+        "sticky top-0 z-40 border-b glass transition-shadow",
+        scrolled ? "border-line shadow-[0_8px_24px_-18px_rgba(0,0,0,0.35)]" : "border-line/60",
       )}
     >
       <div className="container-x flex h-[4.5rem] items-center gap-4">
@@ -119,7 +119,7 @@ export function Header({ lang, name, tagline }: Props) {
           </Link>
           <Link
             href={`${base}/donate`}
-            className="hidden rounded-full bg-green px-5 py-2.5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-green-deep sm:inline-flex"
+            className="hidden gloss rounded-xl bg-green px-5 py-2.5 text-[0.95rem] font-semibold text-white hover:bg-green-deep sm:inline-flex"
           >
             {t(UI.nav.donate, lang)}
           </Link>
@@ -143,7 +143,7 @@ export function Header({ lang, name, tagline }: Props) {
                 {t(UI.nav[i.key], lang)}
               </Link>
             ))}
-            <Link href={`${base}/donate`} className="mt-2 rounded-full bg-green px-5 py-3 text-center font-semibold text-white">
+            <Link href={`${base}/donate`} className="mt-2 gloss rounded-xl bg-green px-5 py-3 text-center font-semibold text-white">
               {t(UI.nav.donate, lang)}
             </Link>
           </div>

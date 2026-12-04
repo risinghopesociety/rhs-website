@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/Logo";
 import { NAV, requireStaff } from "@/lib/admin/auth";
 import { signOut } from "../login/actions";
+import { PBtn } from "@/components/Busy";
 
 const ROLE_LABEL = { super_admin: "Super admin", editor: "Editor", finance: "Finance", viewer: "Viewer" } as const;
 
@@ -37,12 +38,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <div className="hidden border-t border-white/10 px-5 py-5 text-sm lg:mt-6 lg:block">
           <p className="truncate font-medium text-white">{staff.name}</p>
           <p className="text-white/60">{ROLE_LABEL[staff.role]}</p>
-          <form action={signOut} className="mt-3"><button className="text-gold hover:underline">Sign out</button></form>
+          <form action={signOut} className="mt-3"><PBtn className="text-gold hover:underline">Sign out</PBtn></form>
         </div>
       </aside>
       <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
         {children}
-        <form action={signOut} className="mt-10 lg:hidden"><button className="text-green underline">Sign out ({staff.name})</button></form>
+        <form action={signOut} className="mt-10 lg:hidden"><PBtn className="text-green underline">Sign out ({staff.name})</PBtn></form>
       </main>
     </div>
   );

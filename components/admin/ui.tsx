@@ -5,21 +5,21 @@ import { cn } from "@/lib/utils";
 export function Flash({ ok, error }: { ok?: string; error?: string }) {
   if (!ok && !error) return null;
   return (
-    <p role={error ? "alert" : "status"} className={cn("mb-6 rounded-2xl px-4 py-3 font-medium", error ? "bg-danger/10 text-danger" : "bg-green-wash text-green-deep")}>
+    <p role={error ? "alert" : "status"} className={cn("mb-6 rounded-2xl px-4 py-3 font-medium", error ? "bg-danger/10 text-danger" : "bg-ok-wash text-ok-deep")}>
       {error ?? ok}
     </p>
   );
 }
 
 const badge: Record<string, string> = {
-  Active: "bg-green-wash text-green-deep",
+  Active: "bg-ok-wash text-ok-deep",
   Underprocess: "bg-gold-wash text-gold-deep",
   Expired: "bg-wash text-ink-soft",
   Banned: "bg-danger/10 text-danger",
   New: "bg-gold-wash text-gold-deep",
   Assigned: "bg-wash text-ink",
   Closed: "bg-line text-ink-soft",
-  Approved: "bg-green-wash text-green-deep",
+  Approved: "bg-ok-wash text-ok-deep",
   Rejected: "bg-danger/10 text-danger",
 };
 export const Badge = ({ value }: { value: string }) => (
@@ -34,12 +34,12 @@ export const H1 = ({ children, sub }: { children: React.ReactNode; sub?: string 
 );
 
 export const Card = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <section className={cn("rounded-[1.5rem] border border-line bg-surface p-6", className)}>{children}</section>
+  <section className={cn("rounded-[1.25rem] border border-line bg-surface card-gloss p-6 card-gloss", className)}>{children}</section>
 );
 
-export const inputCls = "mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink focus:border-ink focus:outline-none";
-export const btnCls = "inline-flex items-center justify-center rounded-full bg-green px-6 py-2.5 font-semibold text-white hover:bg-green-deep";
-export const btn2Cls = "inline-flex items-center justify-center rounded-full border border-ink/25 px-6 py-2.5 font-semibold text-ink hover:border-ink";
+export const inputCls = "mt-1.5 w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/0.05)] focus:border-ink focus:outline-none";
+export const btnCls = "gloss inline-flex items-center justify-center rounded-xl bg-green px-6 py-2.5 font-semibold text-white hover:bg-green-deep";
+export const btn2Cls = "inline-flex items-center justify-center rounded-xl border border-ink/25 bg-white px-6 py-2.5 font-semibold text-ink shadow-sm transition-transform hover:border-ink active:scale-[0.97]";
 
 export function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return <label htmlFor={htmlFor} className="text-sm font-medium text-ink">{children}</label>;
@@ -53,7 +53,7 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
       : tr,
   );
   return (
-    <div className="rounded-[1.25rem] border border-line bg-surface md:overflow-x-auto">
+    <div className="rounded-[1.25rem] border border-line bg-surface card-gloss md:overflow-x-auto">
       <table className="rtable w-full text-start text-[0.95rem]">
         <thead className="border-b border-line bg-wash/60 text-sm text-ink-soft">
           <tr>{head.map((h) => <th key={h} className="px-4 py-3 text-start font-semibold">{h}</th>)}</tr>

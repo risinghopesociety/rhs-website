@@ -32,7 +32,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const monthTotal = (monthRows.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
 
   const tile = (label: string, value: string | number, href: string, hint?: string) => (
-    <Link href={href} className="rounded-[1.5rem] border border-line bg-surface p-6 transition-colors hover:border-ink/40">
+    <Link href={href} className="rounded-[1.5rem] border border-line bg-surface card-gloss p-6 transition-colors hover:border-ink/40">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 font-display text-4xl font-semibold text-ink">{value}</p>
       {hint && <p className="mt-1 text-sm text-ink-soft">{hint}</p>}

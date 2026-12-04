@@ -23,7 +23,7 @@ const TABLES: [string, string][] = [
 
 const Row = ({ s }: { s: Step }) => (
   <li className="flex gap-3 py-2.5">
-    <span aria-hidden className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${s.ok ? "bg-green-wash text-green-deep" : "bg-danger/10 text-danger"}`}>{s.ok ? "✓" : "✕"}</span>
+    <span aria-hidden className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${s.ok ? "bg-ok-wash text-ok-deep" : "bg-danger/10 text-danger"}`}>{s.ok ? "✓" : "✕"}</span>
     <span className="min-w-0"><span className="font-medium text-ink">{s.step}</span><span className="sr-only">{s.ok ? " passed" : " failed"}</span>{s.detail && <span className="mt-0.5 block break-words text-sm text-ink-soft">{s.detail}</span>}</span>
   </li>
 );
@@ -64,7 +64,7 @@ export default async function HealthPage() {
     <>
       <H1 sub="Checks that everything this website depends on is set up. Only names and results are shown, never secret values.">System check</H1>
       <Card className="mb-6">
-        <p className={`text-xl font-semibold ${bad ? "text-danger" : "text-green-deep"}`}>{bad ? `${bad} problem${bad > 1 ? "s" : ""} found` : "Everything looks fine"}</p>
+        <p className={`text-xl font-semibold ${bad ? "text-danger" : "text-ok-deep"}`}>{bad ? `${bad} problem${bad > 1 ? "s" : ""} found` : "Everything looks fine"}</p>
         {bad > 0 && <p className="mt-1 text-ink-soft">Fix the items marked ✕ from the top down; one problem often causes the ones below it. After changing Vercel variables, redeploy.</p>}
       </Card>
       {[["Vercel environment variables", env], ["Supabase (database)", dbSteps], ["Cloudinary (files)", cloud]].map(([title, steps]) => (

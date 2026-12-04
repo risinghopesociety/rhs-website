@@ -4,6 +4,7 @@ import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCl
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 const shift = (ym: string, by: number) => {
   const [y, m] = ym.split("-").map(Number);
@@ -27,9 +28,9 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
   const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const tile = (name: string, v: number, tone?: "in" | "out") => (
-    <div className="rounded-[1.25rem] border border-line bg-surface p-5">
+    <div className="rounded-[1.25rem] border border-line bg-surface card-gloss p-5">
       <p className="text-sm text-muted">{name}</p>
-      <p className={`mt-1 font-display text-3xl font-semibold ${tone === "in" ? "text-green-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
+      <p className={`mt-1 font-display text-3xl font-semibold ${tone === "in" ? "text-ok-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
     </div>
   );
 
@@ -61,7 +62,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
             <div className="lg:col-span-2"><Label htmlFor="source">Description</Label><input id="source" name="source" required placeholder="e.g. Ration for 20 families" className={inputCls} /></div>
             <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
             <div className="sm:col-span-2 lg:col-span-4"><Label htmlFor="note">Note (optional)</Label><input id="note" name="note" className={inputCls} /></div>
-            <div className="self-end"><button className={btnCls}>Save entry</button></div>
+            <div className="self-end"><PBtn className={btnCls}>Save entry</PBtn></div>
           </form>
         </Card>
       )}
@@ -72,7 +73,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
             <Td className="whitespace-nowrap">{dmy(r.entry_date)}</Td>
             <Td><Badge value={r.entry_type === "Inflow" ? "Approved" : "Rejected"} /></Td>
             <Td>{r.source}</Td>
-            <Td className={`whitespace-nowrap font-medium ${r.entry_type === "Inflow" ? "text-green-deep" : "text-danger"}`}>{r.entry_type === "Inflow" ? "+" : "−"} {rs(r.amount)}</Td>
+            <Td className={`whitespace-nowrap font-medium ${r.entry_type === "Inflow" ? "text-ok-deep" : "text-danger"}`}>{r.entry_type === "Inflow" ? "+" : "−"} {rs(r.amount)}</Td>
             <Td>{r.note || "—"}</Td>
           </tr>
         ))}

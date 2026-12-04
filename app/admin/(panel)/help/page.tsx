@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { PBtn } from "@/components/Busy";
 
 const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Closed", "Closed"], ["all", "All"]] as const;
 
@@ -35,7 +36,7 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
       <form className="mb-6 flex max-w-xl gap-2">
         {sp.s && <input type="hidden" name="s" value={sp.s} />}
         <input name="q" defaultValue={q} placeholder="Search…" aria-label="Search help requests" className={inputCls + " mt-0"} />
-        <button className={btnCls}>Search</button>
+        <PBtn className={btnCls}>Search</PBtn>
         {q && <Link href="/admin/help" className={btn2Cls}>Clear</Link>}
       </form>
       <Table head={["Case", "Name", "CNIC", "Help", "Amount", "Status", "Decision", "Date"]} empty={data?.length ? undefined : "No requests found."}>

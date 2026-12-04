@@ -118,7 +118,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       {hasApp && (
         <section className="pb-4">
           <div className="container-x">
-            <div className="flex flex-wrap items-center gap-5 rounded-[1.75rem] border border-line bg-surface p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-5 rounded-[1.75rem] border border-line bg-surface card-gloss p-6 sm:p-8">
               <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-green-wash text-green-deep"><Smartphone className="size-7" aria-hidden /></span>
               <div className="min-w-60 flex-1">
                 <h2 className="text-2xl font-semibold sm:text-3xl">{lang === "ur" ? "ہماری اینڈرائیڈ ایپ" : "Our Android app"}</h2>

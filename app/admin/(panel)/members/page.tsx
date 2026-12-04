@@ -5,6 +5,7 @@ import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { effectiveStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { PBtn } from "@/components/Busy";
 
 const STATUSES = ["Underprocess", "Active", "Expired", "Banned"] as const;
 
@@ -41,7 +42,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <form className="mb-6 flex max-w-xl gap-2">
         {status && <input type="hidden" name="status" value={status} />}
         <input name="q" defaultValue={q} placeholder="Search…" className={inputCls + " mt-0"} aria-label="Search members" />
-        <button className={btnCls}>Search</button>
+        <PBtn className={btnCls}>Search</PBtn>
         {q && <Link href={status ? `/admin/members?status=${status}` : "/admin/members"} className={btn2Cls}>Clear</Link>}
       </form>
       {error && <p role="alert" className="mb-4 text-danger">Could not load members.</p>}

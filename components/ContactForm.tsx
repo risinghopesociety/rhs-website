@@ -1,5 +1,6 @@
 "use client";
 
+import { Spinner } from "./Busy";
 import Script from "next/script";
 import { useActionState } from "react";
 import { sendContact, type ContactState } from "@/app/[lang]/contact/actions";
@@ -21,7 +22,7 @@ export function ContactForm({ lang, labels }: { lang: Locale; labels: Labels }) 
 
   if (state.status === "ok") {
     return (
-      <div role="status" className="rounded-[1.5rem] bg-green-wash p-8 text-lg font-medium text-green-deep">
+      <div role="status" className="rounded-[1.5rem] bg-ok-wash p-8 text-lg font-medium text-ok-deep">
         {state.message}
       </div>
     );
@@ -65,8 +66,10 @@ export function ContactForm({ lang, labels }: { lang: Locale; labels: Labels }) 
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center justify-center rounded-full bg-green px-8 py-3.5 text-base font-semibold text-white transition-colors hover:bg-green-deep disabled:opacity-60"
+        aria-busy={pending}
+        className="gloss inline-flex items-center justify-center gap-2 rounded-xl bg-green px-8 py-3.5 text-base font-semibold text-white hover:bg-green-deep"
       >
+        {pending && <Spinner />}
         {pending ? labels.sending : labels.send}
       </button>
     </form>

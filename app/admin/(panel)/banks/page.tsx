@@ -2,6 +2,7 @@ import { addBank, deleteBank, toggleBank } from "./actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PBtn } from "@/components/Busy";
 
 export default async function BanksPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin", "finance"]);
@@ -19,7 +20,7 @@ export default async function BanksPage({ searchParams }: { searchParams: Promis
           <div><Label htmlFor="account_no">Account number</Label><input id="account_no" name="account_no" required dir="ltr" className={inputCls} /></div>
           <div><Label htmlFor="iban">IBAN (optional)</Label><input id="iban" name="iban" dir="ltr" className={inputCls} /></div>
           <div><Label htmlFor="branch">Branch (optional)</Label><input id="branch" name="branch" className={inputCls} /></div>
-          <div className="self-end"><button className={btnCls}>Add account</button></div>
+          <div className="self-end"><PBtn className={btnCls}>Add account</PBtn></div>
         </form>
       </Card>
       <Table head={["Bank", "Title", "Account no.", "Shown", ""]} empty={data?.length ? undefined : "No accounts yet."}>
@@ -30,8 +31,8 @@ export default async function BanksPage({ searchParams }: { searchParams: Promis
             <Td><Badge value={b.is_active ? "Active" : "Closed"} /></Td>
             <Td>
               <div className="flex flex-wrap justify-end gap-2">
-                <form action={toggleBank}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="to" value={b.is_active ? "0" : "1"} /><button className={btn2Cls}>{b.is_active ? "Hide" : "Show"}</button></form>
-                <form action={deleteBank}><input type="hidden" name="id" value={b.id} /><button className={btn2Cls}>Delete</button></form>
+                <form action={toggleBank}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="to" value={b.is_active ? "0" : "1"} /><PBtn className={btn2Cls}>{b.is_active ? "Hide" : "Show"}</PBtn></form>
+                <form action={deleteBank}><input type="hidden" name="id" value={b.id} /><PBtn className={btn2Cls}>Delete</PBtn></form>
               </div>
             </Td>
           </tr>
