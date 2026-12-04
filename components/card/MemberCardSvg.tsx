@@ -42,7 +42,12 @@ function Silhouette() {
 export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | "back" }) {
   const st = STATUS_STYLE[data.status] ?? STATUS_STYLE.Underprocess;
   const dash = (v: string) => (v && v.trim() ? v : "—");
-  const chipW = textWidth(st.label, 17, 1.6) + 54;
+  // Bold capitals with tracking are wider than the average glyph, so measure them properly and centre the text in the pill.
+  const labelW = st.label.length * (17 * 0.69 + 1.6);
+  const chipW = 38 + labelW + 20;
+  const typeLabel = data.membershipType || "General Member";
+  const typeW = typeLabel.length * (19 * 0.58 + 0.3);
+  const typeChipW = 36 + typeW + 20;
 
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD_W} ${CARD_H}`} width={CARD_W} height={CARD_H} role="img" aria-label={`${side === "front" ? "Front" : "Back"} of the membership card of ${data.fullName}`}>
@@ -52,9 +57,10 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
       </defs>
       <g clipPath={`url(#clip-${side})`}>
         <rect width={CARD_W} height={CARD_H} fill="#ffffff" />
-        <circle cx="900" cy="690" r="330" fill={GOLD} opacity="0.05" />
-        <circle cx="900" cy="690" r="230" fill={GOLD} opacity="0.05" />
-        <circle cx="900" cy="690" r="130" fill={GOLD} opacity="0.06" />
+        {/* Watermark: the Rising Hope Society emblem, large and faint, behind all text */}
+        <g opacity="0.13" transform={side === "front" ? "translate(585 135) scale(6.3)" : "translate(300 118) scale(6.6)"}>
+          <LogoPaths />
+        </g>
 
         {side === "front" ? (
           <>
@@ -66,8 +72,8 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
             <text x="965" y="44" textAnchor="end" fontFamily={SANS} fontSize="17" fontWeight="800" fill={GOLD} letterSpacing="3">MEMBERSHIP CARD</text>
             <g transform={`translate(${965 - chipW} 58)`}>
               <rect width={chipW} height="34" rx="17" fill={st.bg} stroke={st.bd} strokeWidth="2" />
-              <circle cx="20" cy="17" r="6" fill={st.dot} />
-              <text x="36" y="23" fontFamily={SANS} fontSize="17" fontWeight="800" fill={st.tx} letterSpacing="1.6">{st.label}</text>
+              <circle cx="22" cy="17" r="6" fill={st.dot} />
+              <text x={38 + labelW / 2 + 0.8} y="23" textAnchor="middle" fontFamily={SANS} fontSize="17" fontWeight="800" fill={st.tx} letterSpacing="1.6">{st.label}</text>
             </g>
 
             <rect x="44" y="146" width="240" height="298" rx="14" fill="#fff" stroke="#dddddd" strokeWidth="2" />
@@ -76,9 +82,9 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
             <text x="316" y="200" fontFamily={SERIF} fontSize={nameSize(data.fullName)} fontWeight="800" fill={INK} letterSpacing="-0.6">{dash(data.fullName)}</text>
             <text x="316" y="240" fontFamily={SANS} fontSize="24" fontWeight="700" fill={GREEN}>{data.designation || "General Member"}</text>
             <g transform="translate(316 260)">
-              <rect width={textWidth(data.membershipType || "General Member", 19, 0.4) + 46} height="36" rx="18" fill="#fff1f3" />
-              <circle cx="20" cy="18" r="5" fill={GOLD} />
-              <text x="34" y="25" fontFamily={SANS} fontSize="19" fontWeight="700" fill="#e00b41">{data.membershipType || "General Member"}</text>
+              <rect width={typeChipW} height="36" rx="18" fill="#fff1f3" />
+              <circle cx="22" cy="18" r="5" fill={GOLD} />
+              <text x={36 + typeW / 2} y="25" textAnchor="middle" fontFamily={SANS} fontSize="19" fontWeight="700" fill="#e00b41">{typeLabel}</text>
             </g>
 
             <Label x={316} y={346}>REG NO</Label>

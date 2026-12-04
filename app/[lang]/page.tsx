@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ArrowRight, Smartphone, Camera, CreditCard, HeartHandshake, LifeBuoy, ShieldCheck } from "@/components/icons";
+import { ArrowRight, Smartphone, ServiceCamera, ServiceCard, ServiceHeart, ServiceLifebuoy, ServiceShield, type IconType } from "@/components/icons";
 import Link from "next/link";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ButtonLink } from "@/components/ui";
@@ -7,12 +7,12 @@ import { getAppVersion, getHome, getSite } from "@/lib/cms";
 import { UI, isLocale, t } from "@/lib/i18n";
 import type { Service } from "@/lib/content";
 
-const icons: Record<Service["icon"], typeof Camera> = {
-  card: CreditCard,
-  shield: ShieldCheck,
-  lifebuoy: LifeBuoy,
-  heart: HeartHandshake,
-  camera: Camera,
+const icons: Record<Service["icon"], IconType> = {
+  card: ServiceCard,
+  shield: ServiceShield,
+  lifebuoy: ServiceLifebuoy,
+  heart: ServiceHeart,
+  camera: ServiceCamera,
 };
 
 export const revalidate = 300;
@@ -89,12 +89,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           </div>
           <ul className="divide-y divide-line border-y border-line">
             {home.services.items.map((s) => {
-              const Icon = icons[s.icon] ?? Camera;
+              const Icon = icons[s.icon] ?? ServiceCamera;
               return (
                 <li key={s.href + s.icon}>
                   <Link href={base + s.href} className="group flex items-center gap-5 py-5 sm:gap-6 sm:py-6">
-                    <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-wash-strong text-ink transition-colors group-hover:bg-green-wash group-hover:text-green">
-                      <Icon className="size-7" aria-hidden />
+                    <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-wash-strong transition-colors group-hover:bg-green-wash">
+                      <Icon className="size-11" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-display text-lg font-semibold text-ink sm:text-xl">{t(s.title, lang)}</span>

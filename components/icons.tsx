@@ -139,3 +139,87 @@ export const HeartHandshake = make(
     <path d="M19 23.7l7.2-3.4a2.2 2.2 0 0 1 2.4 3.6l-7 4.6a6 6 0 0 1-3.3 1H7.5" />
   </>,
 );
+
+/* ------------------------------------------------------------------
+   Illustrated service icons (home page).
+   Airbnb's product icons are not plain outlines: they are small two-tone illustrations
+   with a bold ink outline, a Rausch accent and soft pink tints. These follow that style.
+   Drawn on a 48x48 grid. Colours are fixed on purpose (ink + Rausch + tints).
+------------------------------------------------------------------- */
+const INK = "#222222";
+const RAUSCH = "#ff385c";
+const TINT = "#ffd1da";
+
+function illustration(children: React.ReactNode): IconType {
+  return function Illustration(props: IconProps) {
+    return (
+      <svg
+        viewBox="0 0 48 48"
+        width="1em"
+        height="1em"
+        fill="none"
+        stroke={INK}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+        {...props}
+      >
+        {children}
+      </svg>
+    );
+  };
+}
+
+/** Online membership: two stacked membership cards. */
+export const ServiceCard = illustration(
+  <>
+    <rect x="10" y="6" width="33" height="23" rx="6" fill={TINT} />
+    <rect x="5" y="14" width="33" height="26" rx="6" fill="#fff" />
+    <rect x="7.25" y="21" width="28.5" height="6.5" fill={RAUSCH} stroke="none" />
+    <rect x="10.5" y="31.5" width="9" height="5" rx="2" fill={TINT} strokeWidth={2} />
+    <path d="M25 34h8" />
+  </>,
+);
+
+/** Verify and donation record: shield with a check. */
+export const ServiceShield = illustration(
+  <>
+    <path d="M24 4.5l16.5 6v12.5c0 10-7 17.5-16.5 21.5C14.5 40.5 7.5 33 7.5 23V10.5z" fill={TINT} />
+    <path d="M24 11l10.5 3.8V23c0 6.3-4.4 11-10.5 13.8C17.9 34 13.5 29.3 13.5 23V14.800z" fill={RAUSCH} stroke="none" />
+    <path d="M18.5 24l4.5 4.5 7.5-9" stroke="#fff" strokeWidth={3.2} />
+  </>,
+);
+
+/** Help desk: life ring with Rausch segments. */
+export const ServiceLifebuoy = illustration(
+  <>
+    <circle cx="24" cy="24" r="18" fill="#fff" />
+    <circle cx="24" cy="24" r="12.5" stroke={RAUSCH} strokeWidth={11} strokeDasharray="9.4 9.8" strokeLinecap="butt" transform="rotate(-22.5 24 24)" />
+    <circle cx="24" cy="24" r="18" />
+    <circle cx="24" cy="24" r="7" fill="#f2f2f2" />
+  </>,
+);
+
+/** Donate online: a Rausch heart resting on an open hand. */
+export const ServiceHeart = illustration(
+  <>
+    <path d="M24 26C14.5 20 12.5 15.5 12.5 12a6 6 0 0 1 11.5-2.300A6 6 0 0 1 35.5 12C35.5 15.5 33.5 20 24 26z" fill={RAUSCH} />
+    <path d="M9 33h5l8 3h8a2.7 2.7 0 0 1 0 5.400H21" fill={TINT} />
+    <path d="M30 40.400l8.5-4.200a2.6 2.6 0 0 1 2.8 4.300L33 46a7 7 0 0 1-3.8 1.100H14" />
+    <rect x="3" y="31" width="6" height="15" rx="2" fill={INK} />
+  </>,
+);
+
+/** Our work: camera with a Rausch lens. */
+export const ServiceCamera = illustration(
+  <>
+    <path d="M15.5 13l2-4h13l2 4" fill="#fff" />
+    <rect x="4" y="13" width="40" height="27" rx="7" fill="#fff" />
+    <circle cx="24" cy="26.5" r="9.5" fill={TINT} />
+    <circle cx="24" cy="26.5" r="5" fill={RAUSCH} />
+    <circle cx="22.2" cy="24.7" r="1.3" fill="#fff" stroke="none" />
+    <circle cx="37" cy="19.5" r="1.8" fill={RAUSCH} stroke="none" />
+  </>,
+);
