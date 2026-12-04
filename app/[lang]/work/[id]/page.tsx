@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon3D as ArrowLeft } from "@/components/Icons3D";
+import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getWork } from "@/lib/cms";
 import { optimize } from "@/lib/media";

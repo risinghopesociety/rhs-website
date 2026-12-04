@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DownloadIcon3D as Download } from "@/components/Icons3D";
+import { Download } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { UI, t, type Locale } from "@/lib/i18n";
 import type { SiteSettings } from "@/lib/content";
@@ -12,7 +12,7 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
       <ul className="mt-4 space-y-2.5">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={base + i.href} className="text-white/70 transition-colors hover:text-white">
+            <Link href={base + i.href} className="text-white/70 transition-colors hover:text-gold">
               {i.label}
             </Link>
           </li>
@@ -22,7 +22,7 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
   );
 
   return (
-    <footer className="mt-24 bg-gray-900 text-gray-300">
+    <footer className="mt-24 bg-ink text-white/80">
       <div className="container-x grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
@@ -35,14 +35,14 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
             </div>
           </div>
           <p className="mt-5 max-w-xs text-white/70">{t(site.footerBlurb, lang)}</p>
-          <p className="mt-5 font-display text-brand-200">{t(site.motto, lang)}</p>
+          <p className="mt-5 font-display text-gold">{t(site.motto, lang)}</p>
           {apkUrl && (
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <a href={apkUrl} download className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-sm font-medium text-white hover:border-white hover:text-white">
+              <a href={apkUrl} download className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-medium text-white hover:border-gold hover:text-gold">
                 <Download className="size-4" aria-hidden />
                 {t(UI.common.installApp, lang)}
               </a>
-              <Link href={`${base}/app`} className="text-sm text-white/70 underline-offset-4 hover:text-white hover:underline">{t(UI.common.howInstall, lang)}</Link>
+              <Link href={`${base}/app`} className="text-sm text-white/70 underline-offset-4 hover:text-gold hover:underline">{t(UI.common.howInstall, lang)}</Link>
             </div>
           )}
         </div>
@@ -61,9 +61,9 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
         <div>
           <h2 className="font-sans text-base font-semibold text-white">{t(UI.common.contactUs, lang)}</h2>
           <ul className="mt-4 space-y-2.5 text-white/70">
-            {site.phone && <li dir="ltr" className="text-start"><a href={`tel:${site.phone.replace(/\s|-/g, "")}`} className="hover:text-white">{site.phone}</a></li>}
-            {site.email && <li dir="ltr" className="break-all text-start"><a href={`mailto:${site.email}`} className="hover:text-white">{site.email}</a></li>}
-            <li><Link href={`${base}/contact`} className="font-semibold text-brand-200 hover:underline">{t(UI.common.contactUs, lang)}</Link></li>
+            {site.phone && <li dir="ltr" className="text-start"><a href={`tel:${site.phone.replace(/\s|-/g, "")}`} className="hover:text-gold">{site.phone}</a></li>}
+            {site.email && <li dir="ltr" className="break-all text-start"><a href={`mailto:${site.email}`} className="hover:text-gold">{site.email}</a></li>}
+            <li><Link href={`${base}/contact`} className="font-medium text-gold hover:underline">{t(UI.common.contactUs, lang)}</Link></li>
           </ul>
         </div>
       </div>
@@ -71,8 +71,8 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
         <div className="container-x flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-white/55">
           <p>© {new Date().getFullYear()} {t(site.name, lang)}, {t(site.location, lang)}</p>
           <p className="flex gap-5">
-            <Link href={`${base}/privacy`} className="hover:text-white">{t(UI.common.privacy, lang)}</Link>
-            <Link href={`${base}/terms`} className="hover:text-white">{t(UI.common.terms, lang)}</Link>
+            <Link href={`${base}/privacy`} className="hover:text-gold">{t(UI.common.privacy, lang)}</Link>
+            <Link href={`${base}/terms`} className="hover:text-gold">{t(UI.common.terms, lang)}</Link>
           </p>
         </div>
       </div>

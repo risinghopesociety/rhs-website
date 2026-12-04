@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeftIcon3D as ChevronLeft, ChevronRightIcon3D as ChevronRight, PauseIcon3D as Pause, PlayIcon3D as Play } from "@/components/Icons3D";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type SlideView = { image: string; title: string; caption: string };

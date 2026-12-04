@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MaximizeIcon3D as Maximize2, CloseIcon3D as X } from "@/components/Icons3D";
+import { Maximize2, X } from "lucide-react";
 import { Download, FileText, Printer } from "lucide-react";
 import { MemberCardSvg } from "./MemberCardSvg";
 import { buildCardSheetPdf } from "@/lib/card-pdf";

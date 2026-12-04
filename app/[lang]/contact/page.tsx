@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MailIcon3D as Mail, MapPinIcon3D as MapPin, WhatsappIcon3D as MessageCircle, PhoneIcon3D as Phone } from "@/components/Icons3D";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHeader } from "@/components/PageHeader";
 import { getSite } from "@/lib/cms";

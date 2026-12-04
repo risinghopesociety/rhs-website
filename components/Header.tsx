@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDownIcon3D as ChevronDown, MenuIcon3D as Menu, CloseIcon3D as X } from "@/components/Icons3D";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { cn } from "@/lib/utils";
 import { UI, t, type Locale } from "@/lib/i18n";
@@ -48,22 +48,22 @@ export function Header({ lang, name, tagline }: Props) {
 
   const link = (active: boolean) =>
     cn(
-      "rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors",
-      active ? "bg-brand-50 text-brand-700" : "text-gray-600 hover:bg-brand-50 hover:text-brand-700",
+      "rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors",
+      active ? "bg-wash text-ink" : "text-ink-soft hover:bg-wash/70 hover:text-ink",
     );
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-brand-100 bg-white shadow-sm transition-shadow",
-        scrolled ? "shadow-md" : "",
+        "sticky top-0 z-40 border-b glass transition-shadow",
+        scrolled ? "border-line shadow-[0_8px_24px_-18px_rgba(0,0,0,0.35)]" : "border-line/60",
       )}
     >
       <div className="container-x flex h-[4.5rem] items-center gap-4">
         <Link href={base} className="flex items-center gap-3" aria-label={name}>
           <LogoMark className="size-11" />
           <span className="leading-tight">
-            <span className="block whitespace-nowrap font-display text-lg font-bold tracking-tight text-ink md:text-2xl">{name}</span>
+            <span className="block whitespace-nowrap font-display text-[1.05rem] font-semibold text-ink sm:text-[1.2rem]">{name}</span>
             <span className="hidden text-[0.78rem] text-muted sm:block">{tagline}</span>
           </span>
         </Link>
@@ -94,9 +94,9 @@ export function Header({ lang, name, tagline }: Props) {
             </button>
             {moreOpen && (
               <div className="absolute end-0 top-full w-48 pt-2">
-                <div className="rounded-xl border border-brand-100 bg-white p-2 shadow-lg">
+                <div className="rounded-2xl border border-line bg-surface p-2 shadow-xl shadow-ink/10">
                   {more.map((i) => (
-                    <Link key={i.key} href={base + i.href} className="block rounded-lg px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-brand-50 hover:text-brand-700">
+                    <Link key={i.key} href={base + i.href} className="block rounded-xl px-3 py-2 text-[0.95rem] text-ink-soft hover:bg-wash hover:text-ink">
                       {t(UI.nav[i.key], lang)}
                     </Link>
                   ))}
@@ -110,7 +110,7 @@ export function Header({ lang, name, tagline }: Props) {
           <Link
             href={switchHref}
             hrefLang={otherLang}
-            className="rounded-lg border border-brand-100 bg-white px-4 py-1.5 text-base font-semibold leading-normal text-brand-700 hover:bg-brand-50"
+            className="rounded-full border border-line bg-surface px-4 py-1.5 text-base font-medium leading-normal text-ink hover:border-ink/40"
             onClick={() => {
               document.cookie = `rhs_lang=${otherLang}; path=/; max-age=31536000; samesite=lax`;
             }}
@@ -125,7 +125,7 @@ export function Header({ lang, name, tagline }: Props) {
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg text-brand-700 hover:bg-brand-50 lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink lg:hidden"
             aria-label={t(open ? UI.common.close : UI.common.menu, lang)}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -136,7 +136,7 @@ export function Header({ lang, name, tagline }: Props) {
       </div>
 
       {open && (
-        <nav className="border-t border-brand-100 bg-white lg:hidden" aria-label="Mobile">
+        <nav className="border-t border-line bg-paper lg:hidden" aria-label="Mobile">
           <div className="container-x grid gap-1 py-4">
             {[...main, ...more].map((i) => (
               <Link key={i.key} href={base + i.href} className={cn(link(isActive(i.href)), "text-base")}>

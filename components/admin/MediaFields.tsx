@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CloseIcon3D as X } from "@/components/Icons3D";
+import { X } from "lucide-react";
 import { optimize } from "@/lib/media";
 import { btn2Cls } from "./ui";
 import { uploadToCloudinary } from "./upload-client";
