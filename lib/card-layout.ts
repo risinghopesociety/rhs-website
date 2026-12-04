@@ -26,8 +26,8 @@ export const nameSize = (n: string) => (n.length > 38 ? 26 : n.length > 30 ? 31 
 export const oneLineSize = (v: string) => (v.length > 50 ? 16 : v.length > 42 ? 18 : v.length > 34 ? 20 : v.length > 28 ? 22 : 25);
 
 export const STATUS_STYLE: Record<string, { label: string; dot: string; bg: string; bd: string; tx: string }> = {
-  Active: { label: "ACTIVE", dot: "#2f8f3f", bg: "#e8f5ea", bd: "#2f8f3f", tx: "#14501f" },
-  Expired: { label: "EXPIRED", dot: "#d9731c", bg: "#fff1e3", bd: "#d9731c", tx: "#7a3a07" },
-  Banned: { label: "BANNED", dot: "#d23b2e", bg: "#fdeceb", bd: "#d23b2e", tx: "#8a1a10" },
-  Underprocess: { label: "UNDER PROCESS", dot: "#e9a21b", bg: "#fdf1d6", bd: "#e9a21b", tx: "#7a5206" },
+  Active: { label: "ACTIVE", dot: "#008a05", bg: "#e6f4e6", bd: "#008a05", tx: "#006c04" },
+  Expired: { label: "EXPIRED", dot: "#6a6a6a", bg: "#f2f2f2", bd: "#c1c1c1", tx: "#3f3f3f" },
+  Banned: { label: "BANNED", dot: "#c13515", bg: "#fdeceb", bd: "#c13515", tx: "#8a1a10" },
+  Underprocess: { label: "UNDER PROCESS", dot: "#ff385c", bg: "#fff1f3", bd: "#ff385c", tx: "#e00b41" },
 };
