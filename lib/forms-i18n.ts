@@ -97,6 +97,9 @@ export const F = {
   assigned: b("Assigned to", "ذمہ دار"),
   contact: b("Contact", "رابطہ"),
   another: b("Submit another", "ایک اور جمع کرائیں"),
+  clear: b("Clear", "صاف کریں"),
+  clearForm: b("Clear form", "فارم صاف کریں"),
+  back: b("Back", "واپس"),
   /* errors */
   e_required: b("This field is required.", "یہ خانہ لازمی ہے۔"),
   e_cnic: b("Enter 13 digits like 00000-0000000-0.", "13 ہندسے لکھیں، جیسے 00000-0000000-0۔"),
