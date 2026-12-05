@@ -141,85 +141,140 @@ export const HeartHandshake = make(
 );
 
 /* ------------------------------------------------------------------
-   Illustrated service icons (home page).
-   Airbnb's product icons are not plain outlines: they are small two-tone illustrations
-   with a bold ink outline, a Rausch accent and soft pink tints. These follow that style.
-   Drawn on a 48x48 grid. Colours are fixed on purpose (ink + Rausch + tints).
+   3D service icons (home page).
+   Airbnb's product icons (Homes, Experiences, Services) are small 3D-style illustrations with
+   gradients, a soft highlight and a ground shadow. These are original icons for our own services,
+   drawn in the same style: soft light-to-dark gradients, a glossy highlight and a blurred shadow.
+   Drawn on a 64x64 grid. Colours are fixed on purpose (neutral greys, gold, and the Rausch red).
 ------------------------------------------------------------------- */
-const INK = "#222222";
-const RAUSCH = "#ff385c";
-const TINT = "#ffd1da";
-
-function illustration(children: React.ReactNode): IconType {
-  return function Illustration(props: IconProps) {
+function solid(children: React.ReactNode): IconType {
+  return function Solid(props: IconProps) {
     return (
-      <svg
-        viewBox="0 0 48 48"
-        width="1em"
-        height="1em"
-        fill="none"
-        stroke={INK}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        focusable="false"
-        {...props}
-      >
+      <svg viewBox="0 0 64 64" width="1em" height="1em" fill="none" aria-hidden="true" focusable="false" {...props}>
         {children}
       </svg>
     );
   };
 }
 
-/** Online membership: two stacked membership cards. */
-export const ServiceCard = illustration(
+const Shadow = ({ id, cx = 32, cy = 58, rx = 20, ry = 3.6 }: { id: string; cx?: number; cy?: number; rx?: number; ry?: number }) => (
   <>
-    <rect x="10" y="6" width="33" height="23" rx="6" fill={TINT} />
-    <rect x="5" y="14" width="33" height="26" rx="6" fill="#fff" />
-    <rect x="7.25" y="21" width="28.5" height="6.5" fill={RAUSCH} stroke="none" />
-    <rect x="10.5" y="31.5" width="9" height="5" rx="2" fill={TINT} strokeWidth={2} />
-    <path d="M25 34h8" />
+    <defs><filter id={id} x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="2.2" /></filter></defs>
+    <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#000" opacity="0.2" filter={`url(#${id})`} />
+  </>
+);
+const stops = (...c: string[]) => c.map((v, i) => <stop key={i} offset={c.length === 1 ? 0 : i / (c.length - 1)} stopColor={v} />);
+
+/** Online membership: two membership cards, one Rausch, one white with a gold chip. */
+export const ServiceCard = solid(
+  <>
+    <defs>
+      <linearGradient id="svc-card-w" x1="0" y1="0" x2="0" y2="1">{stops("#ffffff", "#e3e3ea")}</linearGradient>
+      <linearGradient id="svc-card-r" x1="0" y1="0" x2="1" y2="1">{stops("#ff8aa0", "#ff385c", "#d6093a")}</linearGradient>
+      <linearGradient id="svc-card-g" x1="0" y1="0" x2="1" y2="1">{stops("#ffe9a0", "#f0b52e", "#c98a12")}</linearGradient>
+      <linearGradient id="svc-card-s" x1="0" y1="0" x2="0" y2="1">{stops("#4a4a52", "#1d1d21")}</linearGradient>
+    </defs>
+    <Shadow id="svc-card-b" cy={58} rx={22} />
+    <g transform="rotate(11 32 24)">
+      <rect x="15" y="9.5" width="38" height="26" rx="5" fill="#a30730" />
+      <rect x="15" y="7" width="38" height="26" rx="5" fill="url(#svc-card-r)" />
+      <rect x="15" y="7" width="38" height="13" rx="5" fill="#fff" opacity="0.18" />
+    </g>
+    <g transform="rotate(-8 30 38)">
+      <rect x="8" y="23.5" width="43" height="28" rx="5.5" fill="#bdbdc8" />
+      <rect x="8" y="21" width="43" height="28" rx="5.5" fill="url(#svc-card-w)" />
+      <rect x="8" y="27" width="43" height="6.5" fill="url(#svc-card-s)" />
+      <rect x="13" y="37.5" width="10" height="7.5" rx="2" fill="url(#svc-card-g)" />
+      <path d="M13 41.250h10M18 37.500v7.5" stroke="#b8800f" strokeWidth="0.8" opacity="0.6" />
+      <rect x="28" y="38.5" width="17" height="2.8" rx="1.4" fill="#c7c7d0" />
+      <rect x="28" y="43.5" width="11" height="2.8" rx="1.4" fill="#d9d9e0" />
+      <path d="M13.5 21h32a5.5 5.5 0 0 1 5.5 5.500V27H8v-.5A5.5 5.5 0 0 1 13.5 21z" fill="#fff" opacity="0.65" />
+    </g>
   </>,
 );
 
-/** Verify and donation record: shield with a check. */
-export const ServiceShield = illustration(
+/** Verify and donation record: a glossy Rausch shield with a check. */
+export const ServiceShield = solid(
   <>
-    <path d="M24 4.5l16.5 6v12.5c0 10-7 17.5-16.5 21.5C14.5 40.5 7.5 33 7.5 23V10.5z" fill={TINT} />
-    <path d="M24 11l10.5 3.8V23c0 6.3-4.4 11-10.5 13.8C17.9 34 13.5 29.3 13.5 23V14.800z" fill={RAUSCH} stroke="none" />
-    <path d="M18.5 24l4.5 4.5 7.5-9" stroke="#fff" strokeWidth={3.2} />
+    <defs>
+      <linearGradient id="svc-sh-rim" x1="0" y1="0" x2="1" y2="1">{stops("#ffa0b2", "#ff385c", "#b3082f")}</linearGradient>
+      <linearGradient id="svc-sh-face" x1="0" y1="0" x2="0" y2="1">{stops("#ff6a87", "#ff2d55", "#e0113f")}</linearGradient>
+    </defs>
+    <Shadow id="svc-sh-b" cy={59} rx={17} />
+    <path d="M32 5l21 7.500V30c0 13-9 23-21 28C20 53 11 43 11 30V12.500z" fill="url(#svc-sh-rim)" />
+    <path d="M32 10.500l16 5.500v14c0 10.5-7 18.5-16 22.800C23 48.5 16 40.5 16 30V16z" fill="url(#svc-sh-face)" />
+    <path d="M32 10.500L16 16v14c0 10.5 7 18.5 16 22.800z" fill="#fff" opacity="0.14" />
+    <path d="M18 18.500l14-5 6 2.100c-9 1-17 6-20 13z" fill="#fff" opacity="0.32" />
+    <path d="M23.5 33l6 6L41 26.5" stroke="#000" strokeOpacity="0.22" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 1.8)" />
+    <path d="M23.5 33l6 6L41 26.5" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
   </>,
 );
 
-/** Help desk: life ring with Rausch segments. */
-export const ServiceLifebuoy = illustration(
+/** Help desk: a 3D life ring, red and white. */
+export const ServiceLifebuoy = solid(
   <>
-    <circle cx="24" cy="24" r="18" fill="#fff" />
-    <circle cx="24" cy="24" r="12.5" stroke={RAUSCH} strokeWidth={11} strokeDasharray="9.4 9.8" strokeLinecap="butt" transform="rotate(-22.5 24 24)" />
-    <circle cx="24" cy="24" r="18" />
-    <circle cx="24" cy="24" r="7" fill="#f2f2f2" />
+    <defs>
+      <linearGradient id="svc-lb-w" x1="0" y1="0" x2="0" y2="1">{stops("#ffffff", "#e6e6ec")}</linearGradient>
+      <linearGradient id="svc-lb-r" x1="0" y1="0" x2="0" y2="1">{stops("#ff7f98", "#ff385c", "#e0113f")}</linearGradient>
+    </defs>
+    <Shadow id="svc-lb-b" cy={58} rx={22} />
+    {/* thickness (lower copy) */}
+    <circle cx="32" cy="36" r="17" stroke="#c4c4ce" strokeWidth="12" />
+    <circle cx="32" cy="36" r="17" stroke="#a30730" strokeWidth="12" strokeDasharray="13.350 13.350" transform="rotate(-22.5 32 36)" />
+    {/* top face */}
+    <circle cx="32" cy="31" r="17" stroke="url(#svc-lb-w)" strokeWidth="12" />
+    <circle cx="32" cy="31" r="17" stroke="url(#svc-lb-r)" strokeWidth="12" strokeDasharray="13.350 13.350" transform="rotate(-22.5 32 31)" />
+    <circle cx="32" cy="31" r="11" stroke="#000" strokeOpacity="0.1" strokeWidth="1.5" />
+    <path d="M17.5 24.500A16 16 0 0 1 28 15.3" stroke="#fff" strokeOpacity="0.7" strokeWidth="2.4" strokeLinecap="round" />
   </>,
 );
 
-/** Donate online: a Rausch heart resting on an open hand. */
-export const ServiceHeart = illustration(
+/** Donate online: a glossy heart resting on a stack of gold coins. */
+export const ServiceHeart = solid(
   <>
-    <path d="M24 26C14.5 20 12.5 15.5 12.5 12a6 6 0 0 1 11.5-2.300A6 6 0 0 1 35.5 12C35.5 15.5 33.5 20 24 26z" fill={RAUSCH} />
-    <path d="M9 33h5l8 3h8a2.7 2.7 0 0 1 0 5.400H21" fill={TINT} />
-    <path d="M30 40.400l8.5-4.200a2.6 2.6 0 0 1 2.8 4.300L33 46a7 7 0 0 1-3.8 1.100H14" />
-    <rect x="3" y="31" width="6" height="15" rx="2" fill={INK} />
+    <defs>
+      <linearGradient id="svc-ht-h" x1="0" y1="0" x2="0.8" y2="1">{stops("#ff8aa0", "#ff385c", "#cf0a38")}</linearGradient>
+      <linearGradient id="svc-ht-top" x1="0" y1="0" x2="1" y2="1">{stops("#fff1b8", "#f3bf3a")}</linearGradient>
+      <linearGradient id="svc-ht-side" x1="0" y1="0" x2="1" y2="0">{stops("#c98a12", "#f0b52e", "#b87a0c")}</linearGradient>
+    </defs>
+    <Shadow id="svc-ht-b" cy={58.5} rx={19} />
+    {[48, 43, 38].map((c) => (
+      <g key={c}>
+        <rect x="16.5" y={c} width="31" height="5" fill="url(#svc-ht-side)" />
+        <ellipse cx="32" cy={c + 5} rx="15.5" ry="5" fill="#b87a0c" />
+        <ellipse cx="32" cy={c} rx="15.5" ry="5" fill="url(#svc-ht-top)" />
+        <ellipse cx="32" cy={c} rx="10.5" ry="3.2" stroke="#c98a12" strokeOpacity="0.55" strokeWidth="1" />
+      </g>
+    ))}
+    <ellipse cx="32" cy="37.5" rx="8" ry="2.2" fill="#000" opacity="0.2" />
+    <path d="M32 38C17.5 28.5 13 21.5 13 15.500a9 9 0 0 1 19-3.5 9 9 0 0 1 19 3.500c0 6-4.5 13-19 22.500z" fill="url(#svc-ht-h)" />
+    <path d="M17 14.500a6.5 6.5 0 0 1 8-5" stroke="#fff" strokeOpacity="0.75" strokeWidth="2.8" strokeLinecap="round" />
+    <ellipse cx="42" cy="22" rx="3" ry="5" fill="#fff" opacity="0.12" transform="rotate(30 42 22)" />
   </>,
 );
 
-/** Our work: camera with a Rausch lens. */
-export const ServiceCamera = illustration(
+/** Our work: a 3D camera with a glass lens. */
+export const ServiceCamera = solid(
   <>
-    <path d="M15.5 13l2-4h13l2 4" fill="#fff" />
-    <rect x="4" y="13" width="40" height="27" rx="7" fill="#fff" />
-    <circle cx="24" cy="26.5" r="9.5" fill={TINT} />
-    <circle cx="24" cy="26.5" r="5" fill={RAUSCH} />
-    <circle cx="22.2" cy="24.7" r="1.3" fill="#fff" stroke="none" />
-    <circle cx="37" cy="19.5" r="1.8" fill={RAUSCH} stroke="none" />
+    <defs>
+      <linearGradient id="svc-cm-body" x1="0" y1="0" x2="0" y2="1">{stops("#5b5b66", "#25252b")}</linearGradient>
+      <linearGradient id="svc-cm-top" x1="0" y1="0" x2="0" y2="1">{stops("#fbfbfd", "#b7b7c2")}</linearGradient>
+      <linearGradient id="svc-cm-ring" x1="0" y1="0" x2="1" y2="1">{stops("#f4f4f8", "#8a8a96")}</linearGradient>
+      <radialGradient id="svc-cm-glass" cx="0.35" cy="0.3" r="0.9">{stops("#7a7a8c", "#1c1c24", "#0b0b10")}</radialGradient>
+      <linearGradient id="svc-cm-btn" x1="0" y1="0" x2="0" y2="1">{stops("#ff7f98", "#e0113f")}</linearGradient>
+    </defs>
+    <Shadow id="svc-cm-b" cy={58} rx={23} />
+    <rect x="23" y="9.5" width="18" height="9" rx="3" fill="url(#svc-cm-top)" />
+    <rect x="45" y="10" width="9" height="5.5" rx="2.7" fill="url(#svc-cm-btn)" />
+    <rect x="6" y="15" width="52" height="16" rx="6.5" fill="url(#svc-cm-top)" />
+    <rect x="6" y="23" width="52" height="30" rx="7.5" fill="url(#svc-cm-body)" />
+    <rect x="11" y="19" width="8" height="5" rx="1.8" fill="#fff" />
+    <circle cx="32" cy="38.5" r="14.5" fill="url(#svc-cm-ring)" />
+    <circle cx="32" cy="38.5" r="11.5" fill="#2a2a32" />
+    <circle cx="32" cy="38.5" r="9" fill="url(#svc-cm-glass)" />
+    <circle cx="32" cy="38.5" r="4.2" stroke="#ff385c" strokeOpacity="0.55" strokeWidth="1.2" />
+    <circle cx="28" cy="34.5" r="2.4" fill="#fff" opacity="0.9" />
+    <path d="M36 44.500a7 7 0 0 0 3.5-4" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" />
+    <circle cx="49" cy="29" r="1.8" fill="#ff385c" />
   </>,
 );

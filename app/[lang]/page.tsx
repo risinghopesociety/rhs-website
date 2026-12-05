@@ -93,8 +93,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               return (
                 <li key={s.href + s.icon}>
                   <Link href={base + s.href} className="group flex items-center gap-5 py-5 sm:gap-6 sm:py-6">
-                    <span className="inline-flex size-16 shrink-0 items-center justify-center rounded-2xl bg-wash-strong transition-colors group-hover:bg-green-wash">
-                      <Icon className="size-11" aria-hidden />
+                    <span className="inline-flex size-16 shrink-0 items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105">
+                      <Icon className="size-16" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-display text-lg font-semibold text-ink sm:text-xl">{t(s.title, lang)}</span>
