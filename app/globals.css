@@ -116,3 +116,7 @@ html:lang(ur) header a[aria-label] > span > span { line-height: 1.9 !important; 
   .rtable td::before { content: attr(data-label); flex: none; color: var(--color-muted); text-align: start; font-size: 0.85rem; padding-top: 0.15rem; }
   .rtable td:empty { display: none; }
 }
+
+@keyframes admin-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.admin-bar { animation: admin-bar 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .admin-bar { animation: none; } }

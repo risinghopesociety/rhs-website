@@ -8,7 +8,6 @@ const MESSAGES: Record<string, string> = {
   invalid: "Wrong email or password.",
   noaccess: "This account has no staff role yet. Ask a super admin to give you one.",
   reset: "Your password was changed. Sign in with the new one.",
-  link: "That reset link is not valid or has expired. Ask for a new one.",
   config: "The database is not connected yet (Supabase keys are missing).",
 };
 
