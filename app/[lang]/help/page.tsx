@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HelpForm, HelpStatusForm } from "@/components/HelpForms";
+import { ModeHub } from "@/components/ModeHub";
 import { PageHeader } from "@/components/PageHeader";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
@@ -23,18 +24,13 @@ export default async function HelpPage({ params }: { params: Promise<{ lang: str
   return (
     <>
       <PageHeader title={t(UI.nav.help, lang)} lead={t(L.lead, lang)} />
-      <div className="container-x grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
-        <section aria-labelledby="apply">
-          <h2 id="apply" className="font-bold">{t(L.applyTitle, lang)}</h2>
-          <p className="mb-8 mt-3 max-w-xl">{t(L.applyText, lang)}</p>
-          <HelpForm lang={lang} />
-        </section>
-        <section id="track" aria-labelledby="track-h" className="scroll-mt-28 self-start rounded-2xl border border-line bg-wash/50 p-7 lg:sticky lg:top-28">
-          <h2 id="track-h" className="font-semibold">{t(L.trackTitle, lang)}</h2>
-          <p className="mb-6 mt-3">{t(L.trackText, lang)}</p>
-          <HelpStatusForm lang={lang} />
-        </section>
-      </div>
+      <ModeHub
+        options={[
+          { id: "apply", hash: "apply", icon: "lifebuoy", wide: true, title: t(L.applyTitle, lang), text: t(L.applyText, lang) },
+          { id: "track", hash: "track", icon: "track", title: t(L.trackTitle, lang), text: t(L.trackText, lang) },
+        ]}
+        panels={{ apply: <HelpForm lang={lang} />, track: <HelpStatusForm lang={lang} /> }}
+      />
     </>
   );
 }

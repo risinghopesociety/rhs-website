@@ -278,3 +278,25 @@ export const ServiceCamera = solid(
     <circle cx="49" cy="29" r="1.8" fill="#ff385c" />
   </>,
 );
+
+/** Track your case: a document with a magnifying glass. */
+export const ServiceTrack = solid(
+  <>
+    <defs>
+      <linearGradient id="svc-tr-p" x1="0" y1="0" x2="0" y2="1">{stops("#ffffff", "#e3e3ea")}</linearGradient>
+      <linearGradient id="svc-tr-ring" x1="0" y1="0" x2="1" y2="1">{stops("#4a4a52", "#1d1d21")}</linearGradient>
+      <radialGradient id="svc-tr-glass" cx="0.35" cy="0.3" r="0.9">{stops("#ffffff", "#ffd1da", "#ff8aa0")}</radialGradient>
+    </defs>
+    <Shadow id="svc-tr-b" cy={58.5} rx={20} />
+    <rect x="9" y="9" width="32" height="42" rx="5" fill="#bdbdc8" />
+    <rect x="9" y="6" width="32" height="42" rx="5" fill="url(#svc-tr-p)" />
+    <rect x="15" y="14" width="14" height="3.2" rx="1.6" fill="#ff385c" />
+    <rect x="15" y="21" width="20" height="2.8" rx="1.4" fill="#c7c7d0" />
+    <rect x="15" y="27" width="16" height="2.8" rx="1.4" fill="#d9d9e0" />
+    <rect x="15" y="33" width="9" height="2.8" rx="1.4" fill="#d9d9e0" />
+    <rect x="42" y="42" width="6" height="17" rx="3" fill="url(#svc-tr-ring)" transform="rotate(-45 42 42)" />
+    <circle cx="38" cy="38" r="11.5" fill="url(#svc-tr-ring)" />
+    <circle cx="38" cy="38" r="8.5" fill="url(#svc-tr-glass)" />
+    <path d="M32.5 36a6 6 0 0 1 4.5-4.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+  </>,
+);

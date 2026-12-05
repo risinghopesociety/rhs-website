@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ModeHub } from "@/components/ModeHub";
 import { RegisterForm, VerifyForm } from "@/components/MemberForms";
 import { PageHeader } from "@/components/PageHeader";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
@@ -23,18 +24,13 @@ export default async function MembersPage({ params }: { params: Promise<{ lang: 
   return (
     <>
       <PageHeader title={t(UI.nav.members, lang)} lead={t(L.lead, lang)} />
-      <div className="container-x grid gap-14 py-14 sm:py-20 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
-        <section aria-labelledby="join">
-          <h2 id="join" className="font-bold">{t(L.joinTitle, lang)}</h2>
-          <p className="mb-8 mt-3 max-w-xl">{t(L.joinText, lang)}</p>
-          <RegisterForm lang={lang} />
-        </section>
-        <section id="verify" aria-labelledby="verify-h" className="scroll-mt-28 self-start rounded-2xl border border-line bg-wash/50 p-7 lg:sticky lg:top-28">
-          <h2 id="verify-h" className="font-semibold">{t(L.verifyTitle, lang)}</h2>
-          <p className="mb-6 mt-3">{t(L.verifyText, lang)}</p>
-          <VerifyForm lang={lang} />
-        </section>
-      </div>
+      <ModeHub
+        options={[
+          { id: "verify", hash: "verify", icon: "shield", title: t(L.verifyTitle, lang), text: t(L.verifyText, lang) },
+          { id: "join", hash: "join", icon: "card", wide: true, title: t(L.joinTitle, lang), text: t(L.joinText, lang) },
+        ]}
+        panels={{ verify: <VerifyForm lang={lang} />, join: <RegisterForm lang={lang} /> }}
+      />
     </>
   );
 }

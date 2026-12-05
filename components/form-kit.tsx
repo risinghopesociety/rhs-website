@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { f, type F } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { ArrowLeft } from "@/components/icons";
 import { Spinner } from "./Busy";
+import { useHubBack } from "./ModeHub";
 
 export const inputCls =
   "mt-2 min-h-14 w-full rounded-lg border border-line-strong bg-surface px-4 py-3.5 text-base text-ink placeholder:text-muted focus:border-ink focus:shadow-[0_0_0_1px_#222] focus:outline-none aria-[invalid=true]:border-danger aria-[invalid=true]:shadow-[0_0_0_1px_#c13515]";
@@ -108,6 +110,32 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
     >
       {pending && <Spinner />}
       {pending ? pendingLabel : label}
+    </button>
+  );
+}
+
+const secondaryBtn =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-ink bg-white px-6 text-base font-medium text-ink hover:bg-wash disabled:opacity-50";
+
+/** The three buttons under every form: submit/check, clear the fields, and go back to the start screen. */
+export function FormActions({ lang, pending, label, pendingLabel, clearLabel, onClear }: {
+  lang: Locale; pending: boolean; label: string; pendingLabel: string; clearLabel: string; onClear: () => void;
+}) {
+  const back = useHubBack();
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <SubmitButton pending={pending} label={label} pendingLabel={pendingLabel} />
+      <button type="button" onClick={onClear} disabled={pending} className={secondaryBtn}>{clearLabel}</button>
+      <BackButton lang={lang} onClick={back} />
+    </div>
+  );
+}
+
+export function BackButton({ lang, onClick }: { lang: Locale; onClick?: () => void }) {
+  const hubBack = useHubBack();
+  return (
+    <button type="button" onClick={onClick ?? hubBack} className={secondaryBtn}>
+      <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{f("back", lang)}
     </button>
   );
 }

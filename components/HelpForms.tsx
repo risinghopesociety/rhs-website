@@ -6,7 +6,7 @@ import { idle } from "@/lib/action-types";
 import { formatCnic, formatDob, formatMobile } from "@/lib/format";
 import { OPTIONS, f, statusLabel } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
-import { Field, HumanCheck, MaskedInput, Notice, Select, SubmitButton, Text, useTurnstileReset } from "./form-kit";
+import { BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, Select, Text, inputCls, useTurnstileReset } from "./form-kit";
 
 export function HelpForm({ lang }: { lang: Locale }) {
   const [round, setRound] = useState(0);
@@ -24,9 +24,10 @@ function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
         <p className="text-sm font-medium uppercase tracking-wide text-ok-deep">{f("crn", lang)}</p>
         <p className="mt-1 font-display text-3xl font-bold text-ink" dir="ltr">{state.data?.crn}</p>
         <p className="mt-4 text-ink">{state.message}</p>
-        <button type="button" onClick={again} className="mt-6 rounded-full border border-ink/25 px-6 py-3 font-semibold text-ink hover:border-ink">
-          {f("another", lang)}
-        </button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={again} className="inline-flex h-12 items-center rounded-lg border border-ink bg-white px-6 font-medium text-ink hover:bg-wash">{f("another", lang)}</button>
+          <BackButton lang={lang} />
+        </div>
       </div>
     );
   }
@@ -68,23 +69,28 @@ function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
       </Field>
       <Field id="amountRequired" label={f("amount", lang)} lang={lang} error={e.amountRequired}>
         <input id="amountRequired" name="amountRequired" inputMode="numeric" dir="ltr" autoComplete="off"
-          className="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-start text-ink focus:border-ink focus:outline-none aria-[invalid=true]:border-danger"
+          className={`${inputCls} text-start`}
           aria-invalid={!!e.amountRequired}
           onChange={(ev) => { ev.currentTarget.value = ev.currentTarget.value.replace(/[^\d]/g, ""); }} />
       </Field>
       <Field id="address" label={f("address", lang)} lang={lang} error={e.address} className="sm:col-span-2">
-        <textarea id="address" name="address" rows={3} className="mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink focus:border-ink focus:outline-none aria-[invalid=true]:border-danger" aria-invalid={!!e.address} />
+        <textarea id="address" name="address" rows={3} className={inputCls} aria-invalid={!!e.address} />
       </Field>
       <div className="space-y-4 sm:col-span-2">
         <HumanCheck />
         {state.status === "error" && state.message && <Notice kind="error">{state.message}</Notice>}
-        <SubmitButton pending={pending} label={f("submit", lang)} pendingLabel={f("submitting", lang)} />
+        <FormActions lang={lang} pending={pending} label={f("submit", lang)} pendingLabel={f("submitting", lang)} clearLabel={f("clearForm", lang)} onClear={again} />
       </div>
     </form>
   );
 }
 
 export function HelpStatusForm({ lang }: { lang: Locale }) {
+  const [round, setRound] = useState(0);
+  return <StatusInner key={round} lang={lang} clear={() => setRound((n) => n + 1)} />;
+}
+
+function StatusInner({ lang, clear }: { lang: Locale; clear: () => void }) {
   const [state, dispatch, pending] = useActionState(helpStatusAction, idle);
   useTurnstileReset(pending);
   const e = state.errors ?? {};
@@ -118,7 +124,7 @@ export function HelpStatusForm({ lang }: { lang: Locale }) {
         </Field>
         <HumanCheck />
         {state.status === "error" && state.message && <Notice kind="error">{state.message}</Notice>}
-        <SubmitButton pending={pending} label={f("check", lang)} pendingLabel={f("checking", lang)} />
+        <FormActions lang={lang} pending={pending} label={f("check", lang)} pendingLabel={f("checking", lang)} clearLabel={f("clear", lang)} onClear={clear} />
       </form>
 
       <div aria-live="polite" className="mt-8 space-y-5">
