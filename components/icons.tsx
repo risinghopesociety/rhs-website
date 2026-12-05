@@ -34,6 +34,8 @@ function make(children: React.ReactNode, opts: { filled?: boolean } = {}): IconT
 
 /* Arrows and chevrons */
 export const ArrowRight = make(<path d="M5 16h22M18 7l9 9-9 9" />);
+export const Eye = make(<><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" /><circle cx="16" cy="16" r="4" /></>);
+export const EyeOff = make(<><path d="M4 4l24 24M13.2 7.3A13 13 0 0 1 16 7c9 0 14 9 14 9a22 22 0 0 1-4.4 5.4M8.2 9.3C4.4 11.9 2 16 2 16s5 9 14 9c2 0 3.8-.5 5.4-1.2M13 13a4 4 0 0 0 5.6 5.6" /></>);
 export const ArrowLeft = make(<path d="M27 16H5M14 7l-9 9 9 9" />);
 export const ChevronDown = make(<path d="M6 12l10 10 10-10" />);
 export const ChevronLeft = make(<path d="M20 5L9 16l11 11" />);
