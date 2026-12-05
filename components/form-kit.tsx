@@ -33,16 +33,16 @@ export function Field({
 
 /** Text input with a live mask (CNIC, mobile, date of birth). */
 export function MaskedInput({
-  id, name, mask, placeholder, error, inputMode = "numeric", autoComplete = "off",
+  id, name, mask, placeholder, error, inputMode = "numeric", autoComplete = "off", onValue,
 }: {
   id: string; name: string; mask: (v: string) => string; placeholder: string; error?: string;
-  inputMode?: "numeric" | "text"; autoComplete?: string;
+  inputMode?: "numeric" | "text"; autoComplete?: string; onValue?: (v: string) => void;
 }) {
   const [v, setV] = useState("");
   return (
     <input
       id={id} name={name} value={v} dir="ltr" placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete}
-      onChange={(e) => setV(mask(e.target.value))}
+      onChange={(e) => { const m = mask(e.target.value); setV(m); onValue?.(m); }}
       className={cn(inputCls, "text-start")} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined}
     />
   );
@@ -196,3 +196,28 @@ export function PhotoField({
 }
 
 export type LabelKey = keyof typeof F;
+
+/** "Already registered" / "Case already submitted" card, shown instead of the form. */
+export function AlreadyCard({ lang, kind, name, refNo, phone, email, onTryOther }: {
+  lang: Locale; kind: "member" | "help"; name: string; refNo: string; phone: string; email: string; onTryOther: () => void;
+}) {
+  const hubBack = useHubBack();
+  const goto = () => { window.location.hash = kind === "member" ? "#verify" : "#track"; };
+  return (
+    <div role="status" className="rounded-2xl border border-line bg-wash p-8">
+      <h3 className="text-2xl font-bold text-ink">{f(kind === "member" ? "dupMemberTitle" : "dupCaseTitle", lang)}</h3>
+      <p className="mt-3 text-ink">{f("dear", lang)} <b>{name}</b>, {f(kind === "member" ? "dupMemberText" : "dupCaseText", lang)}</p>
+      <p className="mt-2 text-muted"><span dir="ltr" className="font-semibold text-ink">{refNo}</span></p>
+      {(phone || email) && (
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-muted" dir="ltr">
+          {phone && <span>{phone}</span>}{email && <span>{email}</span>}
+        </p>
+      )}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button type="button" onClick={goto} className="btn-press inline-flex h-12 items-center rounded-lg bg-green px-6 font-medium text-white hover:bg-green-deep">{f(kind === "member" ? "dupVerify" : "dupTrack", lang)}</button>
+        <button type="button" onClick={onTryOther} className={secondaryBtn}>{f("dupTry", lang)}</button>
+        <button type="button" onClick={hubBack} className={secondaryBtn}>{f("back", lang)}</button>
+      </div>
+    </div>
+  );
+}

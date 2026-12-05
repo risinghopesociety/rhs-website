@@ -46,10 +46,10 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   const contact = await contactOf();
 
   // Already registered?
-  const existing = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
+  const existing = await db.from("members").select("registration_no, full_name").eq("cnic", m.cnic).maybeSingle();
   if (existing.error) { logFail("register: reading members table", existing.error); return err("e_server"); }
   if (existing.data) {
-    return { status: "error", message: msgDuplicateMember(lang, m.fullName, existing.data.registration_no, contact), data: { duplicate: "1" } };
+    return { status: "error", message: msgDuplicateMember(lang, existing.data.full_name, existing.data.registration_no, contact), data: { duplicate: "1", name: existing.data.full_name, ref: existing.data.registration_no, phone: contact.phone, email: contact.email } };
   }
 
   const now = new Date();
@@ -85,8 +85,8 @@ export async function registerMemberAction(_prev: FormState, fd: FormData): Prom
   if (ins.error) {
     await deletePrivatePhoto(photoId);
     if (isUniqueViolation(ins.error)) {
-      const again = await db.from("members").select("registration_no").eq("cnic", m.cnic).maybeSingle();
-      if (again.data) return { status: "error", message: msgDuplicateMember(lang, m.fullName, again.data.registration_no, contact) };
+      const again = await db.from("members").select("registration_no, full_name").eq("cnic", m.cnic).maybeSingle();
+      if (again.data) return { status: "error", message: msgDuplicateMember(lang, again.data.full_name, again.data.registration_no, contact), data: { duplicate: "1", name: again.data.full_name, ref: again.data.registration_no, phone: contact.phone, email: contact.email } };
     }
     logFail("register: inserting into members", ins.error);
     return err("e_server");

@@ -32,10 +32,10 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
 
   // One open case per person. Closed or rejected cases do not block a new request.
   const findOpen = () =>
-    db.from("grant_requests").select("crn").eq("cnic", g.cnic).neq("status", "Closed").neq("decision", "Rejected").limit(1).maybeSingle();
+    db.from("grant_requests").select("crn, name").eq("cnic", g.cnic).neq("status", "Closed").neq("decision", "Rejected").limit(1).maybeSingle();
   const open = await findOpen();
   if (open.error) { logFail("help: reading grant_requests", open.error); return err("e_server"); }
-  if (open.data) return { status: "error", message: msgDuplicateCase(lang, g.name, open.data.crn, contact) };
+  if (open.data) return { status: "error", message: msgDuplicateCase(lang, open.data.name, open.data.crn, contact), data: { duplicate: "1", name: open.data.name, ref: open.data.crn, phone: contact.phone, email: contact.email } };
 
   const now = new Date();
   const num = await db.rpc("next_number", { p_prefix: `CRN-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-` });
@@ -58,7 +58,7 @@ export async function submitHelpAction(_prev: FormState, fd: FormData): Promise<
   if (ins.error) {
     if (isUniqueViolation(ins.error)) {
       const again = await findOpen();
-      if (again.data) return { status: "error", message: msgDuplicateCase(lang, g.name, again.data.crn, contact) };
+      if (again.data) return { status: "error", message: msgDuplicateCase(lang, again.data.name, again.data.crn, contact), data: { duplicate: "1", name: again.data.name, ref: again.data.crn, phone: contact.phone, email: contact.email } };
     }
     logFail("help: inserting into grant_requests", ins.error);
     return err("e_server");

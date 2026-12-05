@@ -6,7 +6,8 @@ import { idle } from "@/lib/action-types";
 import { formatCnic, formatDob, formatMobile } from "@/lib/format";
 import { OPTIONS, f, statusLabel } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
-import { BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, Select, Text, inputCls, useTurnstileReset } from "./form-kit";
+import { liveCnicCheck, type Dup } from "@/app/[lang]/live-check";
+import { AlreadyCard, BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, Select, Text, inputCls, useTurnstileReset } from "./form-kit";
 
 export function HelpForm({ lang }: { lang: Locale }) {
   const [round, setRound] = useState(0);
@@ -16,7 +17,14 @@ export function HelpForm({ lang }: { lang: Locale }) {
 function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
   const [state, dispatch, pending] = useActionState(submitHelpAction, idle);
   useTurnstileReset(pending);
+  const [live, setLive] = useState<Dup>(null);
   const e = state.errors ?? {};
+  const d = state.data;
+  const dup: Dup = live ?? (d?.duplicate ? { name: d.name ?? "", ref: d.ref ?? "", phone: d.phone ?? "", email: d.email ?? "" } : null);
+  const checkCnic = (v: string) => {
+    if (v.replace(/\D/g, "").length === 13) liveCnicCheck("help", v).then(setLive).catch(() => {});
+    else setLive(null);
+  };
 
   if (state.status === "ok" && state.message) {
     return (
@@ -32,6 +40,8 @@ function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
     );
   }
 
+  if (dup) return <AlreadyCard lang={lang} kind="help" name={dup.name} refNo={dup.ref} phone={dup.phone} email={dup.email} onTryOther={again} />;
+
   return (
     <form
       noValidate
@@ -44,7 +54,7 @@ function HelpInner({ lang, again }: { lang: Locale; again: () => void }) {
     >
       <input type="hidden" name="lang" value={lang} />
       <Field id="cnic" label={f("cnic", lang)} lang={lang} error={e.cnic}>
-        <MaskedInput id="cnic" name="cnic" mask={formatCnic} placeholder="00000-0000000-0" error={e.cnic} />
+        <MaskedInput id="cnic" name="cnic" mask={formatCnic} placeholder="00000-0000000-0" error={e.cnic} onValue={checkCnic} />
       </Field>
       <Field id="dob" label={f("dob", lang)} lang={lang} error={e.dob}>
         <MaskedInput id="dob" name="dob" mask={formatDob} placeholder="dd-mm-yyyy" error={e.dob} />
