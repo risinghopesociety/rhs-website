@@ -80,7 +80,15 @@ export async function publicImageDataUrl(url: string | null | undefined): Promis
     if (!res.ok) return null;
     const bytes = new Uint8Array(await res.arrayBuffer());
     const kind = sniffImage(bytes);
-    return kind && bytes.length <= CARD_MAX ? dataUrl({ bytes, mime: kind.mime }) : null;
+    if (!kind || bytes.length > 4 * 1024 * 1024) return null;
+    // A transparent signature would show as a black box on the card (and in JPEG/PDF exports), so put it on white first.
+    try {
+      const sharp = (await import("sharp")).default;
+      const flat = await sharp(bytes).rotate().flatten({ background: "#ffffff" }).resize({ width: 600, withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer();
+      return dataUrl({ bytes: new Uint8Array(flat), mime: "image/png" });
+    } catch {
+      return bytes.length <= CARD_MAX ? dataUrl({ bytes, mime: kind.mime }) : null;
+    }
   } catch {
     return null;
   }
