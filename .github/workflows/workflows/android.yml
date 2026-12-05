@@ -1,0 +1,90 @@
+name: Android build
+
+# Builds the signed Android app (APK to download from the website, AAB for the Play Store).
+# Run it from GitHub: Actions -> "Android build" -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name shown to people, e.g. 1.0.1"
+        required: true
+        default: "1.0.0"
+      site_url:
+        description: "Website address the app opens"
+        required: true
+        default: "https://rhs-pk.vercel.app"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Check that the signing secrets exist
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KKP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KS KP KA KKP; do
+            if [ -z "${!v}" ]; then echo "::error::A signing secret is missing. See 'Android app' in the README."; exit 1; fi
+          done
+
+      - run: npm ci
+
+      - name: Prepare the signing key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/rhs.jks"
+
+      - name: Sync the app
+        env:
+          CAP_SERVER_URL: ${{ inputs.site_url }}
+        run: npx cap sync android
+
+      - name: Build APK and AAB
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          KEYSTORE_PATH: ${{ runner.temp }}/rhs.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+
+      - name: Name the files and show what to enter in the admin panel
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/*.apk "out/Rising-Hope-Society-${{ inputs.version_name }}.apk"
+          cp android/app/build/outputs/bundle/release/*.aab "out/Rising-Hope-Society-${{ inputs.version_name }}.aab"
+          {
+            echo "### Android build finished"
+            echo "- Version name: **${{ inputs.version_name }}**"
+            echo "- Version code: **${{ github.run_number }}**"
+            echo ""
+            echo "Download the APK from *Artifacts* below, then publish it in the website admin: **Android app → Publish a new version**, using exactly these two numbers."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rising-Hope-Society-${{ inputs.version_name }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
