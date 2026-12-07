@@ -21,7 +21,7 @@ while visitors are still served from cache (this is what keeps 10,000+ visitors/
    If you used an extra folder, set Vercel → Project → Settings → General → **Root Directory** to that folder.
 2. **Vercel:** Framework Preset must be **Next.js** (`vercel.json` forces it). Clear any *Output Directory* override. An old static-site project that is
    still on "Other" serves only `public/` and answers `404 NOT_FOUND` for every page.
-3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, then `0005_app_versions.sql`, then `0006_cloudinary_note.sql`, in that order.
+3. **Supabase → SQL Editor:** run `supabase/migrations/0001_init.sql`, then `0002_hardening.sql`, then `0003_admin.sql`, then `0004_rate_limit.sql`, then `0005_app_versions.sql`, then `0006_cloudinary_note.sql`, then `0007_contact_upgrade.sql`, in that order.
 4. **Supabase → Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up". Create each staff user yourself (Authentication → Users → Add user).
    A new account has *no role* and sees nothing until you give it one:
    ```sql

@@ -57,3 +57,25 @@ test("APK uploads: right type, size limit, and not accepted as an image", () => 
   assert.equal(checkUpload("application/zip", 1000).ok, false);
   assert.equal(checkUpload("application/java-archive", 1000).ok, false);
 });
+
+test("menu labels follow the brief in both languages", async () => {
+  const { UI } = await import("../lib/i18n");
+  assert.equal(UI.nav.team.en, "Our Team");
+  assert.equal(UI.nav.work.en, "Our Work");
+  assert.equal(UI.nav.contact.en, "Contact Us");
+  for (const k of ["team", "work", "news", "stories", "contact"] as const) assert.ok(UI.nav[k].ur.trim().length > 0);
+});
+
+test("team order accepts negative numbers but not decimals or huge values", () => {
+  const base = { name_en: "Ali", role_title_en: "Chair" };
+  assert.ok(buildPayload(ENTITIES.team, form({ ...base, sort_order: "-5" })).ok);
+  assert.ok(!buildPayload(ENTITIES.team, form({ ...base, sort_order: "1.5" })).ok);
+  assert.ok(!buildPayload(ENTITIES.team, form({ ...base, sort_order: "100001" })).ok);
+});
+
+test("work media keeps the order it was submitted in", () => {
+  const items = [{ type: "video", url: "https://m.example.org/b.mp4" }, { type: "image", url: "https://m.example.org/a.jpg" }];
+  const r = buildPayload(ENTITIES.work, form({ title_en: "Order", media: JSON.stringify(items) }));
+  assert.ok(r.ok);
+  assert.deepEqual(r.data.media, items);
+});
