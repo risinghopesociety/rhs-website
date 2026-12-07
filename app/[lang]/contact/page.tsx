@@ -52,7 +52,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
         <aside>
           <h2 className="font-semibold">{t(L.reach, lang)}</h2>
           <ul className="mt-6 space-y-5">
-            {item(MapPin, t(site.location, lang))}
+            {t(site.location, lang).trim() && item(MapPin, t(site.location, lang))}
             {site.phone && item(Phone, <a href={`tel:${site.phone.replace(/\s|-/g, "")}`} dir="ltr" className="hover:text-green">{site.phone}</a>)}
             {site.email && item(Mail, <a href={`mailto:${site.email}`} dir="ltr" className="break-all hover:text-green">{site.email}</a>)}
             {site.whatsapp && item(MessageCircle, <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-green">{t(UI.common.whatsapp, lang)}</a>)}

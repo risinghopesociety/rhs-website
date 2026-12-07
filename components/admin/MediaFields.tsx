@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { X } from "@/components/icons";
+import { ChevronLeft, ChevronRight, X } from "@/components/icons";
 import { optimize } from "@/lib/media";
-import { btn2Cls } from "./ui";
+import { btn2Cls, inputCls } from "./ui";
 import { uploadToCloudinary } from "./upload-client";
 
 type Item = { type: "image" | "video"; url: string };
@@ -25,7 +25,7 @@ export function ImageField({ name, defaultValue = "", label }: { name: string; d
     <div>
       <input type="hidden" name={name} value={url} />
       <div className="mt-2 flex flex-wrap items-center gap-4">
-        <div className="size-24 shrink-0 overflow-hidden rounded-xl bg-wash ring-1 ring-line">
+        <div className="size-24 shrink-0 overflow-hidden rounded-lg bg-wash ring-1 ring-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {url ? <img src={optimize(url, { w: 200 })} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-xs text-muted">No photo</span>}
         </div>
@@ -49,6 +49,10 @@ export function ImageField({ name, defaultValue = "", label }: { name: string; d
           {err && <p role="alert" className="text-sm font-medium text-danger">{err}</p>}
         </div>
       </div>
+      <div className="mt-3">
+        <label htmlFor={`${name}-link`} className="text-sm text-muted">Or paste a link (https://…)</label>
+        <input id={`${name}-link`} type="url" inputMode="url" dir="ltr" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value.trim())} className={inputCls} />
+      </div>
     </div>
   );
 }
@@ -58,17 +62,30 @@ export function MediaListField({ name, defaultValue = [] }: { name: string; defa
   const [items, setItems] = useState<Item[]>(defaultValue);
   const [busy, setBusy] = useState(0);
   const [err, setErr] = useState("");
+  const move = (i: number, by: -1 | 1) => setItems((cur) => {
+    const j = i + by;
+    if (j < 0 || j >= cur.length) return cur;
+    const next = cur.slice();
+    [next[i], next[j]] = [next[j], next[i]];
+    return next;
+  });
 
   return (
     <div>
       <input type="hidden" name={name} value={JSON.stringify(items)} />
-      <ul className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+      <ul className="mt-2 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
         {items.map((m, i) => (
-          <li key={m.url + i} className="relative aspect-square overflow-hidden rounded-xl bg-ink ring-1 ring-line">
+          <li key={m.url + i} className="relative aspect-square overflow-hidden rounded-lg bg-ink ring-1 ring-line">
             {m.type === "video" ? <video src={optimize(m.url)} muted preload="metadata" className="size-full object-cover" /> : /* eslint-disable-next-line @next/next/no-img-element */ <img src={optimize(m.url, { w: 240 })} alt="" className="size-full object-cover" />}
             <button type="button" aria-label="Remove" onClick={() => setItems(items.filter((_, j) => j !== i))}
-              className="absolute end-1 top-1 inline-flex size-7 items-center justify-center rounded-full bg-white/90 text-ink hover:bg-white"><X className="size-4" /></button>
-            {m.type === "video" && <span className="absolute bottom-1 start-1 rounded bg-white/90 px-1.5 text-xs font-semibold text-ink">Video</span>}
+              className="absolute end-1 top-1 inline-flex size-8 items-center justify-center rounded-full bg-white/90 text-ink hover:bg-white"><X className="size-4" /></button>
+            <span className="absolute inset-x-1 bottom-1 flex justify-between">
+              <button type="button" aria-label={`Move item ${i + 1} earlier`} disabled={i === 0} onClick={() => move(i, -1)}
+                className="inline-flex size-8 items-center justify-center rounded-full bg-white/90 text-ink hover:bg-white disabled:opacity-30"><ChevronLeft className="size-4 rtl:rotate-180" aria-hidden /></button>
+              <button type="button" aria-label={`Move item ${i + 1} later`} disabled={i === items.length - 1} onClick={() => move(i, 1)}
+                className="inline-flex size-8 items-center justify-center rounded-full bg-white/90 text-ink hover:bg-white disabled:opacity-30"><ChevronRight className="size-4 rtl:rotate-180" aria-hidden /></button>
+            </span>
+            {m.type === "video" && <span className="absolute start-1 top-1 rounded bg-white/90 px-1.5 text-xs font-semibold text-ink">Video</span>}
           </li>
         ))}
       </ul>

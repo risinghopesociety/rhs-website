@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, H1, Pager, Table, Td, btn2Cls, btnCls, dmy, inputCls } from "@/components/admin/ui";
+import { Badge, H1, Pager, Table, Td, btn2Cls, btnCls, dmy, searchInputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { effectiveStatus } from "@/lib/format";
@@ -28,7 +28,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
   const tab = (label: string, value?: string) => (
     <Link href={value ? `/admin/members?status=${value}` : "/admin/members"}
-      className={cn("rounded-full px-4 py-2 text-sm font-semibold", (status ?? "") === (value ?? "") ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>
+      className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (status ?? "") === (value ?? "") ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>
       {label}
     </Link>
   );
@@ -36,12 +36,12 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <H1 sub="Search by name, CNIC, mobile or registration number.">Members</H1>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
+      <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist">
         {tab("All")}{tab("Waiting", "Underprocess")}{tab("Active", "Active")}{tab("Expired", "Expired")}{tab("Banned", "Banned")}
       </div>
       <form className="mb-6 flex max-w-xl gap-2">
         {status && <input type="hidden" name="status" value={status} />}
-        <input name="q" defaultValue={q} placeholder="Search…" className={inputCls + " mt-0"} aria-label="Search members" />
+        <input name="q" defaultValue={q} placeholder="Search…" className={searchInputCls} aria-label="Search members" />
         <PBtn className={btnCls}>Search</PBtn>
         {q && <Link href={status ? `/admin/members?status=${status}` : "/admin/members"} className={btn2Cls}>Clear</Link>}
       </form>

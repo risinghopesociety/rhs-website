@@ -28,9 +28,9 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
   const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const tile = (name: string, v: number, tone?: "in" | "out") => (
-    <div className="rounded-2xl border border-line bg-surface card-flat p-5">
+    <div className="rounded-2xl border border-line bg-surface card-flat p-4 sm:p-5">
       <p className="text-sm text-muted">{name}</p>
-      <p className={`mt-1 font-display text-3xl font-semibold ${tone === "in" ? "text-ok-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
+      <p className={`mt-1 break-words font-display text-2xl font-semibold sm:text-3xl ${tone === "in" ? "text-ok-deep" : tone === "out" ? "text-danger" : "text-ink"}`}>{rs(v)}</p>
     </div>
   );
 

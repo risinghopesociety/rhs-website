@@ -28,13 +28,13 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
 
   const fact = (label: string, value: React.ReactNode) => (
     <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0">
-      <dt className="text-muted">{label}</dt><dd className="text-end font-medium text-ink">{value || "—"}</dd>
+      <dt className="text-muted">{label}</dt><dd className="min-w-0 break-words text-end font-medium text-ink">{value || "—"}</dd>
     </div>
   );
 
   return (
     <>
-      <Link href="/admin/members" className="mb-4 inline-block text-green hover:underline">← All members</Link>
+      <Link href="/admin/members" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← All members</Link>
       <H1 sub={m.registration_no}>{m.full_name}</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
@@ -42,7 +42,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
         <div className="space-y-6">
           <Card>
             <div className="flex flex-wrap items-start gap-6">
-              <div className="size-36 shrink-0 overflow-hidden rounded-2xl bg-wash ring-1 ring-line">
+              <div className="size-28 shrink-0 overflow-hidden sm:size-36 rounded-2xl bg-wash ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {photo ? <img src={photo} alt={`Photo of ${m.full_name}`} className="size-full object-cover" /> : <span className="grid size-full place-items-center p-3 text-center text-sm text-muted">No photo available</span>}
               </div>

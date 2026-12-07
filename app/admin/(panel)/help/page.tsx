@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, H1, Pager, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { Badge, H1, Pager, Table, Td, btn2Cls, btnCls, dmy, searchInputCls, rs } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
@@ -28,14 +28,14 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
   return (
     <>
       <H1 sub="Search by case number, name, CNIC or mobile.">Help requests</H1>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {TABS.map(([v, label]) => (
-          <Link key={v} href={v ? `/admin/help?s=${v}` : "/admin/help"} className={cn("rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
+          <Link key={v} href={v ? `/admin/help?s=${v}` : "/admin/help"} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
         ))}
       </div>
       <form className="mb-6 flex max-w-xl gap-2">
         {sp.s && <input type="hidden" name="s" value={sp.s} />}
-        <input name="q" defaultValue={q} placeholder="Search…" aria-label="Search help requests" className={inputCls + " mt-0"} />
+        <input name="q" defaultValue={q} placeholder="Search…" aria-label="Search help requests" className={searchInputCls} />
         <PBtn className={btnCls}>Search</PBtn>
         {q && <Link href="/admin/help" className={btn2Cls}>Clear</Link>}
       </form>

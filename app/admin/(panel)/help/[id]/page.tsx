@@ -16,12 +16,12 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const writable = can(staff.role, WRITE_MEMBERS);
 
   const fact = (l: string, v: React.ReactNode) => (
-    <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0"><dt className="text-muted">{l}</dt><dd className="text-end font-medium text-ink">{v || "—"}</dd></div>
+    <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0"><dt className="text-muted">{l}</dt><dd className="min-w-0 break-words text-end font-medium text-ink">{v || "—"}</dd></div>
   );
 
   return (
     <>
-      <Link href="/admin/help" className="mb-4 inline-block text-green hover:underline">← All requests</Link>
+      <Link href="/admin/help" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← All requests</Link>
       <H1 sub={g.help_type ?? ""}>{g.crn}</H1>
       <Flash ok={sp.ok} error={sp.error} />
       <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">

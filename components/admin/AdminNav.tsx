@@ -17,7 +17,7 @@ export function AdminNav({ links, className }: { links: { href: string; label: s
           href={n.href}
           aria-current={active(n.href) ? "page" : undefined}
           className={cn(
-            "flex items-center justify-between gap-2 whitespace-nowrap rounded-lg px-4 py-3 text-base font-medium transition-colors",
+            "flex items-center justify-between gap-2 min-h-12 whitespace-nowrap rounded-lg px-4 py-3 text-base font-medium transition-colors",
             active(n.href) ? "bg-wash-strong font-semibold text-ink" : "text-muted hover:bg-wash hover:text-ink",
           )}
         >

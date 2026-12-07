@@ -1,6 +1,6 @@
 import { saveSite } from "./actions";
 import { ImageField } from "@/components/admin/MediaFields";
-import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui";
+import { Card, Flash, H1, Label, StickyActions, btnCls, inputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { defaultSite, type SiteSettings } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +34,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </Card>
         <Card className="space-y-5">
           <h2 className="text-xl font-bold">Contact</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             <div><Label htmlFor="whatsapp">WhatsApp number</Label><input id="whatsapp" name="whatsapp" defaultValue={site.whatsapp} inputMode="numeric" dir="ltr" placeholder="923001234567" className={inputCls} /><p className="mt-1 text-sm text-muted">Country code first, digits only.</p></div>
             <div><Label htmlFor="phone">Phone</Label><input id="phone" name="phone" defaultValue={site.phone} dir="ltr" className={inputCls} /></div>
             <div><Label htmlFor="email">Email</Label><input id="email" name="email" type="email" defaultValue={site.email} dir="ltr" className={inputCls} /></div>
@@ -50,7 +50,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p className="text-muted">Printed on every membership card. Use a photo or scan of the signature on a white background.</p>
           <ImageField name="signatureUrl" defaultValue={site.signatureUrl} label="Signature image" />
         </Card>
-        <PBtn className={btnCls}>Save settings</PBtn>
+        <StickyActions><PBtn className={`${btnCls} flex-1 sm:flex-none`}>Save settings</PBtn></StickyActions>
       </form>
     </>
   );

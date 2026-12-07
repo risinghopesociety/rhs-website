@@ -16,10 +16,10 @@ export default async function Messages({ searchParams }: { searchParams: Promise
         {(data ?? []).map((m) => (
           <tr key={m.id} className={m.is_read ? "" : "bg-green-wash"}>
             <Td className="whitespace-nowrap">{dmy(m.created_at)}</Td>
-            <Td>{m.name}{m.email && <><br /><a className="text-green hover:underline" href={`mailto:${m.email}`}>{m.email}</a></>}</Td>
-            <Td className="max-w-xl whitespace-pre-line text-start">{m.message}</Td>
+            <Td className="md:text-start">{m.name}{m.email && <><br /><a className="break-all text-green hover:underline" dir="ltr" href={`mailto:${m.email}`}>{m.email}</a></>}</Td>
+            <Td className="stack max-w-xl whitespace-pre-line text-start">{m.message}</Td>
             <Td>{m.is_read ? <Badge value="Closed" /> : <Badge value="New" />}</Td>
-            <Td><form action={toggleRead}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="to" value={m.is_read ? "0" : "1"} /><PBtn className={btn2Cls}>{m.is_read ? "Mark unread" : "Mark read"}</PBtn></form></Td>
+            <Td className="md:text-end"><form action={toggleRead} className="w-full md:w-auto"><input type="hidden" name="id" value={m.id} /><input type="hidden" name="to" value={m.is_read ? "0" : "1"} /><PBtn className={`${btn2Cls} w-full md:w-auto`}>{m.is_read ? "Mark unread" : "Mark read"}</PBtn></form></Td>
           </tr>
         ))}
       </Table>

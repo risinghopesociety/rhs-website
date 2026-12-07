@@ -14,7 +14,7 @@ export function ContactForm({ lang, labels }: { lang: Locale; labels: Labels }) 
   const [state, action, pending] = useActionState(sendContact, initial);
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-  const field = "mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none";
+  const field = "mt-2 w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-ink placeholder:text-muted focus:border-ink focus:outline-none";
   const err = (k: "name" | "email" | "message") =>
     state.errors?.[k] ? (
       <p id={`${k}-err`} className="mt-1.5 text-sm font-medium text-danger">{state.errors[k]}</p>

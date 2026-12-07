@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { saveEntity } from "../../actions";
 import { ImageField, MediaListField } from "@/components/admin/MediaFields";
-import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui";
+import { Card, Flash, H1, Label, StickyActions, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
 import { createClient } from "@/lib/supabase/server";
@@ -27,10 +27,10 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
 
   return (
     <>
-      <Link href={`/admin/content/${key}`} className="mb-4 inline-block text-green hover:underline">← {entity.title}</Link>
+      <Link href={`/admin/content/${key}`} className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← {entity.title}</Link>
       <H1>{isNew ? `Add ${entity.singular}` : `Edit ${entity.singular}`}</H1>
       <Flash ok={sp.ok} error={sp.error} />
-      <form action={saveEntity} className="max-w-3xl space-y-6">
+      <form action={saveEntity} className="max-w-3xl space-y-4 sm:space-y-6">
         <input type="hidden" name="entity" value={key} />
         <input type="hidden" name="id" value={id} />
         <Card className="space-y-6">
@@ -38,7 +38,7 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
             switch (f.kind) {
               case "bi":
                 return (
-                  <div key={f.name} className="grid gap-4 sm:grid-cols-2">
+                  <div key={f.name} className="grid gap-4 md:grid-cols-2">
                     <div><Label htmlFor={`${f.name}_en`}>{f.label} (English){f.required && " *"}</Label><input id={`${f.name}_en`} name={`${f.name}_en`} defaultValue={bi(f.name).en} className={inputCls} /></div>
                     <div><Label htmlFor={`${f.name}_ur`}>{f.label} (اردو)</Label><input id={`${f.name}_ur`} name={`${f.name}_ur`} defaultValue={bi(f.name).ur} dir="rtl" lang="ur" className={inputCls} /></div>
                   </div>
@@ -57,13 +57,13 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
               case "date":
                 return <div key={f.name} className="max-w-xs"><Label htmlFor={f.name}>{f.label}{f.required && " *"}</Label><input id={f.name} name={f.name} type="date" defaultValue={(row[f.name] as string) ?? ""} className={inputCls} /></div>;
               case "number":
-                return <div key={f.name} className="max-w-xs"><Label htmlFor={f.name}>{f.label}</Label><input id={f.name} name={f.name} inputMode="numeric" defaultValue={String(row[f.name] ?? 0)} className={inputCls} /></div>;
+                return <div key={f.name} className="max-w-xs"><Label htmlFor={f.name}>{f.label}</Label><input id={f.name} name={f.name} inputMode="numeric" pattern="-?[0-9]*" defaultValue={String(row[f.name] ?? 0)} className={inputCls} /></div>;
               case "bool":
-                return <label key={f.name} className="flex items-center gap-3 font-medium text-ink"><input type="checkbox" name={f.name} defaultChecked={Boolean(row[f.name])} className="size-5 accent-green" />{f.label}</label>;
+                return <label key={f.name} className="flex min-h-11 items-center gap-3 font-medium text-ink"><input type="checkbox" name={f.name} defaultChecked={Boolean(row[f.name])} className="size-6 shrink-0 accent-green" />{f.label}</label>;
             }
           })}
         </Card>
-        <div className="flex gap-3"><PBtn className={btnCls}>Save</PBtn><Link href={`/admin/content/${key}`} className="inline-flex items-center rounded-full border border-ink/25 px-6 py-2.5 font-semibold text-ink">Cancel</Link></div>
+        <StickyActions><PBtn className={`${btnCls} flex-1 sm:flex-none`}>Save</PBtn><Link href={`/admin/content/${key}`} className={`${btn2Cls} flex-1 sm:flex-none`}>Cancel</Link></StickyActions>
       </form>
     </>
   );

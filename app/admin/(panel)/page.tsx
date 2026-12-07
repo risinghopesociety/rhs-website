@@ -32,9 +32,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const monthTotal = (monthRows.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
 
   const tile = (label: string, value: string | number, href: string, hint?: string) => (
-    <Link href={href} className="rounded-2xl border border-line bg-surface card-flat p-6 transition-colors hover:border-ink/40">
+    <Link href={href} className="rounded-2xl border border-line bg-surface card-flat p-4 transition-colors sm:p-6 hover:border-ink/40">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold text-ink">{value}</p>
+      <p className="mt-1 break-words font-display text-2xl font-bold text-ink sm:text-3xl">{value}</p>
       {hint && <p className="mt-1 text-sm text-ink-soft">{hint}</p>}
     </Link>
   );
@@ -43,7 +43,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
       <Flash error={e ? MSG[e] : undefined} />
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
         {tile("Waiting for approval", pending, "/admin/members?status=Underprocess", "new registrations")}
         {tile("Active members", active, "/admin/members?status=Active")}
         {tile("Expired members", expired, "/admin/members?status=Expired")}

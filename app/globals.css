@@ -107,15 +107,23 @@ html:lang(ur) :is(h1, h2, h3) { line-height: 1.8 !important; }
 html:lang(ur) :is(p, li, figcaption) { line-height: 2.1 !important; }
 html:lang(ur) header a[aria-label] > span > span { line-height: 1.9 !important; }
 
-/* Admin tables on phones: each row becomes a card with "Label  value" lines. */
+/* Admin tables on phones: each row becomes a card with "Label  value" lines.
+   td.stack puts the label above a long value (messages, notes); cells with no label (photo, buttons) get the full width. */
 @media (max-width: 767px) {
   .rtable thead { display: none; }
   .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
   .rtable tr { padding: 0.5rem 0; }
-  .rtable td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 1rem; text-align: end; }
+  .rtable td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 1rem; text-align: end; overflow-wrap: anywhere; min-width: 0; }
   .rtable td::before { content: attr(data-label); flex: none; color: var(--color-muted); text-align: start; font-size: 0.85rem; padding-top: 0.15rem; }
+  .rtable td[data-label=""]::before { display: none; }
+  .rtable td[data-label=""] { justify-content: flex-start; text-align: start; }
+  .rtable td.stack { flex-direction: column; gap: 0.25rem; text-align: start; }
   .rtable td:empty { display: none; }
 }
+
+/* Admin: respect the notch / home bar of phones, and never let the page scroll sideways. */
+.admin-shell { overflow-x: clip; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+body:has(.admin-drawer-open) { overflow: hidden; }
 
 @keyframes admin-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 .admin-bar { animation: admin-bar 1s ease-in-out infinite; }

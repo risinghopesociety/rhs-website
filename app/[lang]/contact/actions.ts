@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { isLocale, type Locale } from "@/lib/i18n";
 
 export type ContactState = {
@@ -20,6 +21,7 @@ const text = {
     en: "Could not send your message. Please try again or message us on WhatsApp.",
     ur: "پیغام نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں یا واٹس ایپ پر پیغام کریں۔",
   },
+  rate: { en: "Too many messages from this device. Please try again later or message us on WhatsApp.", ur: "اس ڈیوائس سے بہت زیادہ پیغامات بھیجے گئے۔ بعد میں کوشش کریں یا واٹس ایپ پر پیغام کریں۔" },
   human: { en: "Spam check failed. Please try again.", ur: "اسپام چیک ناکام رہا۔ دوبارہ کوشش کریں۔" },
 } as const;
 
@@ -56,11 +58,13 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const db = createAdminClient();
   if (!db) return { status: "error", message: text.fail[lang] };
 
-  const { error } = await db.from("contact_messages").insert({
-    name: parsed.data.name,
-    email: parsed.data.email || null,
-    message: parsed.data.message,
-  });
+  // At most 5 messages per hour from one IP address.
+  if (!(await allow(db, `contact:ip:${await clientIp()}`, 5))) return { status: "error", message: text.rate[lang] };
+
+  const row = { name: parsed.data.name, email: parsed.data.email || null, message: parsed.data.message };
+  let { error } = await db.from("contact_messages").insert({ ...row, lang });
+  // Column `lang` comes with migration 0007; until it is run, still accept the message.
+  if (error && (error.code === "PGRST204" || error.code === "42703")) ({ error } = await db.from("contact_messages").insert(row));
   if (error) return { status: "error", message: text.fail[lang] };
   return { status: "ok", message: text.ok[lang] };
 }

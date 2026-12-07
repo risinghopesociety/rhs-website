@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
 import { optimize } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
-import { PBtn } from "@/components/Busy";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 
 type Row = Record<string, unknown> & { id: string; is_published: boolean };
 
@@ -23,9 +23,9 @@ export default async function EntityList({ params, searchParams }: { params: Pro
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
         <H1 sub="Changes go live on the website within seconds.">{entity.title}</H1>
-        <Link href={`/admin/content/${key}/new`} className={btnCls}>Add {entity.singular}</Link>
+        <Link href={`/admin/content/${key}/new`} className={`${btnCls} mb-6 w-full sm:mb-0 sm:w-auto`}>Add {entity.singular}</Link>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
       <Table head={["", "Title", ...(entity.dateField ? ["Date"] : []), "Shown", ""]} empty={rows.length ? undefined : `No ${entity.title.toLowerCase()} yet.`}>
@@ -38,9 +38,9 @@ export default async function EntityList({ params, searchParams }: { params: Pro
             {entity.dateField && <Td className="whitespace-nowrap">{dmy(r[entity.dateField] as string | null)}</Td>}
             <Td><Badge value={r.is_published ? "Active" : "Closed"} /></Td>
             <Td>
-              <div className="flex justify-end gap-2">
+              <div className="grid w-full grid-cols-2 gap-2 md:flex md:justify-end">
                 <Link href={`/admin/content/${key}/${r.id}`} className={btn2Cls}>Edit</Link>
-                <form action={deleteEntity}><input type="hidden" name="entity" value={key} /><input type="hidden" name="id" value={r.id} /><PBtn className={btn2Cls}>Delete</PBtn></form>
+                <form action={deleteEntity}><input type="hidden" name="entity" value={key} /><input type="hidden" name="id" value={r.id} /><ConfirmButton message={`Delete "${titleOf(r)}"? This cannot be undone.`} className={`${btn2Cls} w-full md:w-auto`}>Delete</ConfirmButton></form>
               </div>
             </Td>
           </tr>
