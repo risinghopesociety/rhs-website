@@ -39,6 +39,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <div><Label htmlFor="phone">Phone</Label><input id="phone" name="phone" defaultValue={site.phone} dir="ltr" className={inputCls} /></div>
             <div><Label htmlFor="email">Email</Label><input id="email" name="email" type="email" defaultValue={site.email} dir="ltr" className={inputCls} /></div>
           </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {(["facebook", "instagram", "youtube"] as const).map((k) => (
+              <div key={k}><Label htmlFor={k}>{{ facebook: "Facebook", instagram: "Instagram", youtube: "YouTube" }[k]} link</Label><input id={k} name={k} defaultValue={site[k]} dir="ltr" placeholder="https://…" className={inputCls} /></div>
+            ))}
+          </div>
         </Card>
         <Card className="space-y-3">
           <h2 className="text-xl font-bold">Android app</h2>

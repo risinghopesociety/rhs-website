@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
+import { WorkList } from "@/components/WorkList";
 import { getWorks } from "@/lib/cms";
 import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
@@ -11,6 +11,15 @@ export const revalidate = 300;
 const L = {
   lead: { en: "A record of what we have done, with photos and videos.", ur: "ہمارے کیے گئے کام کا ریکارڈ، تصاویر اور ویڈیوز کے ساتھ۔" } as Bi,
   empty: { en: "Our work will appear here soon.", ur: "ہمارا کام جلد یہاں نظر آئے گا۔" } as Bi,
+  projects: { en: "Projects", ur: "منصوبے" } as Bi,
+  locations: { en: "Locations", ur: "مقامات" } as Bi,
+  photos: { en: "Photos", ur: "تصاویر" } as Bi,
+  videos: { en: "Videos", ur: "ویڈیوز" } as Bi,
+  search: { en: "Search work history", ur: "کام کا ریکارڈ تلاش کریں" } as Bi,
+  all: { en: "All", ur: "سب" } as Bi,
+  view: { en: "View work history", ur: "کام کی تفصیل دیکھیں" } as Bi,
+  more: { en: "Show more", ur: "مزید دکھائیں" } as Bi,
+  none: { en: "No work found for your search.", ur: "آپ کی تلاش کے مطابق کوئی کام نہیں ملا۔" } as Bi,
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -30,22 +39,27 @@ export default async function WorkPage({ params }: { params: Promise<{ lang: str
         {works.length === 0 ? (
           <Empty>{t(L.empty, lang)}</Empty>
         ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {works.map((w) => (
-              <li key={w.id}>
-                <Link href={`/${lang}/work/${w.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-wash">
-                  {w.cover_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={optimize(w.cover_url, { w: 800 })} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                  )}
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent p-6 pt-20 text-white">
-                    <span className="block font-display text-xl font-semibold">{t(w.title, lang)}</span>
-                    {w.summary && <span className="mt-1 block text-[0.95rem] text-white/80">{t(w.summary, lang)}</span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <WorkList
+            labels={{
+              projects: t(L.projects, lang), locations: t(L.locations, lang), photos: t(L.photos, lang), videos: t(L.videos, lang),
+              search: t(L.search, lang), all: t(L.all, lang), view: t(L.view, lang), more: t(L.more, lang), none: t(L.none, lang),
+            }}
+            works={works.map((w) => {
+              const images = w.media.filter((m) => m.type === "image");
+              const cover = w.cover_url || images[0]?.url;
+              return {
+                id: w.id,
+                href: `/${lang}/work/${w.id}`,
+                title: t(w.title, lang),
+                text: w.summary ? t(w.summary, lang) : w.detail ? t(w.detail, lang) : "",
+                location: w.location ? t(w.location, lang) : "",
+                year: w.happened_on?.slice(0, 4) ?? "",
+                cover: cover ? optimize(cover, { w: 700 }) : w.youtube_id ? `https://img.youtube.com/vi/${w.youtube_id}/hqdefault.jpg` : "",
+                photos: images.length || (w.cover_url ? 1 : 0),
+                videos: w.media.length - images.length + (w.youtube_id ? 1 : 0),
+              };
+            })}
+          />
         )}
       </section>
     </>

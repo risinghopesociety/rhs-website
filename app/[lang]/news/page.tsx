@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Empty, PageHeader } from "@/components/PageHeader";
+import { ReadMoreCards } from "@/components/ReadMoreCards";
 import { getNews } from "@/lib/cms";
 import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
@@ -27,28 +28,24 @@ export default async function NewsPage({ params }: { params: Promise<{ lang: str
   return (
     <>
       <PageHeader title={t(UI.nav.news, lang)} lead={t(L.lead, lang)} />
-      <section className="container-x max-w-4xl py-14 sm:py-20">
+      <section className="container-x py-14 sm:py-20">
         {news.length === 0 ? (
           <Empty>{t(L.empty, lang)}</Empty>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
-            {news.map((n) => (
-              <li key={n.id} className="grid gap-5 py-8 sm:grid-cols-[11rem_1fr]">
-                <time dateTime={n.published_on} className="text-muted">{fmt.format(new Date(n.published_on))}</time>
-                <div>
-                  <h2 className="text-xl font-bold">{t(n.title, lang)}</h2>
-                  {n.image_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={optimize(n.image_url, { w: 1200 })} alt="" loading="lazy" className="mt-4 max-h-96 w-full rounded-2xl object-cover" />
-                  )}
-                  <details className="group mt-4">
-                    <summary className="cursor-pointer list-none font-semibold text-green group-open:hidden">{t(L.more, lang)}</summary>
-                    <p className="whitespace-pre-line">{t(n.body, lang)}</p>
-                  </details>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ReadMoreCards
+            variant="news"
+            readMore={t(L.more, lang)}
+            close={t(UI.common.close, lang)}
+            items={news.map((n) => ({
+              id: n.id,
+              title: t(n.title, lang),
+              text: t(n.body, lang),
+              tag: n.tag ? t(n.tag, lang) : t(UI.nav.news, lang),
+              meta: fmt.format(new Date(n.published_on)),
+              image: optimize(n.image_url, { w: 700 }),
+              large: optimize(n.image_url, { w: 1200 }),
+            }))}
+          />
         )}
       </section>
     </>

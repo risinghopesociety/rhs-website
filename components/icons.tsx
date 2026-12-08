@@ -302,3 +302,14 @@ export const ServiceTrack = solid(
     <path d="M32.5 36a6 6 0 0 1 4.5-4.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
   </>,
 );
+
+/* Used by the Our Work, News, Stories, Team and Contact pages */
+export const SearchIcon = make(<><circle cx="14" cy="14" r="9" /><path d="M21 21l6 6" /></>);
+export const CalendarIcon = make(<><rect x="4" y="6" width="24" height="22" rx="5" /><path d="M4 13h24M11 3v6M21 3v6" /></>);
+export const PhotosIcon = make(<><rect x="4" y="5" width="24" height="22" rx="5" /><circle cx="11.5" cy="12.5" r="2" /><path d="M6 25l8-8 5 5 3-3 6 6" /></>);
+export const PlayIcon = make(<path d="M10 6l17 10-17 10z" />, { filled: true });
+export const PersonIcon = make(<><circle cx="16" cy="11" r="6" /><path d="M5 28c1-6 5.5-9 11-9s10 3 11 9" /></>);
+export const ShareIcon = make(<><circle cx="24" cy="7" r="3.5" /><circle cx="8" cy="16" r="3.5" /><circle cx="24" cy="25" r="3.5" /><path d="M11 14.5l10-6M11 17.5l10 6" /></>);
+export const FacebookIcon = make(<path d="M19 28V17h4l.8-5H19V9c0-1.7 1-3 3-3h2V2h-4c-4 0-6 2.5-6 6v4h-4v5h4v11z" />, { filled: true });
+export const InstagramIcon = make(<><rect x="4" y="4" width="24" height="24" rx="7" /><circle cx="16" cy="16" r="6" /><path d="M23 9h.01" /></>);
+export const YoutubeIcon = make(<><rect x="3" y="7" width="26" height="18" rx="6" /><path d="M13.5 12.5l6 3.5-6 3.5z" fill="currentColor" /></>);

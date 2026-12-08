@@ -54,6 +54,8 @@ export default async function EntityEdit({ params, searchParams }: { params: Pro
                 return <div key={f.name}><span className="text-sm font-medium text-ink">{f.label}</span><ImageField name={f.name} defaultValue={(row[f.name] as string) ?? ""} label={f.label} /></div>;
               case "media":
                 return <div key={f.name}><span className="text-sm font-medium text-ink">{f.label}</span>{f.help && <p className="text-sm text-muted">{f.help}</p>}<MediaListField name={f.name} defaultValue={(row[f.name] as { type: "image" | "video"; url: string }[]) ?? []} /></div>;
+              case "youtube":
+                return <div key={f.name}><Label htmlFor={f.name}>{f.label}</Label><input id={f.name} name={f.name} dir="ltr" placeholder="https://youtu.be/…" defaultValue={row[f.name] ? `https://youtu.be/${row[f.name]}` : ""} className={inputCls} /></div>;
               case "date":
                 return <div key={f.name} className="max-w-xs"><Label htmlFor={f.name}>{f.label}{f.required && " *"}</Label><input id={f.name} name={f.name} type="date" defaultValue={(row[f.name] as string) ?? ""} className={inputCls} /></div>;
               case "number":

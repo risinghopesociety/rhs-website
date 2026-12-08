@@ -10,6 +10,8 @@ const BACK = "/admin/settings";
 const s = (max: number) => z.string().trim().max(max);
 const linkOrEmpty = z.string().trim().max(500).refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v) || /^\/[^\s]*$/.test(v), "link");
 
+const httpsOrEmpty = z.string().trim().max(500).refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "link");
+
 const schema = z.object({
   name_en: s(80).min(2), name_ur: s(80),
   tagline_en: s(120), tagline_ur: s(120),
@@ -19,6 +21,7 @@ const schema = z.object({
   whatsapp: z.string().trim().refine((v) => v === "" || /^\d{8,15}$/.test(v), "whatsapp"),
   email: z.string().trim().max(200).refine((v) => v === "" || z.string().email().safeParse(v).success, "email"),
   phone: s(40),
+  facebook: httpsOrEmpty, instagram: httpsOrEmpty, youtube: httpsOrEmpty,
   androidApkUrl: linkOrEmpty,
   signatureUrl: linkOrEmpty,
 });
@@ -34,7 +37,7 @@ export async function saveSite(fd: FormData) {
     motto: { en: v.motto_en, ur: v.motto_ur },
     location: { en: v.location_en, ur: v.location_ur },
     footerBlurb: { en: v.footer_en, ur: v.footer_ur },
-    whatsapp: v.whatsapp, email: v.email, phone: v.phone, androidApkUrl: v.androidApkUrl, signatureUrl: v.signatureUrl,
+    whatsapp: v.whatsapp, email: v.email, phone: v.phone, facebook: v.facebook, instagram: v.instagram, youtube: v.youtube, androidApkUrl: v.androidApkUrl, signatureUrl: v.signatureUrl,
   };
   const { error } = await (await createClient()).from("site_content").upsert({ key: "site", data, updated_at: new Date().toISOString(), updated_by: staff.id });
   if (error) flash(BACK, "error", "Could not save. You may not have permission.");
