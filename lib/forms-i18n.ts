@@ -47,6 +47,8 @@ export const STATUS_LABEL: Record<string, Bi> = {
   New: b("New", "نیا"),
   Assigned: b("Assigned", "تفویض شدہ"),
   Closed: b("Closed", "بند"),
+  "Under Process": b("Under process", "کام جاری ہے"),
+  Completed: b("Completed", "مکمل"),
   Approved: b("Approved", "منظور"),
   Rejected: b("Rejected", "مسترد"),
 };
