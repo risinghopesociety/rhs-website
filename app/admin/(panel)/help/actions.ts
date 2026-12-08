@@ -4,38 +4,67 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
+import { stageOf, stepAllowed } from "@/lib/case-stage";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
   id: z.string().uuid(),
-  status: z.enum(["New", "Assigned", "Closed"]),
-  decision: z.enum(["", "Approved", "Rejected"]),
-  decision_note: z.string().trim().max(1000),
-  amount_approved: z.string().trim().refine((v) => v === "" || (/^\d{1,12}(\.\d{1,2})?$/.test(v)), "amount"),
+  step: z.enum(["assign", "verify", "progress", "complete", "reopen"]),
   assigned_to: z.string().trim().max(120),
   assigned_contact: z.string().trim().max(60),
-  verification_status: z.string().trim().max(60),
+  result: z.enum(["", "Approved", "Rejected"]),
+  amount_approved: z.string().trim().refine((v) => v === "" || /^\d{1,12}(\.\d{1,2})?$/.test(v), "amount"),
   verification_note: z.string().trim().max(1000),
+  decision_note: z.string().trim().max(1000),
 });
 
+/** Moves a case one stage forward. Each step only works from the stage before it. */
 export async function updateCase(fd: FormData) {
   const staff = await requireStaff(WRITE_MEMBERS);
   const raw = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")]));
   const back = `/admin/help/${raw.id}`;
   const p = schema.safeParse(raw);
-  if (!p.success) flash(back, "error", "Check: " + p.error.issues.map((i) => i.path[0]).join(", "));
+  if (!p.success) flash(back, "error", "Check: " + p.error.issues.map((i) => String(i.path[0]).replace(/_/g, " ")).join(", "));
   const v = p.data;
-  if (v.decision === "Approved" && v.amount_approved === "") flash(back, "error", "Enter the approved amount before approving.");
 
-  const { error } = await (await createClient()).from("grant_requests").update({
-    status: v.status, decision: v.decision, decision_note: v.decision_note,
-    amount_approved: v.amount_approved === "" ? null : Number(v.amount_approved),
-    assigned_to: v.assigned_to, assigned_contact: v.assigned_contact,
-    verification_status: v.verification_status, verification_note: v.verification_note,
-    updated_at: new Date().toISOString(),
-  }).eq("id", v.id);
-  if (error) flash(back, "error", "Could not save. You may not have permission.");
-  await audit(staff.id, "update", "grant_requests", v.id, { status: v.status, decision: v.decision });
+  const db = await createClient();
+  const { data: g } = await db.from("grant_requests").select("status, decision").eq("id", v.id).maybeSingle();
+  if (!g) flash("/admin/help", "error", "Case not found.");
+  if (!stepAllowed(v.step, stageOf(g!.status, g!.decision))) flash(back, "error", "This case has already moved to another stage. Check it below.");
+  if (v.step === "reopen" && staff.role !== "super_admin") flash(back, "error", "Only a super admin can reopen a case.");
+
+  let change: Record<string, unknown>;
+  let done: string;
+  if (v.step === "assign") {
+    if (v.assigned_to.length < 2) flash(back, "error", "Write the name of the person the case is assigned to.");
+    change = { status: "Assigned", assigned_to: v.assigned_to, assigned_contact: v.assigned_contact };
+    done = `Case assigned to ${v.assigned_to}.`;
+  } else if (v.step === "verify") {
+    if (!v.result) flash(back, "error", "Choose Approved or Rejected.");
+    if (v.verification_note.length < 3) flash(back, "error", "Write the verification comments.");
+    const approved = v.result === "Approved";
+    if (approved && !(Number(v.amount_approved) > 0)) flash(back, "error", "Enter the approved amount.");
+    change = {
+      status: approved ? "Under Process" : "Closed", decision: v.result,
+      verification_status: v.result, verification_note: v.verification_note, decision_note: v.decision_note,
+      amount_approved: approved ? Number(v.amount_approved) : null,
+    };
+    done = approved ? "Verification approved. The case is now under process." : "Case rejected and closed.";
+  } else if (v.step === "progress") {
+    change = { status: "Under Process", decision_note: v.decision_note };
+    done = "Progress saved.";
+  } else if (v.step === "complete") {
+    change = { status: "Closed", decision_note: v.decision_note };
+    done = "Case completed and closed.";
+  } else {
+    change = { status: "New", decision: "", verification_status: "", amount_approved: null, decision_note: "" };
+    done = "Case reopened.";
+  }
+
+  const { data, error } = await db.from("grant_requests").update({ ...change, updated_at: new Date().toISOString() }).eq("id", v.id).select("id");
+  if (error?.code === "23505") flash(back, "error", "This person already has another open case.");
+  if (error || !data?.length) flash(back, "error", "Could not save. You may not have permission.");
+  await audit(staff.id, v.step, "grant_requests", v.id, change);
   revalidatePath("/admin/help");
-  flash(back, "ok", "Case saved.");
+  flash(back, "ok", done);
 }

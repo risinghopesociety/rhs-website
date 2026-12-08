@@ -91,7 +91,7 @@ export async function helpStatusAction(_prev: FormState, fd: FormData): Promise<
     helpType: r.help_type ?? "",
     amountRequired: Number(r.amount_required),
     amountApproved: r.amount_approved === null ? null : Number(r.amount_approved),
-    status: r.status,
+    status: r.status === "Closed" && r.decision === "Approved" ? "Completed" : r.status,
     decision: r.decision,
     decisionNote: r.decision_note,
     assignedTo: r.assigned_to,

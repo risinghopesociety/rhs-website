@@ -21,16 +21,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   };
   const money = staff.role !== "editor";
   const monthStart = todayKarachi().slice(0, 8) + "01";
-  const [pending, active, expired, banned, fresh, assigned, approved, rejected, closed, unread, summary, monthRows] = await Promise.all([
+  const [pending, active, expired, banned, fresh, assigned, working, completed, rejected, unread, summary, monthRows] = await Promise.all([
     count("members", (q) => q.eq("status", "Underprocess")),
     count("members", (q) => q.eq("status", "Active")),
     count("members", (q) => q.eq("status", "Expired")),
     count("members", (q) => q.eq("status", "Banned")),
-    count("grant_requests", (q) => q.eq("status", "New")),
-    count("grant_requests", (q) => q.eq("status", "Assigned")),
-    count("grant_requests", (q) => q.eq("decision", "Approved")),
+    count("grant_requests", (q) => q.eq("status", "New").eq("decision", "")),
+    count("grant_requests", (q) => q.eq("status", "Assigned").eq("decision", "")),
+    count("grant_requests", (q) => q.neq("status", "Closed").eq("decision", "Approved")),
+    count("grant_requests", (q) => q.eq("status", "Closed").eq("decision", "Approved")),
     count("grant_requests", (q) => q.eq("decision", "Rejected")),
-    count("grant_requests", (q) => q.eq("status", "Closed")),
     count("contact_messages", (q) => q.eq("is_read", false)),
     db.rpc("cash_summary", { p_month_start: monthStart }),
     db.from("charity_donations").select("amount").gte("donated_on", monthStart).limit(5000),
@@ -71,9 +71,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {money && group("Help cases", [
         ["New", fresh, "/admin/help?s=New"],
         ["Assigned", assigned, "/admin/help?s=Assigned"],
-        ["Approved", approved, "/admin/help?s=Approved"],
+        ["Under process", working, "/admin/help?s=Under%20Process"],
+        ["Completed", completed, "/admin/help?s=Completed"],
         ["Rejected", rejected, "/admin/help?s=Rejected"],
-        ["Closed", closed, "/admin/help?s=Closed"],
       ])}
       {staff.role !== "viewer" && group("Messages", [["Unread messages", unread, "/admin/messages"]])}
     </>

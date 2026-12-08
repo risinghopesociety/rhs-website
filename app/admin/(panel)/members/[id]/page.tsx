@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateMember } from "../actions";
-import { Badge, Card, Flash, H1, Label, Table, Td, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { effectiveStatus } from "@/lib/format";
 import { CardActions } from "@/components/card/CardActions";
@@ -37,6 +37,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
       <Link href="/admin/members" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← All members</Link>
       <H1 sub={m.registration_no}>{m.full_name}</H1>
       <Flash ok={sp.ok} error={sp.error} />
+      {staff.role === "super_admin" && <Link href={`/admin/members/${m.id}/edit`} className={`${btn2Cls} mb-5 w-full sm:w-auto`}>Correct member details</Link>}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="min-w-0 space-y-6">

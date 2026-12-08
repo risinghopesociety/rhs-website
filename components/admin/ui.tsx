@@ -18,6 +18,8 @@ const badge: Record<string, string> = {
   Banned: "bg-danger/10 text-danger",
   New: "bg-green-wash text-green-deep",
   Assigned: "bg-wash text-ink",
+  "Under Process": "bg-gold-wash text-gold-deep",
+  Completed: "bg-ok-wash text-ok-deep",
   Closed: "bg-line text-ink-soft",
   Approved: "bg-ok-wash text-ok-deep",
   Rejected: "bg-danger/10 text-danger",

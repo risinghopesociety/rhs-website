@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Badge, H1, Pager, btn2Cls, dmy, rs } from "@/components/admin/ui";
 import { LiveSearch } from "@/components/admin/LiveSearch";
+import { stageOf } from "@/lib/case-stage";
 import { requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Approved", "Approved"], ["Rejected", "Rejected"], ["Closed", "Closed"], ["all", "All"]] as const;
+const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Under Process", "Under process"], ["Completed", "Completed"], ["Rejected", "Rejected"], ["Closed", "Closed (all)"], ["all", "All"]] as const;
 
 export default async function HelpList({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; page?: string }> }) {
   await requireStaff(["super_admin", "finance", "viewer"]);
@@ -20,9 +21,12 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
     .select("id, crn, name, cnic, mobile, help_type, amount_required, status, decision, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (tab === "") query = query.neq("status", "Closed");
-  else if (tab === "Approved" || tab === "Rejected") query = query.eq("decision", tab);
-  else if (tab !== "all") query = query.eq("status", tab);
+  if (tab === "") query = query.neq("status", "Closed").neq("decision", "Rejected");
+  else if (tab === "New" || tab === "Assigned") query = query.eq("status", tab).eq("decision", "");
+  else if (tab === "Under Process") query = query.neq("status", "Closed").eq("decision", "Approved");
+  else if (tab === "Completed") query = query.eq("status", "Closed").eq("decision", "Approved");
+  else if (tab === "Rejected") query = query.eq("decision", "Rejected");
+  else if (tab === "Closed") query = query.or("status.eq.Closed,decision.eq.Rejected");
   if (q) query = query.or(`name.ilike.%${q}%,cnic.ilike.%${q}%,mobile.ilike.%${q}%,crn.ilike.%${q}%`);
   const { data, count } = await query;
 
@@ -31,7 +35,7 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
       <H1 sub="Search by case number, name, CNIC or mobile.">Charity help</H1>
       <div className="mb-5 flex flex-wrap gap-2">
         {TABS.map(([v, label]) => (
-          <Link key={v} href={v ? `/admin/help?s=${v}` : "/admin/help"} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
+          <Link key={v} href={v ? `/admin/help?s=${encodeURIComponent(v)}` : "/admin/help"} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
         ))}
       </div>
       <LiveSearch label="Search cases…" />
@@ -44,7 +48,7 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
                 <p className="break-words font-semibold text-ink">{g.name}</p>
                 <p className="text-sm text-muted">{g.crn} · {dmy(g.created_at)}</p>
               </div>
-              <span className="flex flex-col items-end gap-1"><Badge value={g.status} />{g.decision && <Badge value={g.decision} />}</span>
+              <Badge value={stageOf(g.status, g.decision)} />
             </div>
             <p className="mt-2 break-words text-sm">{g.help_type} · <strong>{rs(g.amount_required)}</strong></p>
             <p className="break-words text-sm text-muted">{g.cnic}{g.mobile && <> · <a href={`tel:${g.mobile}`} className="underline">{g.mobile}</a></>}</p>
