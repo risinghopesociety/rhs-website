@@ -5,6 +5,7 @@ import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { MemberPicker } from "@/components/admin/MemberPicker";
 import { PBtn } from "@/components/Busy";
 
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; page?: string }> }) {
@@ -20,16 +21,14 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <H1 sub="Every donation also adds an inflow to the cashbook.">Donations</H1>
+      <H1 sub="Every donation also adds an inflow to the cashbook.">Charity entry</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
       {can(staff.role, WRITE_MEMBERS) && (
         <Card className="mb-8">
-          <h2 className="text-xl font-bold">Record a donation</h2>
+          <h2 className="text-xl font-bold">New charity entry</h2>
           <form action={addDonation} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="sm:col-span-2 lg:col-span-1"><Label htmlFor="who">Member CNIC or registration no.</Label>
-              <input id="who" name="who" placeholder="35201-1234567-1 or RHS-2026-12-01" className={inputCls} />
-              <p className="mt-1 text-sm text-muted">Leave empty for a donor who is not a member.</p></div>
+            <div className="min-w-0 sm:col-span-2 lg:col-span-3"><MemberPicker key={sp.ok} /></div>
             <div><Label htmlFor="donor_name">Donor name (non-member only)</Label><input id="donor_name" name="donor_name" className={inputCls} /></div>
             <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
             <div><Label htmlFor="date">Date</Label><input id="date" name="date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>

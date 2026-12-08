@@ -1,15 +1,20 @@
 import { LogoMark } from "@/components/Logo";
-import { NAV, requireStaff } from "@/lib/admin/auth";
+import { NAV, SETUP, requireStaff } from "@/lib/admin/auth";
 import { signOut } from "../login/actions";
 import { PBtn } from "@/components/Busy";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { SetupTabs } from "@/components/admin/SetupTabs";
 import { MobileNav } from "@/components/admin/MobileNav";
 
 const ROLE_LABEL = { super_admin: "Super admin", editor: "Editor", finance: "Finance", viewer: "Viewer" } as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
-  const links = NAV.filter((n) => n.roles.includes(staff.role));
+  const setup = SETUP.filter((n) => n.roles.includes(staff.role));
+  const links = [
+    ...NAV.filter((n) => n.roles.includes(staff.role)),
+    ...(setup.length ? [{ href: setup[0].href, label: "Setup", match: setup.map((n) => n.href) }] : []),
+  ];
   const who = (
     <>
       <p className="truncate font-semibold text-ink">{staff.name}</p>
@@ -28,7 +33,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <AdminNav links={links} className="space-y-1 px-4" />
         <div className="mx-4 mt-6 border-t border-line px-2 py-5 text-sm">{who}</div>
       </aside>
-      <main className="min-w-0 bg-wash px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-8 lg:px-10">{children}</main>
+      <main className="min-w-0 bg-wash px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-8 lg:px-10">
+        <SetupTabs links={setup} />
+        {children}
+      </main>
     </div>
   );
 }

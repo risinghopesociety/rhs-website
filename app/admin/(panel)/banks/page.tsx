@@ -27,7 +27,7 @@ export default async function BanksPage({ searchParams }: { searchParams: Promis
         {(data ?? []).map((b) => (
           <tr key={b.id}>
             <Td className="font-medium">{b.bank_name}</Td><Td>{b.account_title}</Td>
-            <Td className="whitespace-nowrap" >{b.account_no}{b.iban && <><br /><span className="text-muted">{b.iban}</span></>}</Td>
+            <Td className="break-all"><span className="min-w-0">{b.account_no}{b.iban && <span className="block text-muted">{b.iban}</span>}</span></Td>
             <Td><Badge value={b.is_active ? "Active" : "Closed"} /></Td>
             <Td>
               <div className="flex flex-wrap justify-end gap-2">

@@ -38,15 +38,15 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
       <H1 sub={m.registration_no}>{m.full_name}</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="min-w-0 space-y-6">
           <Card>
             <div className="flex flex-wrap items-start gap-6">
               <div className="size-28 shrink-0 overflow-hidden sm:size-36 rounded-2xl bg-wash ring-1 ring-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {photo ? <img src={photo} alt={`Photo of ${m.full_name}`} className="size-full object-cover" /> : <span className="grid size-full place-items-center p-3 text-center text-sm text-muted">No photo available</span>}
               </div>
-              <dl className="min-w-60 flex-1">
+              <dl className="min-w-0 flex-1 basis-60">
                 {fact("Status", <Badge value={shown} />)}
                 {fact("CNIC", m.cnic)}
                 {fact("Date of birth", dmy(m.dob))}

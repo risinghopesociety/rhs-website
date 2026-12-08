@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
-import { audit, flash } from "@/lib/admin/util";
+import { audit, flash, safeTerm } from "@/lib/admin/util";
 import { CNIC_RE, formatCnic, todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,4 +51,15 @@ export async function addDonation(formData: FormData) {
   revalidatePath(BACK);
   const effect = !memberId ? "" : r.below_minimum ? " Below the smallest rule, so the membership date did not change." : ` Membership now valid up to ${r.valid_upto?.split("-").reverse().join("-")} (+${r.days_added} days${r.reactivated ? ", member reactivated" : ""}).`;
   flash(BACK, "ok", `Donation of Rs. ${v.amount.toLocaleString("en-PK")} recorded.${effect}`);
+}
+
+export type FoundMember = { registration_no: string; full_name: string; cnic: string };
+
+export async function findMembers(term: string): Promise<FoundMember[]> {
+  await requireStaff(WRITE_MEMBERS);
+  const q = safeTerm(String(term));
+  if (q.length < 2) return [];
+  const { data } = await (await createClient()).from("members").select("registration_no, full_name, cnic")
+    .or(`full_name.ilike.%${q}%,cnic.ilike.%${q}%,mobile.ilike.%${q}%,registration_no.ilike.%${q}%`).limit(8);
+  return data ?? [];
 }

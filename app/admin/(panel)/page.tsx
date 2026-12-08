@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, Flash, H1, rs } from "@/components/admin/ui";
+import { Flash, H1, rs } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -19,42 +19,63 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const { count } = await q;
     return count ?? 0;
   };
+  const money = staff.role !== "editor";
   const monthStart = todayKarachi().slice(0, 8) + "01";
-  const [pending, active, expired, banned, openCases, unread, monthRows] = await Promise.all([
+  const [pending, active, expired, banned, fresh, assigned, approved, rejected, closed, unread, summary, monthRows] = await Promise.all([
     count("members", (q) => q.eq("status", "Underprocess")),
     count("members", (q) => q.eq("status", "Active")),
     count("members", (q) => q.eq("status", "Expired")),
     count("members", (q) => q.eq("status", "Banned")),
-    count("grant_requests", (q) => q.neq("status", "Closed")),
+    count("grant_requests", (q) => q.eq("status", "New")),
+    count("grant_requests", (q) => q.eq("status", "Assigned")),
+    count("grant_requests", (q) => q.eq("decision", "Approved")),
+    count("grant_requests", (q) => q.eq("decision", "Rejected")),
+    count("grant_requests", (q) => q.eq("status", "Closed")),
     count("contact_messages", (q) => q.eq("is_read", false)),
+    db.rpc("cash_summary", { p_month_start: monthStart }),
     db.from("charity_donations").select("amount").gte("donated_on", monthStart).limit(5000),
   ]);
   const monthTotal = (monthRows.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
+  const cash = (Array.isArray(summary.data) ? summary.data[0] : null) ?? { total_in: 0, total_out: 0 };
 
-  const tile = (label: string, value: string | number, href: string, hint?: string) => (
-    <Link href={href} className="rounded-2xl border border-line bg-surface card-flat p-4 transition-colors sm:p-6 hover:border-ink/40">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 break-words font-display text-2xl font-bold text-ink sm:text-3xl">{value}</p>
-      {hint && <p className="mt-1 text-sm text-ink-soft">{hint}</p>}
-    </Link>
+  const group = (title: string, tiles: [string, string | number, string][]) => (
+    <section className="mb-7">
+      <h2 className="mb-3 !text-lg !font-semibold">{title}</h2>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {tiles.map(([label, value, href]) => (
+          <Link key={label} href={href} className="card-flat min-w-0 rounded-2xl border border-line bg-surface p-4 hover:border-ink/40">
+            <p className="break-words font-display text-xl font-bold text-ink sm:text-3xl">{value}</p>
+            <p className="mt-1 text-sm text-muted">{label}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 
   return (
     <>
       <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
       <Flash error={e ? MSG[e] : undefined} />
-      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-        {tile("Waiting for approval", pending, "/admin/members?status=Underprocess", "new registrations")}
-        {tile("Active members", active, "/admin/members?status=Active")}
-        {tile("Expired members", expired, "/admin/members?status=Expired")}
-        {tile("Banned", banned, "/admin/members?status=Banned")}
-        {tile("Open help cases", openCases, "/admin/help")}
-        {tile("Unread messages", unread, "/admin/messages")}
-        {tile("Donations this month", rs(monthTotal), "/admin/donations")}
-      </div>
-      <Card className="mt-8">
-        <p className="text-ink-soft">New registrations stay <strong>Under process</strong> until a finance user or super admin approves them from the member page.</p>
-      </Card>
+      {group("Members", [
+        ["Waiting for approval", pending, "/admin/members?status=Underprocess"],
+        ["Active", active, "/admin/members?status=Active"],
+        ["Expired", expired, "/admin/members?status=Expired"],
+        ["Banned", banned, "/admin/members?status=Banned"],
+      ])}
+      {money && group("Money", [
+        ["Charity this month", rs(monthTotal), "/admin/donations"],
+        ["Total money in", rs(cash.total_in), "/admin/cashbook"],
+        ["Total money out", rs(cash.total_out), "/admin/cashbook"],
+        ["Cash balance", rs(Number(cash.total_in) - Number(cash.total_out)), "/admin/cashbook"],
+      ])}
+      {money && group("Help cases", [
+        ["New", fresh, "/admin/help?s=New"],
+        ["Assigned", assigned, "/admin/help?s=Assigned"],
+        ["Approved", approved, "/admin/help?s=Approved"],
+        ["Rejected", rejected, "/admin/help?s=Rejected"],
+        ["Closed", closed, "/admin/help?s=Closed"],
+      ])}
+      {staff.role !== "viewer" && group("Messages", [["Unread messages", unread, "/admin/messages"]])}
     </>
   );
 }

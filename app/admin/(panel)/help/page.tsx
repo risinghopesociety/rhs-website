@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { Badge, H1, Pager, Table, Td, btn2Cls, btnCls, dmy, searchInputCls, rs } from "@/components/admin/ui";
+import { Badge, H1, Pager, btn2Cls, dmy, rs } from "@/components/admin/ui";
+import { LiveSearch } from "@/components/admin/LiveSearch";
 import { requireStaff } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { PBtn } from "@/components/Busy";
 
-const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Closed", "Closed"], ["all", "All"]] as const;
+const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Approved", "Approved"], ["Rejected", "Rejected"], ["Closed", "Closed"], ["all", "All"]] as const;
 
 export default async function HelpList({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; page?: string }> }) {
   await requireStaff(["super_admin", "finance", "viewer"]);
@@ -21,36 +21,37 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (tab === "") query = query.neq("status", "Closed");
+  else if (tab === "Approved" || tab === "Rejected") query = query.eq("decision", tab);
   else if (tab !== "all") query = query.eq("status", tab);
   if (q) query = query.or(`name.ilike.%${q}%,cnic.ilike.%${q}%,mobile.ilike.%${q}%,crn.ilike.%${q}%`);
   const { data, count } = await query;
 
   return (
     <>
-      <H1 sub="Search by case number, name, CNIC or mobile.">Help requests</H1>
-      <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <H1 sub="Search by case number, name, CNIC or mobile.">Charity help</H1>
+      <div className="mb-5 flex flex-wrap gap-2">
         {TABS.map(([v, label]) => (
           <Link key={v} href={v ? `/admin/help?s=${v}` : "/admin/help"} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
         ))}
       </div>
-      <form className="mb-6 flex max-w-xl gap-2">
-        {sp.s && <input type="hidden" name="s" value={sp.s} />}
-        <input name="q" defaultValue={q} placeholder="Search…" aria-label="Search help requests" className={searchInputCls} />
-        <PBtn className={btnCls}>Search</PBtn>
-        {q && <Link href="/admin/help" className={btn2Cls}>Clear</Link>}
-      </form>
-      <Table head={["Case", "Name", "CNIC", "Help", "Amount", "Status", "Decision", "Date"]} empty={data?.length ? undefined : "No requests found."}>
+      <LiveSearch label="Search cases…" />
+      {!data?.length && <p className="rounded-2xl border border-line bg-surface px-4 py-10 text-center text-muted">No requests found.</p>}
+      <ul className="grid gap-3 xl:grid-cols-2">
         {(data ?? []).map((g) => (
-          <tr key={g.id} className="hover:bg-wash/40">
-            <Td><Link href={`/admin/help/${g.id}`} className="font-semibold text-green hover:underline">{g.crn}</Link></Td>
-            <Td>{g.name}</Td><Td className="whitespace-nowrap">{g.cnic}</Td><Td>{g.help_type}</Td>
-            <Td className="whitespace-nowrap">{rs(g.amount_required)}</Td>
-            <Td><Badge value={g.status} /></Td>
-            <Td>{g.decision ? <Badge value={g.decision} /> : "—"}</Td>
-            <Td className="whitespace-nowrap">{dmy(g.created_at)}</Td>
-          </tr>
+          <li key={g.id} className="min-w-0 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="break-words font-semibold text-ink">{g.name}</p>
+                <p className="text-sm text-muted">{g.crn} · {dmy(g.created_at)}</p>
+              </div>
+              <span className="flex flex-col items-end gap-1"><Badge value={g.status} />{g.decision && <Badge value={g.decision} />}</span>
+            </div>
+            <p className="mt-2 break-words text-sm">{g.help_type} · <strong>{rs(g.amount_required)}</strong></p>
+            <p className="break-words text-sm text-muted">{g.cnic}{g.mobile && <> · <a href={`tel:${g.mobile}`} className="underline">{g.mobile}</a></>}</p>
+            <Link href={`/admin/help/${g.id}`} className={`${btn2Cls} mt-3 w-full sm:w-auto`}>View case</Link>
+          </li>
         ))}
-      </Table>
+      </ul>
       <Pager base="/admin/help" params={{ s: sp.s, q }} page={page} total={count ?? 0} size={PAGE_SIZE} />
     </>
   );

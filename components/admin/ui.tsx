@@ -23,7 +23,7 @@ const badge: Record<string, string> = {
   Rejected: "bg-danger/10 text-danger",
 };
 export const Badge = ({ value }: { value: string }) => (
-  <span className={cn("inline-block rounded-full px-3 py-1 text-sm font-semibold", badge[value] ?? "bg-wash text-ink")}>{value}</span>
+  <span className={cn("inline-block shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold", badge[value] ?? "bg-wash text-ink")}>{value}</span>
 );
 
 export const H1 = ({ children, sub }: { children: React.ReactNode; sub?: string }) => (
