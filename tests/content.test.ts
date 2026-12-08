@@ -79,3 +79,11 @@ test("work media keeps the order it was submitted in", () => {
   assert.ok(r.ok);
   assert.deepEqual(r.data.media, items);
 });
+
+test("work: a YouTube link is stored as its video id, other links are refused", () => {
+  for (const link of ["https://youtu.be/dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5", "https://youtube.com/shorts/dQw4w9WgXcQ"]) {
+    const r = buildPayload(ENTITIES.work, form({ title_en: "x", youtube_id: link }));
+    assert.ok(r.ok && r.data.youtube_id === "dQw4w9WgXcQ", link);
+  }
+  assert.ok(!buildPayload(ENTITIES.work, form({ title_en: "x", youtube_id: "https://evil.example/watch?v=dQw4w9WgXcQ" })).ok);
+});

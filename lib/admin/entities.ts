@@ -1,7 +1,9 @@
 /* Describes every piece of public content the staff can edit. The list page, the edit form and the save action
    are all generated from this, so adding a new kind of content later means adding one entry here. */
 
-export type FieldKind = "bi" | "bi-area" | "image" | "date" | "number" | "bool" | "media";
+import { youtubeId } from "../youtube";
+
+export type FieldKind = "bi" | "bi-area" | "image" | "date" | "number" | "bool" | "media" | "youtube";
 export type FieldSpec = { name: string; label: string; kind: FieldKind; required?: boolean; help?: string };
 export type Entity = {
   key: string;
@@ -24,6 +26,7 @@ export const ENTITIES: Record<string, Entity> = {
     fields: [
       { name: "title", label: "Title", kind: "bi", required: true },
       { name: "body", label: "Text", kind: "bi-area", required: true },
+      { name: "tag", label: "Tag (for example: Announcement)", kind: "bi" },
       { name: "image_url", label: "Photo", kind: "image" },
       { name: "published_on", label: "Date", kind: "date", required: true },
       { name: "is_published", label: "Show on the website", kind: "bool" },
@@ -35,6 +38,8 @@ export const ENTITIES: Record<string, Entity> = {
     fields: [
       { name: "title", label: "Title", kind: "bi", required: true },
       { name: "body", label: "Story", kind: "bi-area", required: true },
+      { name: "category", label: "Category (for example: Education)", kind: "bi" },
+      { name: "location", label: "Location", kind: "bi" },
       { name: "image_url", label: "Photo", kind: "image" },
       { name: "is_published", label: "Show on the website", kind: "bool" },
     ],
@@ -57,6 +62,9 @@ export const ENTITIES: Record<string, Entity> = {
     fields: [
       { name: "title", label: "Title", kind: "bi", required: true },
       { name: "summary", label: "Short summary", kind: "bi" },
+      { name: "detail", label: "Full details", kind: "bi-area" },
+      { name: "location", label: "Location", kind: "bi" },
+      { name: "youtube_id", label: "YouTube video link", kind: "youtube" },
       { name: "cover_url", label: "Cover photo", kind: "image" },
       { name: "happened_on", label: "Date of the activity", kind: "date" },
       { name: "media", label: "Photos and videos", kind: "media", help: "Shown on the detail page." },
@@ -90,6 +98,13 @@ export function buildPayload(entity: Entity, get: (name: string) => string | nul
         const v = (get(f.name) ?? "").trim();
         if (v && !urlOk(v)) errors.push(`${f.label}: the link is not valid`);
         data[f.name] = v || null;
+        break;
+      }
+      case "youtube": {
+        const v = (get(f.name) ?? "").trim();
+        const id = v ? youtubeId(v) : null;
+        if (v && !id) errors.push(`${f.label}: paste a YouTube video link`);
+        data[f.name] = id;
         break;
       }
       case "date": {

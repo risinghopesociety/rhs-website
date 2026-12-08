@@ -61,21 +61,21 @@ export async function getTeam(): Promise<TeamMember[]> {
 export async function getNews(): Promise<NewsItem[]> {
   const db = publicClient(["content", "news"]);
   if (!db) return [];
-  const { data } = await db.from("news").select("id,title,body,image_url,published_on").eq("is_published", true).order("published_on", { ascending: false });
+  const { data } = await db.from("news").select("*").eq("is_published", true).order("published_on", { ascending: false });
   return (data ?? []) as NewsItem[];
 }
 
 export async function getStories(): Promise<Story[]> {
   const db = publicClient(["content", "stories"]);
   if (!db) return [];
-  const { data } = await db.from("stories").select("id,title,body,image_url,created_at").eq("is_published", true).order("created_at", { ascending: false });
+  const { data } = await db.from("stories").select("*").eq("is_published", true).order("created_at", { ascending: false });
   return (data ?? []) as Story[];
 }
 
 export async function getWorks(): Promise<Work[]> {
   const db = publicClient(["content", "works"]);
   if (!db) return [];
-  const { data } = await db.from("works").select("id,title,summary,cover_url,media,happened_on").eq("is_published", true).order("happened_on", { ascending: false, nullsFirst: false });
+  const { data } = await db.from("works").select("*").eq("is_published", true).order("happened_on", { ascending: false, nullsFirst: false });
   return (data ?? []) as Work[];
 }
 
@@ -83,7 +83,7 @@ export async function getWork(id: string): Promise<Work | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const db = publicClient(["content", "works", `work:${id}`]);
   if (!db) return null;
-  const { data } = await db.from("works").select("id,title,summary,cover_url,media,happened_on").eq("id", id).eq("is_published", true).maybeSingle();
+  const { data } = await db.from("works").select("*").eq("id", id).eq("is_published", true).maybeSingle();
   return (data as Work | null) ?? null;
 }
 

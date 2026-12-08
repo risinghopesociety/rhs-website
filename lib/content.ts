@@ -16,6 +16,9 @@ export type SiteSettings = {
   whatsapp: string;
   email: string;
   phone: string;
+  facebook: string;
+  instagram: string;
+  youtube: string;
   androidApkUrl: string;
   signatureUrl: string;
 };
@@ -41,6 +44,9 @@ export const defaultSite: SiteSettings = {
   whatsapp: "923088919628",
   email: "risinghopesociety@gmail.com",
   phone: "0308-8919628",
+  facebook: "",
+  instagram: "",
+  youtube: "",
   androidApkUrl: "",
   signatureUrl: "",
 };
