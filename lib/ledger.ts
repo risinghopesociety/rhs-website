@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { winAnsi, wrapText } from "./pdf-text";
 import { amountInWords } from "./words";
 
@@ -7,6 +7,9 @@ export type LedgerData = {
   member: { name: string; regNo: string; cnic: string; membership: string; status: string; validUpto: string };
   donations: { date: string; amount: number; method?: string; reference?: string }[];
   generatedOn: string;
+  /** data URLs (PNG/JPEG). Both optional. */
+  signature?: string | null;
+  stamp?: string | null;
 };
 
 // Website palette: ink #222, muted #6a6a6a, hairline #ddd, soft surface #f7f7f7 and one Rausch accent #ff385c.
@@ -180,7 +183,7 @@ export async function buildLedgerPdf(d: LedgerData): Promise<Uint8Array> {
   }
 
   // Closing block: keep it together, move to a new page if it would not fit.
-  if (y < M + 150) {
+  if (y < M + 190) {
     page = pdf.addPage([A4.w, A4.h]);
     pages.push(page);
     header(page, false);
@@ -197,8 +200,19 @@ export async function buildLedgerPdf(d: LedgerData): Promise<Uint8Array> {
   y -= 15;
   for (const l of wrapText(`Rupees ${amountInWords(total)} only`, regular, 10.5, W)) { text(page, l, M, y, { size: 10.5 }); y -= 15; }
 
-  // Signature + note
-  const sy = Math.max(M + 70, y - 60);
+  // Signature + stamp + note
+  const sy = Math.max(M + 70, y - 90);
+  const embedUrl = async (u?: string | null) => {
+    const m = /^data:image\/(png|jpe?g);base64,(.+)$/.exec(u ?? "");
+    if (!m) return null;
+    try { const b = Uint8Array.from(Buffer.from(m[2], "base64")); return m[1] === "png" ? await pdf.embedPng(b) : await pdf.embedJpg(b); } catch { return null; }
+  };
+  const [sigImg, stampImg] = await Promise.all([embedUrl(d.signature), embedUrl(d.stamp)]);
+  if (sigImg) {
+    const k = Math.min(150 / sigImg.width, 46 / sigImg.height);
+    page.drawImage(sigImg, { x: A4.w - M - 95 - (sigImg.width * k) / 2, y: sy + 3, width: sigImg.width * k, height: sigImg.height * k });
+  }
+  if (stampImg) page.drawImage(stampImg, { x: A4.w - M - 208, y: sy - 6, width: 80, height: 80, opacity: 0.88, rotate: degrees(10) });
   page.drawLine({ start: { x: A4.w - M - 190, y: sy }, end: { x: A4.w - M, y: sy }, thickness: 0.8, color: MUTED });
   text(page, "AUTHORIZED SIGNATURE", A4.w - M - 95, sy - 14, { size: 8.5, font: bold, color: MUTED, align: "center" });
   text(page, `Thank you for supporting ${d.org.name}.`, M, sy - 14, { size: 9.5, color: MUTED });

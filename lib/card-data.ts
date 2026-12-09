@@ -1,7 +1,7 @@
 import "server-only";
 import type { CardData } from "./card-types";
 import type { SiteSettings } from "./content";
-import { privatePhotoDataUrl, publicImageDataUrl } from "./cloudinary";
+import { privatePhotoDataUrl, publicImageDataUrl, stampDataUrl } from "./cloudinary";
 import { effectiveStatus, isoToDmy } from "./format";
 
 export type MemberRow = {
@@ -16,8 +16,13 @@ const longDate = (iso: string | null) =>
   new Date(iso ? `${iso.slice(0, 10)}T12:00:00Z` : Date.now()).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Karachi" });
 
 /** Everything the card shows. Card text is English; photo and signature are embedded as data URLs. */
-export async function buildCardData(m: MemberRow, site: SiteSettings): Promise<CardData> {
-  const [photo, signature] = await Promise.all([privatePhotoDataUrl(m.photo_url), publicImageDataUrl(site.signatureUrl)]);
+export async function siteSeals(site: SiteSettings): Promise<{ signature: string | null; stamp: string }> {
+  const [signature, stamp] = await Promise.all([publicImageDataUrl(site.signatureUrl), stampDataUrl(site.stampUrl)]);
+  return { signature, stamp };
+}
+
+export async function buildCardData(m: MemberRow, site: SiteSettings, seals?: { signature: string | null; stamp: string }): Promise<CardData> {
+  const [photo, { signature, stamp }] = await Promise.all([privatePhotoDataUrl(m.photo_url), seals ?? siteSeals(site)]);
   return {
     orgName: site.name.en,
     orgTagline: site.tagline.en,
@@ -38,6 +43,7 @@ export async function buildCardData(m: MemberRow, site: SiteSettings): Promise<C
     issuedOn: longDate(m.registered_on),
     photo,
     signature,
+    stamp,
     verifyUrl: `${SITE_URL}/en/members#verify`,
   };
 }

@@ -52,3 +52,16 @@ test("card sheet is one A4 page with two images", async () => {
   const { width, height } = doc.getPage(0).getSize();
   assert.ok(Math.abs(width - 595.28) < 1 && Math.abs(height - 841.89) < 1);
 });
+
+test("ledger prints the signature and the stamp (and ignores a broken image)", async () => {
+  const fs = await import("node:fs");
+  const stamp = "data:image/png;base64," + fs.readFileSync("public/images/stamp.png").toString("base64");
+  const plain = await buildLedgerPdf(base(5));
+  for (const n of [5, 40]) {
+    const withSeals = await buildLedgerPdf({ ...base(n), signature: stamp, stamp });
+    assert.ok(withSeals.length > plain.length + 20_000, `${n} rows: images are inside the PDF`);
+    assert.ok((await PDFDocument.load(withSeals)).getPageCount() >= 1);
+  }
+  const broken = await buildLedgerPdf({ ...base(3), signature: "data:image/png;base64,AAAA", stamp: "nonsense" });
+  assert.equal(Buffer.from(broken.slice(0, 5)).toString(), "%PDF-");
+});

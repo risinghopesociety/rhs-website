@@ -7,14 +7,22 @@ export type MemberLookup = {
   status: string;
   validUpto: string;
   cnic: string;
-  donations: { date: string; amount: number; method?: string; reference?: string }[];
+  donations: { date: string; amount: number; method?: string; reference?: string; validUpto?: string; daysAdded?: number }[];
   total: number;
-  /** The membership card (null when the member is not approved yet, or banned). */
+  /** The membership card (null while the request is still under process, or rejected). */
   card: CardData | null;
+  /** What the charity statement prints: office details, signature, stamp and the member photo (only when a card exists). */
+  org: { name: string; tagline: string; address: string; phone: string; email: string };
+  signature: string | null;
+  stamp: string;
+  photo: string | null;
 };
 
 export type CaseView = {
   crn: string;
+  name: string;
+  appliedOn: string;
+  verificationNote: string;
   helpType: string;
   amountRequired: number;
   amountApproved: number | null;
@@ -33,5 +41,8 @@ export type FormState = {
   data?: Record<string, string>;
   member?: MemberLookup;
   cases?: CaseView[];
+  /** office contact shown under a case */
+  contact?: { phone: string; email: string };
+  notFound?: boolean;
 };
 export const idle: FormState = { status: "idle" };

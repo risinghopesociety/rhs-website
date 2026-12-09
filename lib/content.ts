@@ -21,6 +21,8 @@ export type SiteSettings = {
   youtube: string;
   androidApkUrl: string;
   signatureUrl: string;
+  /** Round office stamp (transparent PNG). Empty = the built-in default stamp. */
+  stampUrl: string;
 };
 
 export type HomeContent = {
@@ -49,6 +51,7 @@ export const defaultSite: SiteSettings = {
   youtube: "",
   androidApkUrl: "",
   signatureUrl: "",
+  stampUrl: "",
 };
 
 export const defaultHome: HomeContent = {

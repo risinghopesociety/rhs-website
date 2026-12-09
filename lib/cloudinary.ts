@@ -71,6 +71,24 @@ export async function privatePhotoDataUrl(publicId: string | null | undefined): 
   return p ? dataUrl(p) : null;
 }
 
+/** The office stamp as a data URL. Unlike the signature it keeps its transparent background (it is drawn over the card). Falls back to the built-in stamp. */
+export async function stampDataUrl(url: string | null | undefined): Promise<string> {
+  const { DEFAULT_STAMP } = await import("./stamp-default");
+  const prefix = ownPublicPrefix();
+  if (!url || !prefix || !url.startsWith(prefix)) return DEFAULT_STAMP;
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 } });
+    if (!res.ok) return DEFAULT_STAMP;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!sniffImage(bytes) || bytes.length > 4 * 1024 * 1024) return DEFAULT_STAMP;
+    const sharp = (await import("sharp")).default;
+    const png = await sharp(bytes).rotate().resize({ width: 400, height: 400, fit: "inside", withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer();
+    return dataUrl({ bytes: new Uint8Array(png), mime: "image/png" });
+  } catch {
+    return DEFAULT_STAMP;
+  }
+}
+
 /** A public image (the signature) as a data URL. Only files from our own Cloudinary account are fetched. */
 export async function publicImageDataUrl(url: string | null | undefined): Promise<string | null> {
   const prefix = ownPublicPrefix();

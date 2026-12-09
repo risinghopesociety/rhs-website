@@ -32,3 +32,19 @@ export function saveBlob(blob: Blob, filename: string) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+
+/** Front and back of the card in one PNG (front on top, back below), so one download holds the whole smart card. */
+export async function bothSidesPng(front: SVGSVGElement, back: SVGSVGElement): Promise<Blob> {
+  const [a, b] = await Promise.all([svgToBlob(front, "image/png"), svgToBlob(back, "image/png")]);
+  const [ia, ib] = await Promise.all([createImageBitmap(a), createImageBitmap(b)]);
+  const gap = 60;
+  const canvas = document.createElement("canvas");
+  canvas.width = ia.width;
+  canvas.height = ia.height + gap + ib.height;
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(ia, 0, 0);
+  g.drawImage(ib, 0, ia.height + gap);
+  return await new Promise((res, rej) => canvas.toBlob((x) => (x ? res(x) : rej(new Error("Could not create the image"))), "image/png"));
+}
