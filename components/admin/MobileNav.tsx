@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "@/components/icons";
 import { LogoMark } from "@/components/Logo";
 import { AdminNav } from "./AdminNav";
-import { isActive, type NavLink } from "./nav-active";
+import { activeLabel, type NavLink } from "./nav-active";
 
 /**
  * Phone / tablet top bar with a full-height menu drawer.
@@ -23,7 +23,7 @@ export function MobileNav({ links, current, footer }: { links: NavLink[]; curren
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const active = links.find((l) => isActive(pathname, l));
+  const label = activeLabel(pathname, links) ?? current;
   return (
     <header className={`sticky top-0 z-40 border-b border-line bg-white pt-[env(safe-area-inset-top)] lg:hidden ${open ? "admin-drawer-open" : ""}`}>
       <div className="flex h-14 items-center gap-3 px-4">
@@ -37,7 +37,7 @@ export function MobileNav({ links, current, footer }: { links: NavLink[]; curren
         >
           {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
         </button>
-        <span className="min-w-0 flex-1 truncate font-display text-base font-semibold text-ink">{active?.label ?? current}</span>
+        <span className="min-w-0 flex-1 truncate font-display text-base font-semibold text-ink">{label}</span>
         <LogoMark className="size-9 shrink-0" />
       </div>
 
