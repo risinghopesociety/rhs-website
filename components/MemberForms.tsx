@@ -4,11 +4,14 @@ import { startTransition, useActionState, useState } from "react";
 import { registerMemberAction, verifyMemberAction } from "@/app/[lang]/members/actions";
 import { idle } from "@/lib/action-types";
 import { formatCnic, formatDob, formatMobile } from "@/lib/format";
-import { OPTIONS, f, statusLabel } from "@/lib/forms-i18n";
+import { OPTIONS, f } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
-import { CardActions } from "./card/CardActions";
+import { LedgerStatement } from "./card/LedgerStatement";
+import { MemberCardView } from "./card/MemberCardView";
+import { MemberStatusCard } from "./card/MemberStatusCard";
+import { useHubBack } from "./ModeHub";
 import { liveCnicCheck, type Dup } from "@/app/[lang]/live-check";
-import { AlreadyCard, BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, PhotoField, Select, Text, inputCls, useTurnstileReset } from "./form-kit";
+import { AlreadyCard, BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, PhotoField, Select, Text, inputCls, secondaryBtn, useTurnstileReset } from "./form-kit";
 
 export function RegisterForm({ lang }: { lang: Locale }) {
   const [round, setRound] = useState(0);
@@ -105,31 +108,40 @@ export function VerifyForm({ lang }: { lang: Locale }) {
   return <VerifyInner key={round} lang={lang} clear={() => setRound((n) => n + 1)} />;
 }
 
+const VT = {
+  card: { en: "Verify certificate", ur: "سرٹیفکیٹ کی تصدیق" },
+  charity: { en: "Verify charity record", ur: "عطیات کا ریکارڈ دیکھیں" },
+  again: { en: "Search again", ur: "دوبارہ تلاش کریں" },
+  portal: { en: "Back to portal", ur: "پورٹل پر واپس" },
+} as const;
+
+/** Like the old portal: two buttons (certificate or charity record), the form stays on screen and the result shows below it. */
 function VerifyInner({ lang, clear }: { lang: Locale; clear: () => void }) {
   const [state, dispatch, pending] = useActionState(verifyMemberAction, idle);
+  const [view, setView] = useState<"card" | "ledger">("card");
+  const hubBack = useHubBack();
   useTurnstileReset(pending);
   const e = state.errors ?? {};
-  const m = state.member;
-  const rs = f("rs", lang);
+  const m = !pending ? state.member : undefined;
+  const submit = (ev: React.FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    const submitter = (ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    setView(submitter?.value === "ledger" ? "ledger" : "card");
+    const fd = new FormData(ev.currentTarget);
+    startTransition(() => dispatch(fd));
+  };
+  const primary = "inline-flex h-12 items-center justify-center gap-2 btn-press rounded-lg bg-green px-6 text-base font-medium text-white hover:bg-green-deep disabled:bg-green-disabled";
 
-  const row = (k: Parameters<typeof f>[0], v: React.ReactNode) => (
-    <div className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 first:border-t-0">
-      <dt className="text-muted">{f(k, lang)}</dt>
-      <dd className="text-end font-medium text-ink">{v}</dd>
-    </div>
+  const after = (
+    <>
+      <button type="button" onClick={clear} className={secondaryBtn}>{VT.again[lang]}</button>
+      <button type="button" onClick={() => { clear(); hubBack(); }} className={secondaryBtn}>{VT.portal[lang]}</button>
+    </>
   );
 
   return (
     <div>
-      <form
-        noValidate
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          const fd = new FormData(ev.currentTarget);
-          startTransition(() => dispatch(fd));
-        }}
-        className="space-y-4"
-      >
+      <form noValidate onSubmit={submit} className="space-y-4">
         <input type="hidden" name="lang" value={lang} />
         <Field id="vCnic" label={f("cnic", lang)} lang={lang} error={e.cnic}>
           <MaskedInput id="vCnic" name="cnic" mask={formatCnic} placeholder="00000-0000000-0" error={e.cnic} />
@@ -139,42 +151,27 @@ function VerifyInner({ lang, clear }: { lang: Locale; clear: () => void }) {
         </Field>
         <HumanCheck />
         {state.status === "error" && state.message && <Notice kind="error">{state.message}</Notice>}
-        <FormActions lang={lang} pending={pending} label={f("check", lang)} pendingLabel={f("checking", lang)} clearLabel={f("clear", lang)} onClear={clear} />
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" name="view" value="card" disabled={pending} aria-busy={pending} className={primary}>{pending && view === "card" ? f("checking", lang) : VT.card[lang]}</button>
+          <button type="submit" name="view" value="ledger" disabled={pending} aria-busy={pending} className={`${secondaryBtn} border-green text-green`}>{pending && view === "ledger" ? f("checking", lang) : VT.charity[lang]}</button>
+          <button type="button" onClick={clear} disabled={pending} className={secondaryBtn}>{f("clear", lang)}</button>
+          <BackButton lang={lang} onClick={hubBack} />
+        </div>
       </form>
 
       {m && (
-        <div className="mt-8 rounded-2xl border border-line bg-surface card-flat p-6" aria-live="polite">
-          <dl>
-            {row("regNo", <span dir="ltr">{m.regNo}</span>)}
-            {row("memberName", m.name)}
-            {row("membership", m.membership)}
-            {row("status", statusLabel(m.status, lang))}
-            {m.validUpto && row("validUpto", <span dir="ltr">{m.validUpto}</span>)}
-          </dl>
-          <h3 className="mt-6 text-xl font-semibold">{f("donations", lang)}</h3>
-          {m.donations.length === 0 ? (
-            <p className="mt-2 text-muted">{f("noDonations", lang)}</p>
+        <div className="mt-8 space-y-5">
+          {view === "ledger" ? (
+            <LedgerStatement
+              lang={lang}
+              status={m.status}
+              info={{ name: m.name, regNo: m.regNo, cnic: m.cnic, membership: m.membership, status: m.status, validUpto: m.validUpto, org: m.org, donations: m.donations, signature: m.signature, stamp: m.stamp, photo: m.photo }}
+            >{after}</LedgerStatement>
+          ) : m.card ? (
+            <MemberCardView lang={lang} card={m.card} regNo={m.regNo}>{after}</MemberCardView>
           ) : (
-            <>
-              <table className="mt-3 w-full text-start">
-                <tbody>
-                  {m.donations.map((d, i) => (
-                    <tr key={i} className="border-t border-line">
-                      <td className="py-2 text-muted" dir="ltr">{d.date}</td>
-                      <td className="py-2 text-end font-medium text-ink">{rs} {d.amount.toLocaleString("en-PK")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-3 flex justify-between border-t-2 border-ink/20 pt-3 font-semibold text-ink">
-                <span>{f("total", lang)}</span>
-                <span>{rs} {m.total.toLocaleString("en-PK")}</span>
-              </p>
-            </>
+            <MemberStatusCard lang={lang} name={m.name} status={m.status} contact={{ phone: m.org.phone, email: m.org.email }}>{after}</MemberStatusCard>
           )}
-          <div className="mt-8 border-t border-line pt-6">
-            <CardActions lang={lang} card={m.card} ledger={{ cnic: m.cnic, donations: m.donations }} memberName={m.name} regNo={m.regNo} membership={m.membership} status={statusLabel(m.status, "en")} validUpto={m.validUpto} />
-          </div>
         </div>
       )}
     </div>

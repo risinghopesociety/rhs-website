@@ -107,6 +107,7 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
               {data.signature && <image href={data.signature} x="740" y="484" width="220" height="62" preserveAspectRatio="xMidYMax meet" />}
               <line x1="740" y1="552" x2="960" y2="552" stroke="#929292" strokeWidth="1.5" />
               <text x="850" y="574" textAnchor="middle" fontFamily={SANS} fontSize="13" fontWeight="700" fill={MUTED} letterSpacing="1.6">AUTHORIZED SIGNATURE</text>
+              {data.stamp && <image href={data.stamp} x="672" y="466" width="112" height="112" opacity="0.88" transform="rotate(-10 728 522)" />}
             </g>
 
             <line x1="48" y1="588" x2="963" y2="588" stroke="#ebebeb" strokeWidth="1.5" />
@@ -141,6 +142,7 @@ export function MemberCardSvg({ data, side }: { data: CardData; side: "front" | 
             {data.signature && <image href={data.signature} x="744" y="478" width="220" height="52" preserveAspectRatio="xMidYMax meet" />}
             <line x1="744" y1="534" x2="964" y2="534" stroke="#929292" strokeWidth="1.5" />
             <text x="854" y="554" textAnchor="middle" fontFamily={SANS} fontSize="13" fontWeight="700" fill={MUTED} letterSpacing="1.6">AUTHORIZED SIGNATORY</text>
+            {data.stamp && <image href={data.stamp} x="676" y="476" width="100" height="100" opacity="0.88" transform="rotate(-10 726 526)" />}
 
             <line x1="48" y1="580" x2="963" y2="580" stroke="#ebebeb" strokeWidth="1.5" />
             <text x="48" y="606" fontFamily={SANS} fontSize="14" fill={MUTED}>If found, please return to {data.orgName}, {data.orgTagline}</text>

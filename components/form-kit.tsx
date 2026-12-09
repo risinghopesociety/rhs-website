@@ -114,7 +114,7 @@ export function SubmitButton({ pending, label, pendingLabel }: { pending: boolea
   );
 }
 
-const secondaryBtn =
+export const secondaryBtn =
   "inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-ink bg-white px-6 text-base font-medium text-ink hover:bg-wash disabled:opacity-50";
 
 /** The three buttons under every form: submit/check, clear the fields, and go back to the start screen. */

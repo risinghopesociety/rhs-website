@@ -80,6 +80,8 @@ export function CardActions({ lang = "en", card, ledger, memberName, regNo, memb
             member: { name: memberName, regNo, cnic: ledger.cnic, membership, status, validUpto },
             donations: ledger.donations,
             generatedOn: stamp,
+            signature: ledger.signature ?? card?.signature,
+            stamp: ledger.stamp ?? card?.stamp,
           });
           saveBlob(new Blob([pdf as BlobPart], { type: "application/pdf" }), `RHS-ledger-${regNo}.pdf`);
         })}><FileText className="size-4" aria-hidden />{busy === "ledger" ? t.busy : t.ledger}</button>

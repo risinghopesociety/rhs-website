@@ -4,9 +4,11 @@ import { startTransition, useActionState, useState } from "react";
 import { helpStatusAction, submitHelpAction } from "@/app/[lang]/help/actions";
 import { idle } from "@/lib/action-types";
 import { formatCnic, formatDob, formatMobile } from "@/lib/format";
-import { OPTIONS, f, statusLabel } from "@/lib/forms-i18n";
+import { OPTIONS, f } from "@/lib/forms-i18n";
 import type { Locale } from "@/lib/i18n";
 import { liveCnicCheck, type Dup } from "@/app/[lang]/live-check";
+import { CaseStatus } from "./CaseStatus";
+import { useHubBack } from "./ModeHub";
 import { AlreadyCard, BackButton, Field, FormActions, HumanCheck, MaskedInput, Notice, Select, Text, inputCls, useTurnstileReset } from "./form-kit";
 
 export function HelpForm({ lang }: { lang: Locale }) {
@@ -104,15 +106,10 @@ function StatusInner({ lang, clear }: { lang: Locale; clear: () => void }) {
   const [state, dispatch, pending] = useActionState(helpStatusAction, idle);
   useTurnstileReset(pending);
   const e = state.errors ?? {};
-  const rs = f("rs", lang);
-  const label = (v: string) => OPTIONS.help.find((o) => o.value === v)?.label[lang] ?? v;
-
-  const row = (k: Parameters<typeof f>[0], v: React.ReactNode) => (
-    <div className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 first:border-t-0">
-      <dt className="text-muted">{f(k, lang)}</dt>
-      <dd className="text-end font-medium text-ink">{v}</dd>
-    </div>
-  );
+  const hubBack = useHubBack();
+  // Like the old site: the result takes the place of the form, with "Search again" and "Back" under it.
+  const result = !pending && (!!state.cases?.length || !!state.notFound);
+  const secondary = "inline-flex min-h-12 items-center justify-center rounded-lg border border-ink bg-white px-6 font-medium text-ink hover:bg-wash";
 
   return (
     <div>
@@ -123,7 +120,7 @@ function StatusInner({ lang, clear }: { lang: Locale; clear: () => void }) {
           const fd = new FormData(ev.currentTarget);
           startTransition(() => dispatch(fd));
         }}
-        className="space-y-4"
+        className={result ? "hidden" : "space-y-4"}
       >
         <input type="hidden" name="lang" value={lang} />
         <Field id="sCnic" label={f("cnic", lang)} lang={lang} error={e.cnic}>
@@ -137,20 +134,20 @@ function StatusInner({ lang, clear }: { lang: Locale; clear: () => void }) {
         <FormActions lang={lang} pending={pending} label={f("check", lang)} pendingLabel={f("checking", lang)} clearLabel={f("clear", lang)} onClear={clear} />
       </form>
 
-      <div aria-live="polite" className="mt-8 space-y-5">
-        {state.cases?.map((c) => (
-          <dl key={c.crn} className="rounded-2xl border border-line bg-surface card-flat p-6">
-            {row("crn", <span dir="ltr">{c.crn}</span>)}
-            {row("caseHelp", label(c.helpType))}
-            {row("requested", `${rs} ${c.amountRequired.toLocaleString("en-PK")}`)}
-            {c.amountApproved !== null && row("approved", `${rs} ${c.amountApproved.toLocaleString("en-PK")}`)}
-            {row("status", statusLabel(c.status, lang))}
-            {c.decision && row("decision", statusLabel(c.decision, lang))}
-            {c.assignedTo && row("assigned", c.assignedTo)}
-            {c.assignedContact && row("contact", <span dir="ltr">{c.assignedContact}</span>)}
-            {c.decisionNote && row("note", c.decisionNote)}
-          </dl>
-        ))}
+      <div aria-live="polite" className="space-y-5">
+        {result && state.cases?.map((c) => <CaseStatus key={c.crn} c={c} lang={lang} contact={state.contact} />)}
+        {result && state.notFound && (
+          <div className="rounded-2xl border border-danger/30 bg-danger/10 px-5 py-8 text-center">
+            <p className="text-xl font-bold text-danger">{lang === "ur" ? "کوئی درخواست نہیں ملی" : "No request found"}</p>
+            <p className="mt-2 text-ink">{state.message}</p>
+          </div>
+        )}
+        {result && (
+          <div className="grid gap-3 sm:flex sm:justify-center">
+            <button type="button" onClick={clear} className="btn-press inline-flex min-h-12 items-center justify-center rounded-lg bg-green px-6 font-medium text-white hover:bg-green-deep">{lang === "ur" ? "دوبارہ تلاش کریں" : "Search again"}</button>
+            <button type="button" onClick={() => { clear(); hubBack(); }} className={secondary}>{f("back", lang)}</button>
+          </div>
+        )}
       </div>
     </div>
   );
