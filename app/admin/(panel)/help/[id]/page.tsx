@@ -7,6 +7,7 @@ import { ConfirmStep } from "@/components/admin/ConfirmStep";
 import { stageOf } from "@/lib/case-stage";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
+import { assignableStaff, roleLabel } from "@/lib/admin/staff";
 import { PBtn } from "@/components/Busy";
 
 export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -17,6 +18,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const { data: g } = await (await createClient()).from("grant_requests").select("*").eq("id", id).maybeSingle();
   if (!g) notFound();
   const writable = can(staff.role, WRITE_MEMBERS);
+  const people = writable ? await assignableStaff() : [];
 
   const stage = stageOf(g.status, g.decision);
   const steps = ["Assigned", "Verification", "Under process", stage === "Rejected" ? "Closed" : "Completed"];
@@ -78,8 +80,15 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               <form action={updateCase} className={`space-y-4 ${stage === "Assigned" ? "border-t border-line pt-6" : ""}`}>
                 {hidden("assign")}
                 <h2 className="text-xl font-bold">{stage === "Assigned" ? "Change the assigned person" : "1. Assign the case"}</h2>
-                <div><Label htmlFor="assigned_to">Case assigned to</Label><input id="assigned_to" name="assigned_to" required defaultValue={g.assigned_to} className={inputCls} /></div>
-                <div><Label htmlFor="assigned_contact">Their contact number (shown to the applicant)</Label><input id="assigned_contact" name="assigned_contact" inputMode="tel" defaultValue={g.assigned_contact} className={inputCls} /></div>
+                <div>
+                  <Label htmlFor="assigned_user">Staff member</Label>
+                  <select id="assigned_user" name="assigned_user" defaultValue={g.assigned_user ?? ""} className={inputCls}>
+                    <option value="">— someone else (write the name below) —</option>
+                    {people.map((p) => <option key={p.id} value={p.id}>{p.name} · {roleLabel(p.role)}</option>)}
+                  </select>
+                </div>
+                <div><Label htmlFor="assigned_to">Or another person&apos;s name (not needed when a staff member is chosen)</Label><input id="assigned_to" name="assigned_to" defaultValue={g.assigned_user ? "" : g.assigned_to} className={inputCls} /></div>
+                <div><Label htmlFor="assigned_contact">Contact number shown to the applicant (a staff member&apos;s own phone is used if you leave this empty)</Label><input id="assigned_contact" name="assigned_contact" inputMode="tel" defaultValue={g.assigned_contact} className={inputCls} /></div>
                 <PBtn className={`${stage === "Assigned" ? btn2Cls : btnCls} w-full sm:w-auto`}>{stage === "Assigned" ? "Update person" : "Assign case"}</PBtn>
               </form>
             </div>

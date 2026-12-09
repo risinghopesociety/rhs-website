@@ -5,6 +5,7 @@ import { z } from "zod";
 import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
+import { assignableStaff } from "@/lib/admin/staff";
 import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
@@ -12,6 +13,7 @@ const schema = z.object({
   step: z.enum(["assign", "verify", "progress", "complete", "reopen"]),
   assigned_to: z.string().trim().max(120),
   assigned_contact: z.string().trim().max(60),
+  assigned_user: z.union([z.literal(""), z.string().uuid()]),
   result: z.enum(["", "Approved", "Rejected"]),
   amount_approved: z.string().trim().refine((v) => v === "" || /^\d{1,12}(\.\d{1,2})?$/.test(v), "amount"),
   verification_note: z.string().trim().max(1000),
@@ -36,9 +38,17 @@ export async function updateCase(fd: FormData) {
   let change: Record<string, unknown>;
   let done: string;
   if (v.step === "assign") {
-    if (v.assigned_to.length < 2) flash(back, "error", "Write the name of the person the case is assigned to.");
-    change = { status: "Assigned", assigned_to: v.assigned_to, assigned_contact: v.assigned_contact };
-    done = `Case assigned to ${v.assigned_to}.`;
+    // A staff member (name and phone come from their account) or any other person typed in by hand.
+    let name = v.assigned_to, contact = v.assigned_contact;
+    if (v.assigned_user) {
+      const people = (await assignableStaff()).find((s) => s.id === v.assigned_user);
+      if (!people) flash(back, "error", "That staff member cannot be chosen. Pick someone from the list.");
+      name = people!.name;
+      contact = v.assigned_contact || people!.phone;
+    }
+    if (name.length < 2) flash(back, "error", "Choose a staff member or write the name of the person the case is assigned to.");
+    change = { status: "Assigned", assigned_to: name, assigned_contact: contact, assigned_user: v.assigned_user || null };
+    done = `Case assigned to ${name}.`;
   } else if (v.step === "verify") {
     if (!v.result) flash(back, "error", "Choose Approved or Rejected.");
     if (v.verification_note.length < 3) flash(back, "error", "Write the verification comments.");

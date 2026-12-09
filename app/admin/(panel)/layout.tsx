@@ -1,5 +1,5 @@
 import { LogoMark } from "@/components/Logo";
-import { NAV, SETUP, requireStaff } from "@/lib/admin/auth";
+import { NAV, SETUP, requireStaff, visibleNav } from "@/lib/admin/auth";
 import { signOut } from "../login/actions";
 import { PBtn } from "@/components/Busy";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -12,7 +12,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const staff = await requireStaff();
   const setup = SETUP.filter((n) => n.roles.includes(staff.role));
   const links = [
-    ...NAV.filter((n) => n.roles.includes(staff.role)),
+    ...visibleNav(NAV, staff.role),
     ...(setup.length ? [{ href: setup[0].href, label: "Setup", match: setup.map((n) => n.href) }] : []),
   ];
   const who = (
