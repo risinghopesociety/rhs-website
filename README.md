@@ -100,3 +100,13 @@ The version code must always be higher than the last release.
 ## Status
 Done: public site, English/Urdu, mobile friendly, admin with roles (members, donations, cashbook, rules, help, messages, banks, site settings, content editors with Cloudinary uploads,
 Android app releases), membership card (PNG/PDF), donation ledger (PDF), rate limiting, Android app project and build workflow.
+
+
+## Staff users and tasks (v7)
+
+Admin menu: **Users** (Create user · User list · Task assigned), Members, **Charity entry & cash book**, **Charity help** (Case assigned · Charity help maintain), Messages, Setup (banks moved here).
+
+- Run `supabase/migrations/0009_staff_users.sql` once (adds `profiles.phone`, `profiles.is_active`, `grant_requests.assigned_user`).
+- Create user / User list / edit need `SUPABASE_SERVICE_ROLE_KEY` on the server. Only a super admin can use them. A super admin cannot remove their own role or switch themselves off, and the last active super admin is protected.
+- Switching an account off bans the login and removes all access.
+- A charity case can be assigned to a staff member (their name and phone are shown to the applicant) or to any typed name. **Task assigned** lists the open cases per person; everyone except a super admin sees only their own.
