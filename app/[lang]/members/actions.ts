@@ -10,7 +10,7 @@ import { sniffImage } from "@/lib/image-sniff";
 import { lookupSchema, memberSchema } from "@/lib/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { buildCardData } from "@/lib/card-data";
+import { buildCardData, siteSeals } from "@/lib/card-data";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { getSite } from "@/lib/cms";
 
@@ -117,12 +117,14 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
   if (res.error) { logFail("verify: reading members", res.error); return err("e_server"); }
   if (!res.data) return err("e_notfound"); // same answer whether the CNIC or the date was wrong
 
-  const don = await db.from("charity_donations").select("donated_on, amount, method, reference").eq("cnic", cnic).order("donated_on", { ascending: false });
+  const don = await db.from("charity_donations").select("donated_on, amount, method, reference, valid_upto, days_added").eq("cnic", cnic).order("donated_on", { ascending: false });
   if (don.error) { logFail("verify: reading donations", don.error); return err("e_server"); }
-  const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount), method: d.method ?? undefined, reference: d.reference ?? undefined }));
+  const donations = (don.data ?? []).map((d) => ({ date: isoToDmy(d.donated_on), amount: Number(d.amount), method: d.method ?? undefined, reference: d.reference ?? undefined, validUpto: d.valid_upto ? isoToDmy(d.valid_upto) : undefined, daysAdded: d.days_added ?? undefined }));
   const shown = effectiveStatus(res.data.status, res.data.valid_upto);
-  // A card is only issued to approved members (Active, or Expired which is marked as such). Not to new or banned ones.
-  const card = shown === "Active" || shown === "Expired" ? await buildCardData(res.data, await getSite()) : null;
+  // Like the old site: a card is shown for Active, Expired and Banned members (its badge says which). New (Underprocess) and rejected requests get a status message instead.
+  const site = await getSite();
+  const seals = await siteSeals(site);
+  const card = shown === "Active" || shown === "Expired" || shown === "Banned" ? await buildCardData(res.data, site, seals) : null;
 
   return {
     status: "ok",
@@ -136,6 +138,10 @@ export async function verifyMemberAction(_prev: FormState, fd: FormData): Promis
       donations,
       total: donations.reduce((s, d) => s + d.amount, 0),
       card,
+      org: { name: site.name.en, tagline: site.tagline.en, address: site.location.en, phone: site.phone, email: site.email },
+      signature: seals.signature,
+      stamp: seals.stamp,
+      photo: card?.photo ?? null,
     },
   };
 }

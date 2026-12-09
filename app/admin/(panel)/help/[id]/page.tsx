@@ -69,7 +69,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                       ))}
                     </div>
                   </fieldset>
-                  <div><Label htmlFor="verification_note">Verification comments (staff only)</Label><textarea id="verification_note" name="verification_note" rows={3} required className={inputCls} /></div>
+                  <div><Label htmlFor="verification_note">Verification comments (the applicant can see these)</Label><textarea id="verification_note" name="verification_note" rows={3} required className={inputCls} /></div>
                   <div><Label htmlFor="amount_approved">Approved amount (Rs.), only when approving</Label><input id="amount_approved" name="amount_approved" inputMode="decimal" className={inputCls} /></div>
                   {note}
                   <PBtn className={`${btnCls} w-full sm:w-auto`}>Save verification</PBtn>

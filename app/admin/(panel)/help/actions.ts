@@ -57,7 +57,7 @@ export async function updateCase(fd: FormData) {
     change = { status: "Closed", decision_note: v.decision_note };
     done = "Case completed and closed.";
   } else {
-    change = { status: "New", decision: "", verification_status: "", amount_approved: null, decision_note: "" };
+    change = { status: "New", decision: "", verification_status: "", verification_note: "", amount_approved: null, decision_note: "" };
     done = "Case reopened.";
   }
 

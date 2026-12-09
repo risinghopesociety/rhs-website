@@ -52,8 +52,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </Card>
         <Card className="space-y-3">
           <h2 className="text-xl font-bold">Authorized signature</h2>
-          <p className="text-muted">Printed on every membership card. Use a photo or scan of the signature on a white background.</p>
+          <p className="text-muted">Printed on every membership card and charity statement. Use a photo or scan of the signature on a white background.</p>
           <ImageField name="signatureUrl" defaultValue={site.signatureUrl} label="Signature image" />
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="text-xl font-bold">Official stamp</h2>
+          <p className="text-muted">Printed on every membership card and charity statement. Use a PNG with a transparent background. If you leave this empty, the default stamp is used.</p>
+          <ImageField name="stampUrl" defaultValue={site.stampUrl} label="Stamp image" />
         </Card>
         <StickyActions><PBtn className={`${btnCls} flex-1 sm:flex-none`}>Save settings</PBtn></StickyActions>
       </form>

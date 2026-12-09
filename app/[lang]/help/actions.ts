@@ -79,15 +79,19 @@ export async function helpStatusAction(_prev: FormState, fd: FormData): Promise<
   if (!(await allow(db, `track:cnic:${parsed.data.cnic}`, 10)) || !(await allow(db, `track:ip:${await clientIp()}`, 40))) return err("e_rate");
   const res = await db
     .from("grant_requests")
-    .select("crn, help_type, amount_required, amount_approved, status, decision, decision_note, assigned_to, assigned_contact")
+    .select("crn, name, created_at, verification_note, help_type, amount_required, amount_approved, status, decision, decision_note, assigned_to, assigned_contact")
     .eq("cnic", parsed.data.cnic)
     .eq("dob", dobToIso(parsed.data.dob))
     .order("created_at", { ascending: false });
   if (res.error) return err("e_server");
-  if (!res.data?.length) return err("e_notfound");
+  if (!res.data?.length) return { ...err("e_notfound"), notFound: true };
 
   const view = (r: (typeof res.data)[number]): CaseView => ({
     crn: r.crn,
+    name: r.name,
+    // shown as dd-mm-yyyy, in Pakistan time
+    appliedOn: new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(r.created_at)).replace(/\//g, "-"),
+    verificationNote: r.verification_note ?? "",
     helpType: r.help_type ?? "",
     amountRequired: Number(r.amount_required),
     amountApproved: r.amount_approved === null ? null : Number(r.amount_approved),
@@ -98,5 +102,5 @@ export async function helpStatusAction(_prev: FormState, fd: FormData): Promise<
     assignedContact: r.assigned_contact,
   });
   const open = res.data.filter((r) => r.status.toLowerCase() !== "closed");
-  return { status: "ok", cases: (open.length ? open : res.data).map(view) };
+  return { status: "ok", cases: (open.length ? open : res.data).map(view), contact: await contactOf() };
 }
