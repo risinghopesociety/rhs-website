@@ -9,7 +9,7 @@ import { PBtn } from "@/components/Busy";
 const SLOTS = 6;
 
 export default async function HomeEditor({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("site_content").select("data").eq("key", "home").maybeSingle();
   const h: HomeContent = { ...defaultHome, ...((data?.data as Partial<HomeContent>) ?? {}) };

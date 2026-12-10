@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 type Row = Record<string, unknown> & { id: string; is_published: boolean };
 
 export default async function EntityList({ params, searchParams }: { params: Promise<{ entity: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor"]);
+  await requireStaff(["super_admin"]);
   const { entity: key } = await params;
   const entity = ENTITIES[key];
   if (!entity) notFound();

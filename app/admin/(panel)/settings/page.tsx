@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("site_content").select("data").eq("key", "site").maybeSingle();
   const site: SiteSettings = { ...defaultSite, ...((data?.data as Partial<SiteSettings>) ?? {}) };

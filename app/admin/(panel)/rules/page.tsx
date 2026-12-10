@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function RulesPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("validation_rules").select("id, label, min_amount, days").order("min_amount");
   const writable = can(staff.role, WRITE_MEMBERS);

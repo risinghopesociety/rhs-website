@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Step 1 of a charity case: new requests waiting for someone, and the ones already given to a person. */
 export default async function CaseAssigned() {
-  await requireStaff(["super_admin", "finance", "viewer"]);
+  await requireStaff(["super_admin"]);
   const db = await createClient();
   const cols = "id, crn, name, mobile, help_type, amount_required, status, decision, created_at, assigned_to, assigned_contact";
   const [waiting, given] = await Promise.all([

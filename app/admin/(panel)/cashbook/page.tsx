@@ -14,7 +14,7 @@ const shift = (ym: string, by: number) => {
 };
 
 export default async function Cashbook({ searchParams }: { searchParams: Promise<{ m?: string; ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin", "finance", "viewer"]);
+  const staff = await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const thisMonth = todayKarachi().slice(0, 7);
   const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : thisMonth;

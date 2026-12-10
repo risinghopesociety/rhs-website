@@ -7,7 +7,6 @@ import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 
 const BACK = "/admin/banks";
-const ROLES = ["super_admin", "finance"] as const;
 const bank = z.object({
   bank_name: z.string().trim().min(2).max(80),
   account_title: z.string().trim().min(2).max(120),
@@ -23,7 +22,7 @@ function refresh() {
 }
 
 export async function addBank(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const p = bank.safeParse(Object.fromEntries(Object.keys(bank.shape).map((k) => [k, String(fd.get(k) ?? "")])));
   if (!p.success) flash(BACK, "error", "Enter the bank name, account title and account number.");
   const { error } = await (await createClient()).from("bank_accounts").insert({ ...p.data, iban: p.data.iban || null, branch: p.data.branch || null });
@@ -36,7 +35,7 @@ export async function addBank(fd: FormData) {
 const idOnly = z.string().uuid();
 
 export async function toggleBank(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const id = idOnly.safeParse(fd.get("id"));
   if (!id.success) flash(BACK, "error", "Bad request.");
   const { error } = await (await createClient()).from("bank_accounts").update({ is_active: fd.get("to") === "1" }).eq("id", id.data!);
@@ -47,7 +46,7 @@ export async function toggleBank(fd: FormData) {
 }
 
 export async function deleteBank(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const id = idOnly.safeParse(fd.get("id"));
   if (!id.success) flash(BACK, "error", "Bad request.");
   const { error } = await (await createClient()).from("bank_accounts").delete().eq("id", id.data!);

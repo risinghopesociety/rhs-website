@@ -8,7 +8,6 @@ import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 
 const BACK = "/admin/app";
-const ROLES = ["super_admin", "editor"] as const;
 
 const schema = z.object({
   version_name: z.string().trim().regex(/^\d+(\.\d+){0,3}$/, "version name"),
@@ -27,7 +26,7 @@ function refresh() {
 }
 
 export async function publishVersion(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const raw = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")]));
   // Either a file uploaded on this page, or a link to a file hosted elsewhere (for example a GitHub release).
   if (!raw.apk_url && raw.link) raw.apk_url = raw.link;
@@ -54,7 +53,7 @@ export async function publishVersion(fd: FormData) {
 }
 
 export async function makeCurrent(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const id = z.string().uuid().safeParse(fd.get("id"));
   if (!id.success) flash(BACK, "error", "Bad request.");
   const { error } = await (await createClient()).rpc("set_current_app_version", { p_id: id.data! });

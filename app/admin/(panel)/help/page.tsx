@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Under Process", "Under process"], ["Completed", "Completed"], ["Rejected", "Rejected"], ["Closed", "Closed (all)"], ["all", "All"]] as const;
 
 export default async function HelpList({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; page?: string }> }) {
-  await requireStaff(["super_admin", "finance", "viewer"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const tab = TABS.find(([v]) => v === (sp.s ?? ""))?.[0] ?? "";
   const q = safeTerm(sp.q ?? "");

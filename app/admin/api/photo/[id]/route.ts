@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 /** Shows a member's private photo to signed-in staff only. The Cloudinary link stays on the server; the browser only ever sees this address. */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const staff = await getStaff();
-  if (!staff?.role) return new NextResponse("Not allowed", { status: 403 });
+  if (staff?.role !== "super_admin") return new NextResponse("Not allowed", { status: 403 });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Not found", { status: 404 });
 

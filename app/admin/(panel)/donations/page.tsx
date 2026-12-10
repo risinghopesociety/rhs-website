@@ -9,7 +9,7 @@ import { MemberPicker } from "@/components/admin/MemberPicker";
 import { PBtn } from "@/components/Busy";
 
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; page?: string }> }) {
-  const staff = await requireStaff(["super_admin", "finance", "viewer"]);
+  const staff = await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const db = await createClient();

@@ -7,7 +7,7 @@ import { flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 
 export async function toggleRead(fd: FormData) {
-  await requireStaff(["super_admin", "editor", "finance"]);
+  await requireStaff(["super_admin"]);
   const id = z.string().uuid().safeParse(fd.get("id"));
   if (!id.success) flash("/admin/messages", "error", "Bad request.");
   const { error } = await (await createClient()).from("contact_messages").update({ is_read: fd.get("to") === "1" }).eq("id", id.data!);

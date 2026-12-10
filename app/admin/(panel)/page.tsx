@@ -3,12 +3,43 @@ import { Flash, H1, rs } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const MSG: Record<string, string> = { forbidden: "Your role cannot open that page." };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const staff = await requireStaff();
   const { e } = await searchParams;
+
+  const tile = (label: string, value: string | number, href: string) => (
+    <Link key={label} href={href} className="card-flat min-w-0 rounded-2xl border border-line bg-surface p-4 hover:border-ink/40">
+      <p className="break-words font-display text-xl font-bold text-ink sm:text-3xl">{value}</p>
+      <p className="mt-1 text-sm text-muted">{label}</p>
+    </Link>
+  );
+
+  // Everyone except the super admin sees only their own tasks.
+  if (staff.role !== "super_admin") {
+    const adb = createAdminClient();
+    const rows = adb ? ((await adb.from("grant_requests").select("status, decision").eq("assigned_user", staff.id).limit(1000)).data ?? []) : [];
+    const n = (f: (r: { status: string; decision: string }) => boolean) => rows.filter(f).length;
+    return (
+      <>
+        <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
+        <Flash error={e ? MSG[e] : undefined} />
+        <section className="mb-7">
+          <h2 className="mb-3 !text-lg !font-semibold">Your tasks</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            {tile("To verify", n((r) => r.status === "Assigned" && r.decision === ""), "/admin/users/tasks")}
+            {tile("Under process", n((r) => r.status === "Under Process" && r.decision === "Approved"), "/admin/users/tasks")}
+            {tile("Finished", n((r) => r.status === "Closed"), "/admin/users/tasks")}
+          </div>
+        </section>
+        {!adb && <p className="rounded-2xl bg-danger/10 px-4 py-3 font-medium text-danger">The service key is not set on the server, so tasks cannot be read.</p>}
+        <Link href="/admin/users/tasks" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">Open my tasks</Link>
+      </>
+    );
+  }
   const db = await createClient();
 
   if (staff.role === "super_admin" || staff.role === "finance") await db.rpc("sync_member_validity");
@@ -19,7 +50,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const { count } = await q;
     return count ?? 0;
   };
-  const money = staff.role !== "editor";
+  const money = true;
   const monthStart = todayKarachi().slice(0, 8) + "01";
   const [pending, active, expired, banned, fresh, assigned, working, completed, rejected, unread, summary, monthRows] = await Promise.all([
     count("members", (q) => q.eq("status", "Underprocess")),
@@ -75,7 +106,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ["Completed", completed, "/admin/help?s=Completed"],
         ["Rejected", rejected, "/admin/help?s=Rejected"],
       ])}
-      {staff.role !== "viewer" && group("Messages", [["Unread messages", unread, "/admin/messages"]])}
+      {group("Messages", [["Unread messages", unread, "/admin/messages"]])}
     </>
   );
 }

@@ -28,7 +28,7 @@ const schema = z.object({
 });
 
 export async function saveSite(fd: FormData) {
-  const staff = await requireStaff(["super_admin", "editor"]);
+  const staff = await requireStaff(["super_admin"]);
   const p = schema.safeParse(Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")])));
   if (!p.success) flash(BACK, "error", "Please check: " + p.error.issues.map((i) => i.path[0]).join(", "));
   const v = p.data;

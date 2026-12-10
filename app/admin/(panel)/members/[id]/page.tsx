@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function MemberPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requireStaff(["super_admin"]);
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

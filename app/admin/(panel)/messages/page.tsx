@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function Messages({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor", "finance"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("contact_messages").select("id, name, email, phone, message, is_read, created_at").order("is_read").order("created_at", { ascending: false }).limit(200);
   return (

@@ -2,7 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
+import { ASSIGNEE_STEPS, caseAccess } from "@/lib/admin/case-access";
 import { audit, flash } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
 import { assignableStaff } from "@/lib/admin/staff";
@@ -23,15 +24,20 @@ const schema = z.object({
 
 /** Moves a case one stage forward. Each step only works from the stage before it. */
 export async function updateCase(fd: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireStaff();
   const raw = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")]));
   const back = `/admin/help/${raw.id}`;
   const p = schema.safeParse(raw);
   if (!p.success) flash(back, "error", "Check: " + p.error.issues.map((i) => String(i.path[0]).replace(/_/g, " ")).join(", "));
   const v = p.data;
 
-  const db = await createClient();
-  const { data: g } = await db.from("grant_requests").select("status, decision").eq("id", v.id).maybeSingle();
+  // The super admin moves any case. The person a case is assigned to can verify it, save progress and complete it.
+  const access = await caseAccess(staff, v.id);
+  if (!access) flash("/admin", "error", "That case is not assigned to you.");
+  if (access!.owner && !(ASSIGNEE_STEPS as readonly string[]).includes(v.step)) flash(back, "error", "Only the super admin can do that step.");
+  const db = access!.owner ? createAdminClient() : await createClient();
+  if (!db) flash(back, "error", "The service key is not set on the server.");
+  const { data: g } = await db!.from("grant_requests").select("status, decision").eq("id", v.id).maybeSingle();
   if (!g) flash("/admin/help", "error", "Case not found.");
   if (!stepAllowed(v.step, stageOf(g!.status, g!.decision))) flash(back, "error", "This case has already moved to another stage. Check it below.");
   if (v.step === "reopen" && staff.role !== "super_admin") flash(back, "error", "Only a super admin can reopen a case.");
@@ -72,7 +78,7 @@ export async function updateCase(fd: FormData) {
     done = "Case reopened.";
   }
 
-  const { data, error } = await db.from("grant_requests").update({ ...change, updated_at: new Date().toISOString() }).eq("id", v.id).select("id");
+  const { data, error } = await db!.from("grant_requests").update({ ...change, updated_at: new Date().toISOString() }).eq("id", v.id).select("id");
   if (error?.code === "23505") flash(back, "error", "This person already has another open case.");
   if (error || !data?.length) flash(back, "error", "Could not save. You may not have permission.");
   await audit(staff.id, v.step, "grant_requests", v.id, change);

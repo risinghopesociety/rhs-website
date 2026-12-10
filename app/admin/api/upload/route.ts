@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   if (origin && new URL(origin).host !== request.headers.get("host")) return deny(403, "Not allowed.");
 
   const staff = await getStaff();
-  if (!staff?.role || !["super_admin", "editor", "finance"].includes(staff.role)) return deny(403, "You do not have permission to upload.");
+  if (!staff?.role || !["super_admin"].includes(staff.role)) return deny(403, "You do not have permission to upload.");
 
   const body = (await request.json().catch(() => null)) as { type?: unknown; size?: unknown; version?: unknown } | null;
   const check = checkUpload(body?.type, body?.size);

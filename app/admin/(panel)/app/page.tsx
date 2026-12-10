@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function AppPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("app_versions").select("id, version_name, version_code, apk_url, size_bytes, is_current, created_at, release_notes").order("version_code", { ascending: false });
   const next = (data?.[0]?.version_code ?? 0) + 1;

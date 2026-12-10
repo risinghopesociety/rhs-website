@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { caseAccess } from "@/lib/admin/case-access";
 import { ENTITIES, buildPayload } from "@/lib/admin/entities";
 import { audit, flash } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
@@ -20,9 +21,10 @@ const cost = z.object({
 
 /** One line in the case cost ledger. The database also writes the cash book entry in the same transaction. */
 export async function addCaseCost(fd: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireStaff();
   const id = idOf(fd);
-  if (!id.success) flash("/admin/help", "error", "Bad request.");
+  if (!id.success) flash("/admin", "error", "Bad request.");
+  if (!(await caseAccess(staff, id.data))) flash("/admin", "error", "That case is not assigned to you.");
   const back = `/admin/help/${id.data}`;
   const p = cost.safeParse(Object.fromEntries(["kind", "date", "details", "amount"].map((k) => [k, String(fd.get(k) ?? "")])));
   if (!p.success) flash(back, "error", "Choose cost or refund, then enter a date, the details (at least 2 letters) and an amount above zero.");

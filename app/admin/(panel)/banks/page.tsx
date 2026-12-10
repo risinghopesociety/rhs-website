@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function BanksPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "finance"]);
+  await requireStaff(["super_admin"]);
   const sp = await searchParams;
   const { data } = await (await createClient()).from("bank_accounts").select("*").order("sort_order").order("bank_name");
   return (

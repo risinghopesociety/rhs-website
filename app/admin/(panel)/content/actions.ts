@@ -7,7 +7,6 @@ import { ENTITIES, buildPayload } from "@/lib/admin/entities";
 import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 
-const ROLES = ["super_admin", "editor"] as const;
 
 function refresh(entityKey: string, id?: string) {
   const e = ENTITIES[entityKey];
@@ -18,7 +17,7 @@ function refresh(entityKey: string, id?: string) {
 }
 
 export async function saveEntity(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const key = String(fd.get("entity") ?? "");
   const entity = ENTITIES[key];
   if (!entity) flash("/admin", "error", "Unknown content type.");
@@ -46,7 +45,7 @@ export async function saveEntity(fd: FormData) {
 }
 
 export async function deleteEntity(fd: FormData) {
-  const staff = await requireStaff([...ROLES]);
+  const staff = await requireStaff(["super_admin"]);
   const key = String(fd.get("entity") ?? "");
   const entity = ENTITIES[key];
   const id = z.string().uuid().safeParse(fd.get("id"));

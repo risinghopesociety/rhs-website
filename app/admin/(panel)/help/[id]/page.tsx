@@ -10,27 +10,33 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ConfirmStep } from "@/components/admin/ConfirmStep";
 import { stageOf } from "@/lib/case-stage";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireStaff } from "@/lib/admin/auth";
+import { caseAccess } from "@/lib/admin/case-access";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { assignableStaff, roleLabel } from "@/lib/admin/staff";
 import { PBtn } from "@/components/Busy";
 
 export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin", "finance", "viewer"]);
+  const staff = await requireStaff();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: g } = await (await createClient()).from("grant_requests").select("*").eq("id", id).maybeSingle();
+  // The super admin opens any case. Everyone else opens only a case assigned to them.
+  const access = await caseAccess(staff, id);
+  if (!access) redirect("/admin?e=forbidden");
+  const isSuper = staff.role === "super_admin";
+  const db = isSuper ? await createClient() : createAdminClient();
+  if (!db) notFound();
+  const { data: g } = await db.from("grant_requests").select("*").eq("id", id).maybeSingle();
   if (!g) notFound();
-  const writable = can(staff.role, WRITE_MEMBERS);
-  const db = await createClient();
   const stageNow = stageOf(g.status, g.decision);
   const hasCosts = stageNow === "Under Process" || stageNow === "Completed";
   const { data: costRows } = hasCosts ? await db.from("case_costs").select("id, cost_date, details, debit, credit").eq("grant_id", g.id).order("cost_date").order("created_at") : { data: null };
   const costs = withTotals((costRows ?? []).map((c) => ({ date: c.cost_date, details: c.details, debit: Number(c.debit), credit: Number(c.credit) })));
   const work = stageNow === "Completed" ? (await createAdminClient()?.from("works").select("*").eq("grant_id", g.id).maybeSingle())?.data ?? null : null;
   const bi = (k: string) => ((work?.[k] as { en: string; ur: string } | null) ?? { en: "", ur: "" });
-  const people = writable ? await assignableStaff() : [];
+  const people = isSuper ? await assignableStaff() : [];
 
   const stage = stageOf(g.status, g.decision);
   const steps = ["Assigned", "Verification", "Under process", stage === "Rejected" ? "Closed" : "Completed"];
@@ -48,7 +54,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <Link href="/admin/help" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← All requests</Link>
+      <Link href={isSuper ? "/admin/help" : "/admin/users/tasks"} className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">{isSuper ? "← All requests" : "← My tasks"}</Link>
       <H1 sub={g.help_type ?? ""}>{g.crn}</H1>
       <Flash ok={sp.ok} error={sp.error} />
       <ol className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -65,8 +71,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card className="self-start">
-          {!writable ? (
-            <p className="text-muted">Your role can view requests but not change them.</p>
+          {!isSuper && stage === "New" ? (
+            <p className="text-muted">This case is waiting for the super admin to assign it again.</p>
           ) : stage === "New" || stage === "Assigned" ? (
             <div className="space-y-8">
               {stage === "Assigned" && (
@@ -89,7 +95,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                   <PBtn className={`${btnCls} w-full sm:w-auto`}>Save verification</PBtn>
                 </form>
               )}
-              <form action={updateCase} className={`space-y-4 ${stage === "Assigned" ? "border-t border-line pt-6" : ""}`}>
+              {isSuper && <form action={updateCase} className={`space-y-4 ${stage === "Assigned" ? "border-t border-line pt-6" : ""}`}>
                 {hidden("assign")}
                 <h2 className="text-xl font-bold">{stage === "Assigned" ? "Change the assigned person" : "1. Assign the case"}</h2>
                 <div>
@@ -102,7 +108,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                 <div><Label htmlFor="assigned_to">Or another person&apos;s name (not needed when a staff member is chosen)</Label><input id="assigned_to" name="assigned_to" defaultValue={g.assigned_user ? "" : g.assigned_to} className={inputCls} /></div>
                 <div><Label htmlFor="assigned_contact">Contact number shown to the applicant (a staff member&apos;s own phone is used if you leave this empty)</Label><input id="assigned_contact" name="assigned_contact" inputMode="tel" defaultValue={g.assigned_contact} className={inputCls} /></div>
                 <PBtn className={`${stage === "Assigned" ? btn2Cls : btnCls} w-full sm:w-auto`}>{stage === "Assigned" ? "Update person" : "Assign case"}</PBtn>
-              </form>
+              </form>}
             </div>
           ) : stage === "Under Process" ? (
             <form action={updateCase} className="space-y-4">
@@ -118,7 +124,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
           ) : (
             <div className="space-y-4">
               <h2 className="text-xl font-bold">4. {stage === "Rejected" ? "Rejected and closed" : stage === "Completed" ? "Completed" : "Closed"}</h2>
-              <p className="text-muted">This case is finished.</p>
+              <p className="text-muted">This case is finished.{!isSuper && " The super admin can put it on the website."}</p>
               {staff.role === "super_admin" && (
                 <form action={updateCase}>
                   {hidden("reopen")}
@@ -156,7 +162,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               <div key={l} className="rounded-2xl bg-wash p-4"><p className="text-sm text-muted">{l}</p><p className={`mt-1 break-words font-display text-2xl font-semibold ${l === "Remaining" && g.amount_approved !== null && Number(g.amount_approved) - costs.total < 0 ? "text-danger" : "text-ink"}`}>{v}</p></div>
             ))}
           </div>
-          {writable && stageNow === "Under Process" && (
+          {stageNow === "Under Process" && (
             <form action={addCaseCost} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <input type="hidden" name="id" value={g.id} />
               <div><Label htmlFor="kind">Type</Label><select id="kind" name="kind" className={inputCls}><option value="cost">Cost spent (Dr)</option><option value="refund">Refund / correction (Cr)</option></select></div>
@@ -183,7 +189,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         </Card>
       )}
 
-      {stageNow === "Completed" && writable && (
+      {stageNow === "Completed" && isSuper && (
         <Card className="mt-6">
           <h2 className="text-xl font-bold">Show this case on the website</h2>
           <p className="mt-1 text-muted">Add the project details, photos and videos, then tick <strong>On air</strong>. The case appears on the Our Work page with a downloadable PDF report: beneficiary name, CNIC as <span dir="ltr">3520******567</span>, applied date, assigned date, the assigned person and their number, the verification report and comments.</p>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const STATUSES = ["Underprocess", "Active", "Expired", "Banned"] as const;
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string; ok?: string; error?: string }> }) {
-  const staff = await requireStaff();
+  const staff = await requireStaff(["super_admin"]);
   const writable = can(staff.role, WRITE_MEMBERS);
   const sp = await searchParams;
   const status = STATUSES.find((s) => s === sp.status);

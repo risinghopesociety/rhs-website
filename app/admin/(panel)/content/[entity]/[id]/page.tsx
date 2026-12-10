@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function EntityEdit({ params, searchParams }: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin", "editor"]);
+  await requireStaff(["super_admin"]);
   const { entity: key, id } = await params;
   const entity = ENTITIES[key];
   if (!entity) notFound();
