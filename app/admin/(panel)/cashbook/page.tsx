@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { addCashEntry } from "./actions";
-import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { cashLines, type CashEntry } from "@/lib/case-ledger";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
@@ -20,11 +21,13 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
   const next = shift(ym, 1);
 
   const db = await createClient();
-  const [{ data: sum }, { data: rows }] = await Promise.all([
+  const [{ data: sum }, { data: rows }, { data: opening }] = await Promise.all([
     db.rpc("cash_summary", { p_month_start: `${ym}-01` }),
-    db.from("cash_entries").select("id, entry_type, entry_date, source, amount, note").gte("entry_date", `${ym}-01`).lt("entry_date", `${next}-01`).order("entry_date", { ascending: false }).order("created_at", { ascending: false }).limit(1000),
+    db.from("cash_entries").select("id, entry_type, entry_date, source, amount, note").gte("entry_date", `${ym}-01`).lt("entry_date", `${next}-01`).order("entry_date", { ascending: true }).order("created_at", { ascending: true }).limit(1000),
+    db.rpc("cash_opening", { p_before: `${ym}-01` }),
   ]);
   const s = (sum as { month_in: number; month_out: number; total_in: number; total_out: number }[] | null)?.[0] ?? { month_in: 0, month_out: 0, total_in: 0, total_out: 0 };
+  const book = cashLines(Number(opening ?? 0), (rows ?? []) as CashEntry[]);
   const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
   const tile = (name: string, v: number, tone?: "in" | "out") => (
@@ -36,7 +39,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <H1 sub="Every donation adds an entry here by itself. Add other money in or out below. Entries cannot be deleted; to fix a mistake, add an opposite entry.">Cashbook</H1>
+      <H1 sub="Every donation and every case cost adds an entry here by itself. Add other money in or out below. Entries cannot be deleted; to fix a mistake, add an opposite entry.">Cashbook</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -57,7 +60,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
           <h2 className="text-xl font-bold">Add an entry</h2>
           <form action={addCashEntry} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <input type="hidden" name="m" value={ym} />
-            <div><Label htmlFor="entry_type">Type</Label><select id="entry_type" name="entry_type" className={inputCls}><option value="Outflow">Money out</option><option value="Inflow">Money in</option></select></div>
+            <div><Label htmlFor="entry_type">Type</Label><select id="entry_type" name="entry_type" className={inputCls}><option value="Outflow">Money out (Credit)</option><option value="Inflow">Money in (Debit)</option></select></div>
             <div><Label htmlFor="entry_date">Date</Label><input id="entry_date" name="entry_date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>
             <div className="lg:col-span-2"><Label htmlFor="source">Description</Label><input id="source" name="source" required placeholder="e.g. Ration for 20 families" className={inputCls} /></div>
             <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
@@ -67,16 +70,19 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         </Card>
       )}
 
-      <Table head={["Date", "Type", "Description", "Amount", "Note"]} empty={rows?.length ? undefined : "No entries in this month."}>
-        {(rows ?? []).map((r) => (
+      <p className="mb-3 text-sm text-muted">Debit is money in (donations, refunds). Credit is money out (case costs and other spending). Balance runs on line by line.</p>
+      <Table head={["Date", "Details", "Debit (in)", "Credit (out)", "Balance"]} empty={undefined}>
+        <tr className="bg-wash"><Td className="font-medium">Opening</Td><Td className="text-muted">Balance brought forward</Td><Td>—</Td><Td>—</Td><Td className="whitespace-nowrap font-semibold">{rs(Number(opening ?? 0))}</Td></tr>
+        {book.lines.map((r) => (
           <tr key={r.id}>
-            <Td className="whitespace-nowrap">{dmy(r.entry_date)}</Td>
-            <Td><Badge value={r.entry_type === "Inflow" ? "Approved" : "Rejected"} /></Td>
-            <Td>{r.source}</Td>
-            <Td className={`whitespace-nowrap font-medium ${r.entry_type === "Inflow" ? "text-ok-deep" : "text-danger"}`}>{r.entry_type === "Inflow" ? "+" : "−"} {rs(r.amount)}</Td>
-            <Td>{r.note || "—"}</Td>
+            <Td className="whitespace-nowrap">{dmy(r.date)}</Td>
+            <Td className="break-words"><span className="min-w-0">{r.details}{r.note && <span className="block text-sm text-muted">{r.note}</span>}</span></Td>
+            <Td className="whitespace-nowrap font-medium text-ok-deep">{r.debit ? rs(r.debit) : "—"}</Td>
+            <Td className="whitespace-nowrap font-medium text-danger">{r.credit ? rs(r.credit) : "—"}</Td>
+            <Td className="whitespace-nowrap font-semibold">{rs(r.balance)}</Td>
           </tr>
         ))}
+        <tr className="bg-wash font-semibold"><Td>Closing</Td><Td className="text-muted">{book.lines.length ? "" : "No entries in this month."}</Td><Td className="whitespace-nowrap">{rs(book.debit)}</Td><Td className="whitespace-nowrap">{rs(book.credit)}</Td><Td className="whitespace-nowrap">{rs(book.closing)}</Td></tr>
       </Table>
     </>
   );

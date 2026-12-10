@@ -5,6 +5,8 @@ import { CalendarIcon, MapPin, PhotosIcon, PlayIcon, X } from "@/components/icon
 import { ShareButton, WorkGallery } from "@/components/WorkGallery";
 import { PageHeader } from "@/components/PageHeader";
 import { getWork } from "@/lib/cms";
+import { CaseReportCard } from "@/components/CaseReportCard";
+import { loadCaseReport } from "@/lib/case-report";
 import { optimize } from "@/lib/media";
 import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 
@@ -38,6 +40,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ lang: s
   const work = await getWork(id);
   if (!work) notFound();
 
+  const report = work.grant_id ? await loadCaseReport(work.grant_id, work.id) : null;
   const images = work.media.filter((m) => m.type === "image");
   if (!images.length && work.cover_url) images.push({ type: "image", url: work.cover_url });
   const videos = work.media.filter((m) => m.type === "video");
@@ -82,6 +85,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ lang: s
             <p className="mt-3 whitespace-pre-line break-words">{detail}</p>
           </div>
         )}
+        {report && <CaseReportCard lang={lang} report={report} pdfHref={`/${lang}/work/${work.id}/report`} />}
         {images.length > 0 && (
           <div className={card}>
             <h2 className="mb-4 !text-lg">{t(L.gallery, lang)} ({images.length})</h2>

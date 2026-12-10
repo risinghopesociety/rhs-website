@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateCase } from "../actions";
-import { Badge, Card, Flash, H1, Label, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
+import { addCaseCost, saveProject } from "../project-actions";
+import { MediaListField } from "@/components/admin/MediaFields";
+import { dmyKarachi, isoDmy, withTotals } from "@/lib/case-ledger";
+import { todayKarachi } from "@/lib/format";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ConfirmStep } from "@/components/admin/ConfirmStep";
 import { stageOf } from "@/lib/case-stage";
@@ -18,6 +23,13 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const { data: g } = await (await createClient()).from("grant_requests").select("*").eq("id", id).maybeSingle();
   if (!g) notFound();
   const writable = can(staff.role, WRITE_MEMBERS);
+  const db = await createClient();
+  const stageNow = stageOf(g.status, g.decision);
+  const hasCosts = stageNow === "Under Process" || stageNow === "Completed";
+  const { data: costRows } = hasCosts ? await db.from("case_costs").select("id, cost_date, details, debit, credit").eq("grant_id", g.id).order("cost_date").order("created_at") : { data: null };
+  const costs = withTotals((costRows ?? []).map((c) => ({ date: c.cost_date, details: c.details, debit: Number(c.debit), credit: Number(c.credit) })));
+  const work = stageNow === "Completed" ? (await createAdminClient()?.from("works").select("*").eq("grant_id", g.id).maybeSingle())?.data ?? null : null;
+  const bi = (k: string) => ((work?.[k] as { en: string; ur: string } | null) ?? { en: "", ur: "" });
   const people = writable ? await assignableStaff() : [];
 
   const stage = stageOf(g.status, g.decision);
@@ -130,10 +142,76 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             {fact("Name", g.name)}{fact("Father / husband", g.father_name)}{fact("CNIC", g.cnic)}
             {fact("Date of birth", dmy(g.dob))}{fact("Gender", g.gender)}{fact("Mobile", g.mobile)}{fact("Email", g.email)}
             {fact("Address", g.address)}{fact("Amount required", rs(g.amount_required))}
-            {fact("Submitted", dmy(g.created_at))}
+            {fact("Applied on", dmyKarachi(g.created_at))}{g.assigned_at && fact("Case assigned on", dmyKarachi(g.assigned_at))}{g.completed_at && fact("Completed on", dmyKarachi(g.completed_at))}
           </dl>
         </Card>
       </div>
+
+      {hasCosts && (
+        <Card className="mt-6">
+          <h2 className="text-xl font-bold">Case cost ledger</h2>
+          <p className="mt-1 text-muted">Dr is money spent on this case. Cr is money returned or a correction. Every line is also written to the cash book: a cost is money out (Credit), a refund is money in (Debit).</p>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {([["Approved amount", g.amount_approved === null ? "—" : rs(g.amount_approved)], ["Total cost so far", rs(costs.total)], ["Remaining", g.amount_approved === null ? "—" : rs(Number(g.amount_approved) - costs.total)]] as const).map(([l, v]) => (
+              <div key={l} className="rounded-2xl bg-wash p-4"><p className="text-sm text-muted">{l}</p><p className={`mt-1 break-words font-display text-2xl font-semibold ${l === "Remaining" && g.amount_approved !== null && Number(g.amount_approved) - costs.total < 0 ? "text-danger" : "text-ink"}`}>{v}</p></div>
+            ))}
+          </div>
+          {writable && stageNow === "Under Process" && (
+            <form action={addCaseCost} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <input type="hidden" name="id" value={g.id} />
+              <div><Label htmlFor="kind">Type</Label><select id="kind" name="kind" className={inputCls}><option value="cost">Cost spent (Dr)</option><option value="refund">Refund / correction (Cr)</option></select></div>
+              <div><Label htmlFor="date">Date</Label><input id="date" name="date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>
+              <div className="lg:col-span-2"><Label htmlFor="details">Details</Label><input id="details" name="details" required placeholder="e.g. Medicines bought from the pharmacy" className={inputCls} /></div>
+              <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="decimal" required className={inputCls} /></div>
+              <div className="sm:col-span-2 lg:col-span-5"><PBtn className={`${btnCls} w-full sm:w-auto`}>Add to ledger and cash book</PBtn></div>
+            </form>
+          )}
+          <div className="mt-5">
+            <Table head={["Date", "Details", "Dr", "Cr", "Total"]} empty={costs.lines.length ? undefined : "No cost has been added yet."}>
+              {costs.lines.map((c, i) => (
+                <tr key={i}>
+                  <Td className="whitespace-nowrap">{isoDmy(c.date)}</Td><Td className="break-words">{c.details}</Td>
+                  <Td className="whitespace-nowrap">{c.debit ? rs(c.debit) : "—"}</Td><Td className="whitespace-nowrap">{c.credit ? rs(c.credit) : "—"}</Td>
+                  <Td className="whitespace-nowrap font-medium">{rs(c.total)}</Td>
+                </tr>
+              ))}
+              {costs.lines.length > 0 && (
+                <tr className="bg-wash font-semibold"><Td>Total</Td><Td /><Td className="whitespace-nowrap">{rs(costs.debit)}</Td><Td className="whitespace-nowrap">{rs(costs.credit)}</Td><Td className="whitespace-nowrap">{rs(costs.total)}</Td></tr>
+              )}
+            </Table>
+          </div>
+        </Card>
+      )}
+
+      {stageNow === "Completed" && writable && (
+        <Card className="mt-6">
+          <h2 className="text-xl font-bold">Show this case on the website</h2>
+          <p className="mt-1 text-muted">Add the project details, photos and videos, then tick <strong>On air</strong>. The case appears on the Our Work page with a downloadable PDF report: beneficiary name, CNIC as <span dir="ltr">3520******567</span>, applied date, assigned date, the assigned person and their number, the verification report and comments.</p>
+          <form action={saveProject} className="mt-5 space-y-5">
+            <input type="hidden" name="id" value={g.id} />
+            <div className="grid gap-4 md:grid-cols-2">
+              <div><Label htmlFor="title_en">Project title (English) *</Label><input id="title_en" name="title_en" required defaultValue={bi("title").en || `${g.help_type ?? "Charity"} project`} className={inputCls} /></div>
+              <div><Label htmlFor="title_ur">Project title (اردو)</Label><input id="title_ur" name="title_ur" defaultValue={bi("title").ur} dir="rtl" lang="ur" className={inputCls} /></div>
+              <div><Label htmlFor="summary_en">Short summary (English)</Label><input id="summary_en" name="summary_en" defaultValue={bi("summary").en} className={inputCls} /></div>
+              <div><Label htmlFor="summary_ur">Short summary (اردو)</Label><input id="summary_ur" name="summary_ur" defaultValue={bi("summary").ur} dir="rtl" lang="ur" className={inputCls} /></div>
+              <div><Label htmlFor="location_en">Place (English)</Label><input id="location_en" name="location_en" defaultValue={bi("location").en} className={inputCls} /></div>
+              <div><Label htmlFor="location_ur">Place (اردو)</Label><input id="location_ur" name="location_ur" defaultValue={bi("location").ur} dir="rtl" lang="ur" className={inputCls} /></div>
+              <div><Label htmlFor="detail_en">Project details (English)</Label><textarea id="detail_en" name="detail_en" rows={6} defaultValue={bi("detail").en} className={inputCls} /></div>
+              <div><Label htmlFor="detail_ur">Project details (اردو)</Label><textarea id="detail_ur" name="detail_ur" rows={6} defaultValue={bi("detail").ur} dir="rtl" lang="ur" className={inputCls} /></div>
+            </div>
+            <div><Label htmlFor="youtube_id">YouTube video link (optional)</Label><input id="youtube_id" name="youtube_id" dir="ltr" placeholder="https://youtu.be/…" defaultValue={work?.youtube_id ? `https://youtu.be/${work.youtube_id}` : ""} className={inputCls} /></div>
+            <div><span className="text-sm font-medium text-ink">Photos and videos of the project</span><p className="text-sm text-muted">The first photo is the cover.</p><MediaListField name="media" defaultValue={(work?.media as { type: "image" | "video"; url: string }[]) ?? []} /></div>
+            <div className="grid gap-3 rounded-2xl bg-wash p-4">
+              <label className="flex min-h-11 items-start gap-3 font-medium text-ink"><input type="checkbox" name="on_air" defaultChecked={g.on_air} className="mt-0.5 size-6 shrink-0 accent-green" /><span>On air: show this case on the website (Our Work)<span className="block text-sm font-normal text-muted">Untick to take it off the website again.</span></span></label>
+              <label className="flex min-h-11 items-start gap-3 font-medium text-ink"><input type="checkbox" name="show_ledger" defaultChecked={g.show_ledger} className="mt-0.5 size-6 shrink-0 accent-green" /><span>Show cost ledger in the public report<span className="block text-sm font-normal text-muted">The Date, Details, Dr, Cr and Total table becomes public.</span></span></label>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <PBtn className={`${btnCls} w-full sm:w-auto`}>Save</PBtn>
+              {g.on_air && work && <Link href={`/en/work/${work.id}`} target="_blank" className={`${btn2Cls} w-full sm:w-auto`}>View on website</Link>}
+            </div>
+          </form>
+        </Card>
+      )}
     </>
   );
 }

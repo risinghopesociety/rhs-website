@@ -1,12 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
 import { assignableStaff } from "@/lib/admin/staff";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const schema = z.object({
   id: z.string().uuid(),
@@ -47,7 +48,7 @@ export async function updateCase(fd: FormData) {
       contact = v.assigned_contact || people!.phone;
     }
     if (name.length < 2) flash(back, "error", "Choose a staff member or write the name of the person the case is assigned to.");
-    change = { status: "Assigned", assigned_to: name, assigned_contact: contact, assigned_user: v.assigned_user || null };
+    change = { status: "Assigned", assigned_to: name, assigned_contact: contact, assigned_user: v.assigned_user || null, assigned_at: new Date().toISOString() };
     done = `Case assigned to ${name}.`;
   } else if (v.step === "verify") {
     if (!v.result) flash(back, "error", "Choose Approved or Rejected.");
@@ -64,10 +65,10 @@ export async function updateCase(fd: FormData) {
     change = { status: "Under Process", decision_note: v.decision_note };
     done = "Progress saved.";
   } else if (v.step === "complete") {
-    change = { status: "Closed", decision_note: v.decision_note };
+    change = { status: "Closed", decision_note: v.decision_note, completed_at: new Date().toISOString() };
     done = "Case completed and closed.";
   } else {
-    change = { status: "New", decision: "", verification_status: "", verification_note: "", amount_approved: null, decision_note: "" };
+    change = { status: "New", decision: "", verification_status: "", verification_note: "", amount_approved: null, decision_note: "", assigned_at: null, completed_at: null, on_air: false, show_ledger: false };
     done = "Case reopened.";
   }
 
@@ -75,6 +76,12 @@ export async function updateCase(fd: FormData) {
   if (error?.code === "23505") flash(back, "error", "This person already has another open case.");
   if (error || !data?.length) flash(back, "error", "Could not save. You may not have permission.");
   await audit(staff.id, v.step, "grant_requests", v.id, change);
+  if (v.step === "reopen") {
+    // a reopened case must not stay on the website
+    const admin = createAdminClient();
+    const { data: w } = (await admin?.from("works").update({ is_published: false }).eq("grant_id", v.id).select("id")) ?? { data: null };
+    if (w?.length) { updateTag("works"); w.forEach((x) => updateTag(`work:${x.id}`)); revalidatePath("/[lang]/work", "page"); }
+  }
   revalidatePath("/admin/help");
   flash(back, "ok", done);
 }
