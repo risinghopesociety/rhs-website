@@ -14,6 +14,8 @@ export type Work = {
   location?: Bi | null;
   detail?: Bi | null;
   youtube_id?: string | null;
+  /** Set when this item is a finished charity case (see lib/case-report.ts). */
+  grant_id?: string | null;
 };
 export type Bank = {
   id: string;
