@@ -112,6 +112,23 @@ export async function publicImageDataUrl(url: string | null | undefined): Promis
   }
 }
 
+/** A project photo as a small JPEG for the PDF report (pdf-lib reads only JPEG and PNG, so WebP and others are converted). Own Cloudinary files only. */
+export async function projectPhotoJpeg(url: string | null | undefined): Promise<Uint8Array | null> {
+  const prefix = ownPublicPrefix();
+  if (!url || !prefix || !url.startsWith(prefix)) return null;
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!sniffImage(bytes) || bytes.length > 12 * 1024 * 1024) return null;
+    const sharp = (await import("sharp")).default;
+    const out = await sharp(bytes).rotate().flatten({ background: "#ffffff" }).resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 72, mozjpeg: true }).toBuffer();
+    return new Uint8Array(out);
+  } catch {
+    return null;
+  }
+}
+
 /* ───────── self test (Admin → System check) ───────── */
 const errText = (e: unknown) => {
   const x = e as { message?: string; error?: { message?: string }; http_code?: number } | undefined;

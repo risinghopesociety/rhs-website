@@ -14,6 +14,8 @@ export type CaseReportPdf = {
   amountApproved: number | null;
   ledger: { lines: CostLine[]; debit: number; credit: number; total: number } | null;
   generatedOn: string;
+  /** JPEG bytes of the project photos (the first is the cover). */
+  photos?: Uint8Array[];
   signature?: string | null;
   stamp?: string | null;
 };
@@ -91,6 +93,25 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
   y -= 10;
 
   if (d.detail) { section("Project details"); para(d.detail); y -= 10; }
+
+  // project photos
+  const shots: Awaited<ReturnType<typeof pdf.embedJpg>>[] = [];
+  for (const b of (d.photos ?? []).slice(0, 6)) { try { shots.push(await pdf.embedJpg(b)); } catch { /* skip a broken photo */ } }
+  if (shots.length) {
+    section("Project photos");
+    const gap = 10, cw = (W - gap) / 2, ch = 150;
+    for (let i = 0; i < shots.length; i += 2) {
+      ensure(ch + 10);
+      shots.slice(i, i + 2).forEach((im, j) => {
+        const k = Math.min(cw / im.width, ch / im.height), w = im.width * k, h = im.height * k;
+        const x = M + j * (cw + gap);
+        page.drawRectangle({ x, y: y - ch, width: cw, height: ch, color: WASH });
+        page.drawImage(im, { x: x + (cw - w) / 2, y: y - ch + (ch - h) / 2, width: w, height: h });
+      });
+      y -= ch + gap;
+    }
+    y -= 6;
+  }
 
   if (d.ledger) {
     section("Cost ledger");

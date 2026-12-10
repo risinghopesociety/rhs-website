@@ -110,3 +110,11 @@ Admin menu: **Users** (Create user · User list · Task assigned), Members, **Ch
 - Create user / User list / edit need `SUPABASE_SERVICE_ROLE_KEY` on the server. Only a super admin can use them. A super admin cannot remove their own role or switch themselves off, and the last active super admin is protected.
 - Switching an account off bans the login and removes all access.
 - A charity case can be assigned to a staff member (their name and phone are shown to the applicant) or to any typed name. **Task assigned** lists the open cases per person; everyone except a super admin sees only their own.
+
+## Who sees what (v9)
+
+- **Super admin** sees and does everything.
+- **Every other user** (Finance, Editor, Staff member) sees only the Dashboard and **My tasks**: the charity cases assigned to them. On their own case they can verify it (approve or reject with comments), save progress, add the daily costs (these also go to the cash book) and complete it. They cannot open any other page or case.
+- Assigning a case, reopening it and putting it on the website (On air) stay with the super admin.
+- Run migration `0011_assignee_costs.sql` so an assigned user can add case costs.
+- The PDF report on the Our Work page now includes the project photos (cover first, up to six).

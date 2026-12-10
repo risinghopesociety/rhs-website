@@ -66,3 +66,17 @@ test("case report PDF survives an Urdu name", async () => {
   const r = report(2); r.beneficiary.name = "محمد علی";
   assert.ok((await buildCaseReportPdf(r)).length > 1000);
 });
+
+test("case report PDF carries the project photos", async () => {
+  const sharp = (await import("sharp")).default;
+  const jpg = async (w: number, h: number, c: string) => new Uint8Array(await sharp({ create: { width: w, height: h, channels: 3, background: c } }).jpeg().toBuffer());
+  const photos = [await jpg(800, 600, "#c44"), await jpg(500, 900, "#4c4"), await jpg(900, 300, "#44c")];
+  const plain = await buildCaseReportPdf(report(3));
+  const withPhotos = await buildCaseReportPdf({ ...report(3), photos });
+  assert.ok(withPhotos.length > plain.length + 3000, "photos are embedded");
+  const doc = await PDFDocument.load(withPhotos);
+  assert.ok(doc.getPageCount() <= 3);
+  // a broken photo is skipped, not fatal
+  const broken = await buildCaseReportPdf({ ...report(1), photos: [new Uint8Array([1, 2, 3]), photos[0]] });
+  assert.ok(broken.length > 1000);
+});

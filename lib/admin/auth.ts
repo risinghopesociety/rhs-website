@@ -27,39 +27,44 @@ export async function requireStaff(roles?: Role[]): Promise<Staff & { role: Role
   return s as Staff & { role: Role };
 }
 
-export const WRITE_MEMBERS: Role[] = ["super_admin", "finance"];
+/** Only the super admin runs the office. Everyone else works on the cases assigned to them (see lib/admin/case-access.ts). */
+export const WRITE_MEMBERS: Role[] = ["super_admin"];
 export const can = (role: Role, allowed: Role[]) => allowed.includes(role);
 
 type NavItem = { href: string; label: string; roles: Role[]; children?: NavItem[] };
 const ALL: Role[] = ["super_admin", "editor", "finance", "viewer"];
 
-/** The side menu. An item with `children` opens as a group. */
+const SUPER: Role[] = ["super_admin"];
+const OTHERS: Role[] = ["editor", "finance", "viewer"];
+
+/** The side menu. The super admin sees everything. Every other user sees only the Dashboard and "My tasks" (the cases assigned to them). */
 export const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", roles: ALL },
+  { href: "/admin/users/tasks", label: "My tasks", roles: OTHERS },
   {
-    href: "/admin/users", label: "Users", roles: ALL,
+    href: "/admin/users", label: "Users", roles: SUPER,
     children: [
-      { href: "/admin/users/new", label: "Create user", roles: ["super_admin"] },
-      { href: "/admin/users", label: "User list", roles: ["super_admin"] },
-      { href: "/admin/users/tasks", label: "Task assigned", roles: ALL },
+      { href: "/admin/users/new", label: "Create user", roles: SUPER },
+      { href: "/admin/users", label: "User list", roles: SUPER },
+      { href: "/admin/users/tasks", label: "Task assigned", roles: SUPER },
     ],
   },
-  { href: "/admin/members", label: "Members", roles: ALL },
+  { href: "/admin/members", label: "Members", roles: SUPER },
   {
-    href: "/admin/donations", label: "Charity entry & cash book", roles: ["super_admin", "finance", "viewer"],
+    href: "/admin/donations", label: "Charity entry & cash book", roles: SUPER,
     children: [
-      { href: "/admin/donations", label: "Charity entry", roles: ["super_admin", "finance", "viewer"] },
-      { href: "/admin/cashbook", label: "Cash book", roles: ["super_admin", "finance", "viewer"] },
+      { href: "/admin/donations", label: "Charity entry", roles: SUPER },
+      { href: "/admin/cashbook", label: "Cash book", roles: SUPER },
     ],
   },
   {
-    href: "/admin/help", label: "Charity help", roles: ["super_admin", "finance", "viewer"],
+    href: "/admin/help", label: "Charity help", roles: SUPER,
     children: [
-      { href: "/admin/help/assigned", label: "Case assigned", roles: ["super_admin", "finance", "viewer"] },
-      { href: "/admin/help", label: "Charity help maintain", roles: ["super_admin", "finance", "viewer"] },
+      { href: "/admin/help/assigned", label: "Case assigned", roles: SUPER },
+      { href: "/admin/help", label: "Charity help maintain", roles: SUPER },
     ],
   },
-  { href: "/admin/messages", label: "Messages", roles: ["super_admin", "editor", "finance"] },
+  { href: "/admin/messages", label: "Messages", roles: SUPER },
 ];
 
 /** Keep only what a role may open (a group disappears when none of its pages are allowed). */
@@ -74,14 +79,14 @@ export function visibleNav(items: NavItem[], role: Role): import("./nav").NavLin
 
 /** The buttons shown at the top of the "Setup" section. */
 export const SETUP: NavItem[] = [
-  { href: "/admin/content/home", label: "Home page", roles: ["super_admin", "editor"] },
-  { href: "/admin/content/news", label: "News", roles: ["super_admin", "editor"] },
-  { href: "/admin/content/stories", label: "Stories", roles: ["super_admin", "editor"] },
-  { href: "/admin/content/work", label: "Our work", roles: ["super_admin", "editor"] },
-  { href: "/admin/content/team", label: "Team", roles: ["super_admin", "editor"] },
-  { href: "/admin/settings", label: "Settings", roles: ["super_admin", "editor"] },
-  { href: "/admin/banks", label: "Donate Us (banks)", roles: ["super_admin", "finance"] },
-  { href: "/admin/rules", label: "Donation rules", roles: ["super_admin", "finance", "editor", "viewer"] },
-  { href: "/admin/app", label: "Android app", roles: ["super_admin", "editor"] },
-  { href: "/admin/health", label: "System check", roles: ["super_admin"] },
+  { href: "/admin/content/home", label: "Home page", roles: SUPER },
+  { href: "/admin/content/news", label: "News", roles: SUPER },
+  { href: "/admin/content/stories", label: "Stories", roles: SUPER },
+  { href: "/admin/content/work", label: "Our work", roles: SUPER },
+  { href: "/admin/content/team", label: "Team", roles: SUPER },
+  { href: "/admin/settings", label: "Settings", roles: SUPER },
+  { href: "/admin/banks", label: "Donate Us (banks)", roles: SUPER },
+  { href: "/admin/rules", label: "Donation rules", roles: SUPER },
+  { href: "/admin/app", label: "Android app", roles: SUPER },
+  { href: "/admin/health", label: "System check", roles: SUPER },
 ];

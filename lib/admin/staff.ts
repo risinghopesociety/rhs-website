@@ -6,9 +6,9 @@ export type StaffUser = { id: string; name: string; email: string; phone: string
 
 export const ROLES: { value: Role; label: string; help: string }[] = [
   { value: "super_admin", label: "Super admin", help: "Everything, including users." },
-  { value: "finance", label: "Finance", help: "Members, charity entry, cash book, help cases, banks, rules." },
-  { value: "editor", label: "Editor", help: "Website content and messages." },
-  { value: "viewer", label: "Viewer", help: "Can look, cannot change." },
+  { value: "finance", label: "Finance", help: "Works only on the cases assigned to them." },
+  { value: "editor", label: "Editor", help: "Works only on the cases assigned to them." },
+  { value: "viewer", label: "Staff member", help: "Works only on the cases assigned to them." },
 ];
 export const roleLabel = (r: Role | null) => ROLES.find((x) => x.value === r)?.label ?? "No access";
 
