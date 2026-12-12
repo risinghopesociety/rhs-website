@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { cloudinaryConfigured, deletePrivatePhoto, uploadPrivatePhoto } from "@/lib/cloudinary";
 import { CNIC_RE, formatCnic } from "@/lib/format";

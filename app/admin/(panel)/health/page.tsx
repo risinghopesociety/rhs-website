@@ -1,5 +1,5 @@
 import { Card, H1 } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { cloudinarySelfTest, type Step } from "@/lib/cloudinary";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -29,7 +29,7 @@ const Row = ({ s }: { s: Step }) => (
 );
 
 export default async function HealthPage() {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
 
   const env: Step[] = ENV.map((e) => {
     const has = Boolean(process.env[e.name]);

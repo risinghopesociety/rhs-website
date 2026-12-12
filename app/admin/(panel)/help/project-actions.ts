@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { requireModule, requireStaff } from "@/lib/admin/auth";
 import { caseAccess } from "@/lib/admin/case-access";
 import { ENTITIES, buildPayload } from "@/lib/admin/entities";
 import { audit, flash } from "@/lib/admin/util";
@@ -49,7 +49,7 @@ const PROJECT_FIELDS = ENTITIES.work.fields.filter((f) => ["title", "summary", "
 
 /** Puts a finished case on the Our Work page (or takes it off), with its photos, videos and the two switches. */
 export async function saveProject(fd: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireModule("help");
   const id = idOf(fd);
   if (!id.success) flash("/admin/help", "error", "Bad request.");
   const back = `/admin/help/${id.data}`;

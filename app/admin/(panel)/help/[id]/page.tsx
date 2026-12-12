@@ -10,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ConfirmStep } from "@/components/admin/ConfirmStep";
 import { stageOf } from "@/lib/case-stage";
-import { requireStaff } from "@/lib/admin/auth";
+import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { caseAccess } from "@/lib/admin/case-access";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -25,7 +25,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   // The super admin opens any case. Everyone else opens only a case assigned to them.
   const access = await caseAccess(staff, id);
   if (!access) redirect("/admin?e=forbidden");
-  const isSuper = staff.role === "super_admin";
+  const isSuper = hasModule(staff, "help"); // may manage every case (assign, reopen, put on the website)
   const db = isSuper ? await createClient() : createAdminClient();
   if (!db) notFound();
   const { data: g } = await db.from("grant_requests").select("*").eq("id", id).maybeSingle();
@@ -125,7 +125,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             <div className="space-y-4">
               <h2 className="text-xl font-bold">4. {stage === "Rejected" ? "Rejected and closed" : stage === "Completed" ? "Completed" : "Closed"}</h2>
               <p className="text-muted">This case is finished.{!isSuper && " The super admin can put it on the website."}</p>
-              {staff.role === "super_admin" && (
+              {isSuper && (
                 <form action={updateCase}>
                   {hidden("reopen")}
                   <ConfirmButton message="Reopen this case? It goes back to the first stage." className={`${btn2Cls} w-full sm:w-auto`}>Reopen case</ConfirmButton>

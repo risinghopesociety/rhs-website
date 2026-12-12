@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { ASSIGNEE_STEPS, caseAccess } from "@/lib/admin/case-access";
 import { audit, flash } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
@@ -40,7 +40,7 @@ export async function updateCase(fd: FormData) {
   const { data: g } = await db!.from("grant_requests").select("status, decision").eq("id", v.id).maybeSingle();
   if (!g) flash("/admin/help", "error", "Case not found.");
   if (!stepAllowed(v.step, stageOf(g!.status, g!.decision))) flash(back, "error", "This case has already moved to another stage. Check it below.");
-  if (v.step === "reopen" && staff.role !== "super_admin") flash(back, "error", "Only a super admin can reopen a case.");
+  if (v.step === "reopen" && !hasModule(staff, "help")) flash(back, "error", "Only the person who manages charity help can reopen a case.");
 
   let change: Record<string, unknown>;
   let done: string;

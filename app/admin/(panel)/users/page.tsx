@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge, Flash, H1, btn2Cls, btnCls } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { MODULES, requireStaff } from "@/lib/admin/auth";
 import { listStaff, roleLabel } from "@/lib/admin/staff";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -35,6 +35,7 @@ export default async function UserList({ searchParams }: { searchParams: Promise
               <Badge value={u.active ? "Active" : "Switched off"} />
             </div>
             <p className="mt-2 text-sm"><strong>{roleLabel(u.role)}</strong>{u.phone && <> · <a href={`tel:${u.phone}`} className="underline" dir="ltr">{u.phone}</a></>} · Open cases: <strong>{open.get(u.id) ?? 0}</strong></p>
+            <p className="mt-1 text-sm text-muted">{u.role === "super_admin" ? "All parts of the office" : u.modules.length ? u.modules.map((k) => MODULES.find((m) => m.key === k)?.label ?? k).join(" · ") : "Own assigned cases only"}</p>
             <Link href={`/admin/users/${u.id}`} className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Edit</Link>
           </li>
         ))}

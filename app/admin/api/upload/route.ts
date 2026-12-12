@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { getStaff } from "@/lib/admin/auth";
+import { getStaff, hasModule } from "@/lib/admin/auth";
 import { signPublicUpload } from "@/lib/cloudinary";
 import { checkUpload } from "@/lib/upload-rules";
 
@@ -12,12 +12,12 @@ export async function POST(request: NextRequest) {
   if (origin && new URL(origin).host !== request.headers.get("host")) return deny(403, "Not allowed.");
 
   const staff = await getStaff();
-  if (!staff?.role || !["super_admin"].includes(staff.role)) return deny(403, "You do not have permission to upload.");
+  if (!staff?.role || !(["setup", "help", "members"] as const).some((m) => hasModule(staff as never, m))) return deny(403, "You do not have permission to upload.");
 
   const body = (await request.json().catch(() => null)) as { type?: unknown; size?: unknown; version?: unknown } | null;
   const check = checkUpload(body?.type, body?.size);
   if (!check.ok) return deny(400, check.error);
-  if (check.kind === "apk" && staff.role === "finance") return deny(403, "You do not have permission to upload.");
+  if (check.kind === "apk" && !hasModule(staff as never, "setup")) return deny(403, "You do not have permission to upload.");
 
   // Photos and videos get a random name. An APK gets a readable one: app/Rising-Hope-Society-1.0.2-ab12cd34.apk (a file in Cloudinary "raw" keeps its extension).
   const version = typeof body?.version === "string" ? body.version.replace(/[^0-9A-Za-z.\-]/g, "").slice(0, 20) : "";

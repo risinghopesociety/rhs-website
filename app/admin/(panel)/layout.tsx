@@ -1,18 +1,18 @@
 import { LogoMark } from "@/components/Logo";
-import { NAV, SETUP, requireStaff, visibleNav } from "@/lib/admin/auth";
+import { NAV, requireStaff, visibleNav, visibleSetup } from "@/lib/admin/auth";
 import { signOut } from "../login/actions";
 import { PBtn } from "@/components/Busy";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { SetupTabs } from "@/components/admin/SetupTabs";
 import { MobileNav } from "@/components/admin/MobileNav";
 
-const ROLE_LABEL = { super_admin: "Super admin", editor: "Editor", finance: "Finance", viewer: "Viewer" } as const;
+const ROLE_LABEL = { super_admin: "Super admin", editor: "Staff member", finance: "Staff member", viewer: "Staff member" } as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
-  const setup = SETUP.filter((n) => n.roles.includes(staff.role));
+  const setup = visibleSetup(staff);
   const links = [
-    ...visibleNav(NAV, staff.role),
+    ...visibleNav(NAV, staff),
     ...(setup.length ? [{ href: setup[0].href, label: "Setup", match: setup.map((n) => n.href) }] : []),
   ];
   const who = (

@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { ownPublicPrefix } from "@/lib/cloudinary";
 import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
@@ -26,7 +26,7 @@ function refresh() {
 }
 
 export async function publishVersion(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const raw = Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")]));
   // Either a file uploaded on this page, or a link to a file hosted elsewhere (for example a GitHub release).
   if (!raw.apk_url && raw.link) raw.apk_url = raw.link;
@@ -53,7 +53,7 @@ export async function publishVersion(fd: FormData) {
 }
 
 export async function makeCurrent(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const id = z.string().uuid().safeParse(fd.get("id"));
   if (!id.success) flash(BACK, "error", "Bad request.");
   const { error } = await (await createClient()).rpc("set_current_app_version", { p_id: id.data! });

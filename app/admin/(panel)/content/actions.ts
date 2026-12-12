@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { ENTITIES, buildPayload } from "@/lib/admin/entities";
 import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +17,7 @@ function refresh(entityKey: string, id?: string) {
 }
 
 export async function saveEntity(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const key = String(fd.get("entity") ?? "");
   const entity = ENTITIES[key];
   if (!entity) flash("/admin", "error", "Unknown content type.");
@@ -45,7 +45,7 @@ export async function saveEntity(fd: FormData) {
 }
 
 export async function deleteEntity(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const key = String(fd.get("entity") ?? "");
   const entity = ENTITIES[key];
   const id = z.string().uuid().safeParse(fd.get("id"));

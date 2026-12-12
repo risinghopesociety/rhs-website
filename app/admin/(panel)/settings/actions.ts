@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +28,7 @@ const schema = z.object({
 });
 
 export async function saveSite(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const p = schema.safeParse(Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")])));
   if (!p.success) flash(BACK, "error", "Please check: " + p.error.issues.map((i) => i.path[0]).join(", "));
   const v = p.data;

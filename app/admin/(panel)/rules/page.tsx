@@ -1,14 +1,14 @@
 import { addRule, deleteRule } from "./actions";
 import { Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, inputCls, rs } from "@/components/admin/ui";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function RulesPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const sp = await searchParams;
   const { data } = await (await createClient()).from("validation_rules").select("id, label, min_amount, days").order("min_amount");
-  const writable = can(staff.role, WRITE_MEMBERS);
+  const writable = true;
 
   return (
     <>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { audit, flash, safeTerm } from "@/lib/admin/util";
 import { CNIC_RE, formatCnic, todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +19,7 @@ const schema = z.object({
 const BACK = "/admin/donations";
 
 export async function addDonation(formData: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireModule("donations");
   const parsed = schema.safeParse(Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(formData.get(k) ?? "")])));
   if (!parsed.success) flash(BACK, "error", "Check the amount and date.");
   const v = parsed.data;
@@ -56,7 +56,7 @@ export async function addDonation(formData: FormData) {
 export type FoundMember = { registration_no: string; full_name: string; cnic: string };
 
 export async function findMembers(term: string): Promise<FoundMember[]> {
-  await requireStaff(WRITE_MEMBERS);
+  await requireModule("donations");
   const q = safeTerm(String(term));
   if (q.length < 2) return [];
   const { data } = await (await createClient()).from("members").select("registration_no, full_name, cnic")

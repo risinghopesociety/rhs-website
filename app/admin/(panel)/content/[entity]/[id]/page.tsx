@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import { saveEntity } from "../../actions";
 import { ImageField, MediaListField } from "@/components/admin/MediaFields";
 import { Card, Flash, H1, Label, StickyActions, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function EntityEdit({ params, searchParams }: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
   const { entity: key, id } = await params;
   const entity = ENTITIES[key];
   if (!entity) notFound();

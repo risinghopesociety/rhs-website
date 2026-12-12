@@ -4,7 +4,7 @@ import { setUserActive, updateUser } from "../actions";
 import { Badge, Card, Flash, H1, Label, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { PBtn } from "@/components/Busy";
-import { requireStaff } from "@/lib/admin/auth";
+import { MODULES, requireStaff } from "@/lib/admin/auth";
 import { ROLES, listStaff } from "@/lib/admin/staff";
 
 export default async function EditUser({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -30,8 +30,20 @@ export default async function EditUser({ params, searchParams }: { params: Promi
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               {ROLES.map((r) => (
                 <label key={r.value} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                  <input type="radio" name="role" value={r.value} required defaultChecked={u.role === r.value} className="mt-1 size-5 accent-green" />
+                  <input type="radio" name="role" value={r.value} required defaultChecked={r.value === "super_admin" ? u.role === "super_admin" : u.role !== "super_admin"} className="mt-1 size-5 accent-green" />
                   <span><span className="block font-semibold text-ink">{r.label}</span><span className="block text-sm text-muted">{r.help}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm font-medium text-ink">Parts of the office this person works in</legend>
+            <p className="text-sm text-muted">Tick only what you give them. They see only these in their menu (plus the Dashboard and their own assigned cases). Not needed for a super admin.</p>
+            <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+              {MODULES.map((m) => (
+                <label key={m.key} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
+                  <input type="checkbox" name="modules" value={m.key} defaultChecked={u.modules.includes(m.key)} className="mt-1 size-5 accent-green" />
+                  <span><span className="block font-semibold text-ink">{m.label}</span><span className="block text-sm text-muted">{m.help}</span></span>
                 </label>
               ))}
             </div>

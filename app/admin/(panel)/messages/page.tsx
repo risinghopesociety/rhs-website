@@ -1,11 +1,11 @@
 import { toggleRead } from "./actions";
 import { Badge, Flash, H1, Table, Td, btn2Cls, dmy } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function Messages({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("messages");
   const sp = await searchParams;
   const { data } = await (await createClient()).from("contact_messages").select("id, name, email, phone, message, is_read, created_at").order("is_read").order("created_at", { ascending: false }).limit(200);
   return (

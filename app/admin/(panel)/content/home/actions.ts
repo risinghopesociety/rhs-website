@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { defaultHome, type HomeContent } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +11,7 @@ const SLOTS = 6;
 const urlOk = (v: string) => v === "" || /^https:\/\/[^\s"'<>]+$/.test(v) || /^\/[^\s"'<>]*$/.test(v);
 
 export async function saveHome(fd: FormData) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("setup");
   const get = (n: string, max = 400) => String(fd.get(n) ?? "").trim().slice(0, max);
   const bi = (n: string, max?: number) => ({ en: get(`${n}_en`, max), ur: get(`${n}_ur`, max) });
 

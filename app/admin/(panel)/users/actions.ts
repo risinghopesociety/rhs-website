@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireStaff } from "@/lib/admin/auth";
+import { MODULES, cleanModules, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -10,8 +10,11 @@ const LIST = "/admin/users";
 const base = {
   full_name: z.string().trim().min(2, "name").max(100),
   phone: z.string().trim().max(30),
-  role: z.enum(["super_admin", "editor", "finance", "viewer"]),
+  role: z.enum(["super_admin", "editor", "finance", "viewer"]).transform((r) => (r === "super_admin" ? r : "viewer")),
 };
+/** The parts of the office ticked on the form. A super admin needs none (has all). */
+const modulesOf = (fd: FormData, role: string) => (role === "super_admin" ? [] : cleanModules(fd.getAll("modules").map(String)));
+void MODULES;
 const password = z.string().min(10, "password").max(72);
 const create = z.object({ ...base, email: z.string().trim().toLowerCase().email("email").max(120), password });
 const update = z.object({ ...base, id: z.string().uuid(), new_password: z.union([z.literal(""), password]) });
@@ -31,12 +34,12 @@ export async function createUser(fd: FormData) {
   const { data, error } = await db!.auth.admin.createUser({ email: v.email, password: v.password, email_confirm: true, user_metadata: { full_name: v.full_name } });
   if (error || !data.user) flash(back, "error", /already|registered|exists/i.test(error?.message ?? "") ? "This email already has an account." : "Could not create the user.");
   // The database creates a profile with no role; here it gets its name, phone and role.
-  const up = await db!.from("profiles").upsert({ id: data!.user!.id, full_name: v.full_name, phone: v.phone, role: v.role, is_active: true });
+  const up = await db!.from("profiles").upsert({ id: data!.user!.id, full_name: v.full_name, phone: v.phone, role: v.role, modules: modulesOf(fd, v.role), is_active: true });
   if (up.error) {
     await db!.auth.admin.deleteUser(data!.user!.id); // do not leave an account without a role
-    flash(back, "error", "Could not save the user's role. Did you run migration 0009?");
+    flash(back, "error", "Could not save the user's role. Did you run migrations 0009 and 0012?");
   }
-  await audit(staff.id, "create_user", "profiles", data!.user!.id, { email: v.email, role: v.role });
+  await audit(staff.id, "create_user", "profiles", data!.user!.id, { email: v.email, role: v.role, modules: modulesOf(fd, v.role) });
   revalidatePath(LIST);
   flash(LIST, "ok", `User ${v.full_name} created. Give them the email and the password you typed.`);
 }
@@ -59,13 +62,13 @@ export async function updateUser(fd: FormData) {
     const { data: cur } = await db!.from("profiles").select("role").eq("id", v.id).maybeSingle();
     if (cur?.role === "super_admin") flash(back, "error", "There must always be at least one super admin.");
   }
-  const { error } = await db!.from("profiles").update({ full_name: v.full_name, phone: v.phone, role: v.role }).eq("id", v.id);
+  const { error } = await db!.from("profiles").update({ full_name: v.full_name, phone: v.phone, role: v.role, modules: modulesOf(fd, v.role) }).eq("id", v.id);
   if (error) flash(back, "error", "Could not save.");
   if (v.new_password) {
     const r = await db!.auth.admin.updateUserById(v.id, { password: v.new_password });
     if (r.error) flash(back, "error", "Saved, but the new password was not accepted.");
   }
-  await audit(staff.id, "update_user", "profiles", v.id, { role: v.role, password_changed: !!v.new_password });
+  await audit(staff.id, "update_user", "profiles", v.id, { role: v.role, modules: modulesOf(fd, v.role), password_changed: !!v.new_password });
   revalidatePath(LIST);
   flash(back, "ok", v.new_password ? "Saved. The password was changed." : "Saved.");
 }

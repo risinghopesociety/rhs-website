@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteEntity } from "../actions";
 import { Badge, Flash, H1, Table, Td, btn2Cls, btnCls, dmy } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { ENTITIES, type Bi } from "@/lib/admin/entities";
 import { optimize } from "@/lib/media";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 type Row = Record<string, unknown> & { id: string; is_published: boolean };
 
 export default async function EntityList({ params, searchParams }: { params: Promise<{ entity: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
   const { entity: key } = await params;
   const entity = ENTITIES[key];
   if (!entity) notFound();

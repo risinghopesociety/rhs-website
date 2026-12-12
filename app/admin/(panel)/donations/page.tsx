@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { addDonation } from "./actions";
 import { Card, Flash, H1, Label, Pager, Table, Td, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ import { MemberPicker } from "@/components/admin/MemberPicker";
 import { PBtn } from "@/components/Busy";
 
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; page?: string }> }) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("donations");
   const sp = await searchParams;
   const page = pageOf(sp.page);
   const db = await createClient();
@@ -24,7 +24,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
       <H1 sub="Every donation also adds an inflow to the cashbook.">Charity entry</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
-      {can(staff.role, WRITE_MEMBERS) && (
+      {(
         <Card className="mb-8">
           <h2 className="text-xl font-bold">New charity entry</h2>
           <form action={addDonation} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

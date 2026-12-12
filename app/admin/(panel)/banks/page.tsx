@@ -1,11 +1,11 @@
 import { addBank, deleteBank, toggleBank } from "./actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function BanksPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
   const sp = await searchParams;
   const { data } = await (await createClient()).from("bank_accounts").select("*").order("sort_order").order("bank_name");
   return (

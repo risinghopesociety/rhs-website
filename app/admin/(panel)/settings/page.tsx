@@ -1,13 +1,13 @@
 import { saveSite } from "./actions";
 import { ImageField } from "@/components/admin/MediaFields";
 import { Card, Flash, H1, Label, StickyActions, btnCls, inputCls } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { defaultSite, type SiteSettings } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
   const sp = await searchParams;
   const { data } = await (await createClient()).from("site_content").select("data").eq("key", "site").maybeSingle();
   const site: SiteSettings = { ...defaultSite, ...((data?.data as Partial<SiteSettings>) ?? {}) };

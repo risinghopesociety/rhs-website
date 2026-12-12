@@ -4,7 +4,7 @@ import { correctMember } from "./actions";
 import { PhotoReplace } from "@/components/admin/PhotoReplace";
 import { Card, Flash, H1, Label, StickyActions, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
 import { PBtn } from "@/components/Busy";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule, requireStaff } from "@/lib/admin/auth";
 import { OPTIONS } from "@/lib/forms-i18n";
 import { createClient } from "@/lib/supabase/server";
 

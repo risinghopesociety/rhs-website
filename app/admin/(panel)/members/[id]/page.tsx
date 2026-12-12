@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { updateMember } from "../actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { effectiveStatus } from "@/lib/format";
 import { CardActions } from "@/components/card/CardActions";
 import { buildCardData } from "@/lib/card-data";
@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
 export default async function MemberPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("members");
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -22,7 +22,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   if (!m) notFound();
   const { data: donations } = await db.from("charity_donations").select("id, donated_on, amount, method, reference, valid_upto, days_added").eq("member_id", id).order("donated_on", { ascending: false });
   const photo = m.photo_url ? `/admin/api/photo/${m.id}` : null;   // served by our own protected route
-  const writable = can(staff.role, WRITE_MEMBERS);
+  const writable = true;
   const card = await buildCardData(m, await getSite());
   const shown = effectiveStatus(m.status, m.valid_upto);
 

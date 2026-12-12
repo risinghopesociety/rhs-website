@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { addCashEntry } from "./actions";
 import { Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { cashLines, type CashEntry } from "@/lib/case-ledger";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +14,7 @@ const shift = (ym: string, by: number) => {
 };
 
 export default async function Cashbook({ searchParams }: { searchParams: Promise<{ m?: string; ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin"]);
+  const staff = await requireModule("cashbook");
   const sp = await searchParams;
   const thisMonth = todayKarachi().slice(0, 7);
   const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : thisMonth;
@@ -55,7 +55,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         {tile("Balance, all time", Number(s.total_in) - Number(s.total_out))}
       </div>
 
-      {can(staff.role, WRITE_MEMBERS) && (
+      {(
         <Card className="mb-8">
           <h2 className="text-xl font-bold">Add an entry</h2>
           <form action={addCashEntry} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

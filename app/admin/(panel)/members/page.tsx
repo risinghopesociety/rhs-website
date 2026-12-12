@@ -3,7 +3,7 @@ import { Badge, Flash, H1, Pager, btn2Cls, dmy } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { LiveSearch } from "@/components/admin/LiveSearch";
 import { quickStatus } from "./actions";
-import { WRITE_MEMBERS, can, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { effectiveStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 const STATUSES = ["Underprocess", "Active", "Expired", "Banned"] as const;
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string; ok?: string; error?: string }> }) {
-  const staff = await requireStaff(["super_admin"]);
-  const writable = can(staff.role, WRITE_MEMBERS);
+  const staff = await requireModule("members");
+  const writable = true;
   const sp = await searchParams;
   const status = STATUSES.find((s) => s === sp.status);
   const q = safeTerm(sp.q ?? "");

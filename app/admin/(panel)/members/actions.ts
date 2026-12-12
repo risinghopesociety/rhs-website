@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +17,7 @@ const schema = z.object({
 });
 
 export async function updateMember(formData: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireModule("members");
   const parsed = schema.safeParse(Object.fromEntries(["id", "status", "membership_type", "designation", "valid_upto", "admin_comments"].map((k) => [k, String(formData.get(k) ?? "")])));
   const back = `/admin/members/${String(formData.get("id") ?? "")}`;
   if (!parsed.success) flash(back, "error", "Please check the form: " + parsed.error.issues.map((i) => i.path[0]).join(", "));
@@ -46,7 +46,7 @@ const quick = z.object({ id: z.string().uuid(), to: z.enum(["Active", "Expired",
 
 /** Approve / expire / ban straight from the list. */
 export async function quickStatus(formData: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireModule("members");
   const parsed = quick.safeParse(Object.fromEntries(Object.keys(quick.shape).map((k) => [k, String(formData.get(k) ?? "")])));
   if (!parsed.success) flash("/admin/members", "error", "Bad request.");
   const v = parsed.data;

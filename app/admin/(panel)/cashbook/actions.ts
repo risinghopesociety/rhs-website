@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { WRITE_MEMBERS, requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +16,7 @@ const schema = z.object({
 });
 
 export async function addCashEntry(fd: FormData) {
-  const staff = await requireStaff(WRITE_MEMBERS);
+  const staff = await requireModule("cashbook");
   const month = String(fd.get("m") ?? "").match(/^\d{4}-\d{2}$/) ? String(fd.get("m")) : "";
   const back = month ? `/admin/cashbook?m=${month}` : "/admin/cashbook";
   const p = schema.safeParse(Object.fromEntries(Object.keys(schema.shape).map((k) => [k, String(fd.get(k) ?? "")])));

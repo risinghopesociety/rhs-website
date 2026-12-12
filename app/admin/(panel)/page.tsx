@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { NAV, hasModule, visibleNav } from "@/lib/admin/auth";
 
 const MSG: Record<string, string> = { forbidden: "Your role cannot open that page." };
 
@@ -23,6 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     const adb = createAdminClient();
     const rows = adb ? ((await adb.from("grant_requests").select("status, decision").eq("assigned_user", staff.id).limit(1000)).data ?? []) : [];
     const n = (f: (r: { status: string; decision: string }) => boolean) => rows.filter(f).length;
+    const areas = visibleNav(NAV, staff).filter((l) => l.href !== "/admin" && l.href !== "/admin/users/tasks");
     return (
       <>
         <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
@@ -35,6 +37,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {tile("Finished", n((r) => r.status === "Closed"), "/admin/users/tasks")}
           </div>
         </section>
+        {areas.length > 0 && (
+          <section className="mb-7">
+            <h2 className="mb-3 !text-lg !font-semibold">Your areas</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              {areas.map((a) => <Link key={a.href} href={a.href} className="card-flat min-w-0 rounded-2xl border border-line bg-surface p-4 font-semibold text-ink hover:border-ink/40">{a.label}</Link>)}
+            </div>
+          </section>
+        )}
         {!adb && <p className="rounded-2xl bg-danger/10 px-4 py-3 font-medium text-danger">The service key is not set on the server, so tasks cannot be read.</p>}
         <Link href="/admin/users/tasks" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">Open my tasks</Link>
       </>
@@ -42,7 +52,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }
   const db = await createClient();
 
-  if (staff.role === "super_admin" || staff.role === "finance") await db.rpc("sync_member_validity");
+  if (hasModule(staff, "members")) await db.rpc("sync_member_validity");
 
   const count = async (table: string, f?: (q: any) => any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     let q = db.from(table).select("*", { count: "exact", head: true });

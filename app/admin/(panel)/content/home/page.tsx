@@ -1,7 +1,7 @@
 import { saveHome } from "./actions";
 import { ImageField } from "@/components/admin/MediaFields";
 import { Card, Flash, H1, Label, btnCls, inputCls } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/auth";
+import { requireModule } from "@/lib/admin/auth";
 import { defaultHome, type HomeContent } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
@@ -9,7 +9,7 @@ import { PBtn } from "@/components/Busy";
 const SLOTS = 6;
 
 export default async function HomeEditor({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  await requireModule("setup");
   const sp = await searchParams;
   const { data } = await (await createClient()).from("site_content").select("data").eq("key", "home").maybeSingle();
   const h: HomeContent = { ...defaultHome, ...((data?.data as Partial<HomeContent>) ?? {}) };
