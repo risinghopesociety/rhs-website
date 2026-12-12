@@ -118,3 +118,10 @@ Admin menu: **Users** (Create user · User list · Task assigned), Members, **Ch
 - Assigning a case, reopening it and putting it on the website (On air) stay with the super admin.
 - Run migration `0011_assignee_costs.sql` so an assigned user can add case costs.
 - The PDF report on the Our Work page now includes the project photos (cover first, up to six).
+
+## Giving staff their parts of the office (v11)
+
+- **Users → Create user / Edit**: tick the parts a staff member works in: Members, Charity entry, Cash book, Charity help, Messages, Setup. They see only those in their menu (and can open only those pages), plus the Dashboard and **My tasks** (cases assigned to them).
+- Users and "Correct member details" stay with the super admin. A super admin always has every part.
+- "Charity help" means all cases (assign, approve or reject, costs, put on the website). Without it, a person still works on the cases assigned to them.
+- Run migration `0012_staff_modules.sql`. It also lets the database treat the ticked parts as the access that part needs.

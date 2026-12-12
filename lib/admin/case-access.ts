@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Staff } from "./auth";
+import { hasModule, type Staff } from "./auth";
 
 export const ASSIGNEE_STEPS = ["verify", "progress", "complete"] as const;
 
@@ -9,7 +9,7 @@ export const ASSIGNEE_STEPS = ["verify", "progress", "complete"] as const;
  * Returns the access, or null when this person has nothing to do with the case.
  */
 export async function caseAccess(staff: Staff & { role: string }, grantId: string): Promise<{ owner: boolean } | null> {
-  if (staff.role === "super_admin") return { owner: false };
+  if (hasModule(staff as Staff & { role: "super_admin" }, "help")) return { owner: false };
   if (!/^[0-9a-f-]{36}$/i.test(grantId)) return null;
   const db = createAdminClient();
   if (!db) return null;
