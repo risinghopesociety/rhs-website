@@ -1,3 +1,4 @@
+import { cache } from "react";
 import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -19,19 +20,21 @@ export const cleanModules = (v: unknown): Module[] => (Array.isArray(v) ? v.filt
 
 export type Staff = { id: string; email: string; name: string; role: Role | null; modules: Module[] };
 
-export async function getStaff(): Promise<Staff | null> {
+export const getStaff = cache(async function getStaff(): Promise<Staff | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   if (!user) return null;
-  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle();
-  // Separate, tolerant queries: these columns come from migrations 0009 and 0012.
-  const { data: act } = await supabase.from("profiles").select("is_active").eq("id", user.id).maybeSingle();
-  const { data: mod } = await supabase.from("profiles").select("modules").eq("id", user.id).maybeSingle();
+  // Separate, tolerant queries (these columns come from migrations 0009 and 0012), sent together so the page opens faster.
+  const [{ data: profile }, { data: act }, { data: mod }] = await Promise.all([
+    supabase.from("profiles").select("full_name, role").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("is_active").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("modules").eq("id", user.id).maybeSingle(),
+  ]);
   const off = act?.is_active === false;
   return { id: user.id, email: user.email ?? "", name: profile?.full_name || user.email || "", role: off ? null : ((profile?.role as Role | null) ?? null), modules: cleanModules(mod?.modules) };
-}
+});
 
 /** Use at the top of every admin page and action. A signed-in account with no role gets nothing. */
 export async function requireStaff(roles?: Role[]): Promise<Staff & { role: Role }> {
@@ -61,13 +64,7 @@ const allowed = (a: Access, s: Pick<Staff, "role" | "modules">) =>
 export const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", access: "all" },
   { href: "/admin/verifications", label: "Verifications", access: "all" },
-  {
-    href: "/admin/users", label: "Users", access: "super",
-    children: [
-      { href: "/admin/users/new", label: "Create user", access: "super" },
-      { href: "/admin/users", label: "User list", access: "super" },
-    ],
-  },
+  { href: "/admin/users", label: "Users", access: "super" },
   { href: "/admin/members", label: "Members", access: "members" },
   {
     href: "/admin/donations", label: "Charity entry & cash book", access: "all",

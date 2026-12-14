@@ -145,3 +145,7 @@ Run `supabase/migrations/0014_team_contacts.sql` once. Then in Admin → Content
 - The report does not move the case. The super admin sees it on the case (filled into the verification form), adds the approved amount and decides.
 - The super admin (and anyone with the Charity help part) sees every case in Verifications; everyone else sees only the cases given to them.
 - No new migration for this version (Team contacts still need 0014).
+
+## Users page and click feedback (v15)
+- **Users** is one menu item with no drop-down. The page has the **Add user** form on top and the **User list** below, each person with **View · Edit · Delete**. Delete is refused while the person still has open cases and is replaced by "switch off" when old work points to the account.
+- Every link tapped in the staff panel (dashboard tiles, tabs, lists) shows a moving bar at the top at once, so a slow page no longer looks stuck. The staff lookup is also cached per request and its queries run together, so pages open faster.
