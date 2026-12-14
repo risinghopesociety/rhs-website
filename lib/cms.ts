@@ -54,7 +54,9 @@ function publicClient(tags: string[]) {
 export async function getTeam(): Promise<TeamMember[]> {
   const db = publicClient(["content", "team"]);
   if (!db) return [];
-  const { data } = await db.from("team_members").select("id,name,role_title,bio,photo_url").eq("is_published", true).order("sort_order");
+  const full = await db.from("team_members").select("id,name,role_title,bio,photo_url,phone,whatsapp,email,facebook,instagram,youtube,since_year,city,qualification,looks_after").eq("is_published", true).order("sort_order");
+  // Before migration 0014 is run the new columns do not exist: fall back to the basic list instead of an empty page.
+  const { data } = full.error ? await db.from("team_members").select("id,name,role_title,bio,photo_url").eq("is_published", true).order("sort_order") : full;
   return (data ?? []) as TeamMember[];
 }
 

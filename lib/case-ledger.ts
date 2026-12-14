@@ -49,3 +49,19 @@ export function dmyKarachi(iso: string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", day: "2-digit", month: "2-digit", year: "numeric" }).format(d).replace(/\//g, "-");
 }
+
+/** "12-12-2026, 3:05 pm" in Pakistan time. */
+export function dmyTimeKarachi(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit", hour12: true }).format(d);
+  return `${dmyKarachi(iso)}, ${time}`;
+}
+
+/** The plain words shown in a case history for each kind of event. */
+export const CASE_EVENT_TEXT: Record<string, string> = {
+  applied: "Application received", assign: "Case assigned", verified_ok: "Verification: approved", verified_no: "Verification: rejected, case closed",
+  progress: "Progress update", cost: "Cost added", refund: "Refund added", complete: "Case completed", reopen: "Case reopened",
+  on_air: "Put on the website", off_air: "Taken off the website",
+};

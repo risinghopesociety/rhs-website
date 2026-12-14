@@ -125,3 +125,15 @@ Admin menu: **Users** (Create user · User list · Task assigned), Members, **Ch
 - Users and "Correct member details" stay with the super admin. A super admin always has every part.
 - "Charity help" means all cases (assign, approve or reject, costs, put on the website). Without it, a person still works on the cases assigned to them.
 - Run migration `0012_staff_modules.sql`. It also lets the database treat the ticked parts as the access that part needs.
+
+## One person, one job (v12)
+
+- **Users**: each staff member gets one part (Members, Charity entry, Cash book, Charity help, Messages, Setup) or only their assigned cases.
+- **Members staff** can look and manage status, but a correction to a member's data is sent as a request. The super admin approves it (the change is applied) or rejects it: *Members → Correction requests*.
+- **Charity help** has a history on every case (who did what, when). The super admin's Dashboard shows "Case activity" and "Needs your attention".
+- **Charity entry**: the list opens on a button or a search. After saving a member's donation, the thank-you page offers WhatsApp, email and a letter (PDF).
+- **Cash book** opens only when a month is chosen. **Members list** is a list with a small photo.
+- Run migration `0013_approvals_and_activity.sql`.
+
+## Our Team card (v13)
+Run `supabase/migrations/0014_team_contacts.sql` once. Then in Admin → Content → Team each member can have Phone, WhatsApp, Email, Facebook/Instagram/YouTube links, "With RHS since" year, Area, Qualification and "What this person looks after". The public card shows the photo in an arch with round contact buttons on its lower edge; the other details are listed underneath. Empty fields are simply not shown. Until the migration is run the page still works with the old basic fields.

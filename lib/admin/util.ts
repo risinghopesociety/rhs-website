@@ -19,6 +19,17 @@ export async function audit(actorId: string, action: string, entity: string, ent
   }
 }
 
+/** One line in a charity case's history (who did what, when). Never blocks the work if it cannot be written. */
+export async function logCase(grantId: string, actor: { id: string; name: string }, kind: string, note = "") {
+  try {
+    const db = createAdminClient();
+    if (!db) return;
+    await db.from("case_events").insert({ grant_id: grantId, actor: actor.id, actor_name: actor.name, kind, note: note.slice(0, 500) });
+  } catch {
+    /* the history must not break the work */
+  }
+}
+
 /** Keep user text safe inside a PostgREST filter (no commas, brackets, quotes or wildcards). */
 export const safeTerm = (s: string) => s.replace(/[^\p{L}\p{N}\s@.\-]/gu, "").trim().slice(0, 60);
 

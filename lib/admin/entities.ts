@@ -3,7 +3,7 @@
 
 import { youtubeId } from "../youtube";
 
-export type FieldKind = "bi" | "bi-area" | "image" | "date" | "number" | "bool" | "media" | "youtube";
+export type FieldKind = "bi" | "bi-area" | "image" | "date" | "number" | "bool" | "media" | "youtube" | "phone" | "email" | "link" | "year";
 export type FieldSpec = { name: string; label: string; kind: FieldKind; required?: boolean; help?: string };
 export type Entity = {
   key: string;
@@ -52,6 +52,16 @@ export const ENTITIES: Record<string, Entity> = {
       { name: "role_title", label: "Role", kind: "bi", required: true },
       { name: "bio", label: "Short bio", kind: "bi-area" },
       { name: "photo_url", label: "Photo", kind: "image" },
+      { name: "phone", label: "Phone number (shown as a Call button)", kind: "phone" },
+      { name: "whatsapp", label: "WhatsApp number (leave empty if same as phone)", kind: "phone" },
+      { name: "email", label: "Email", kind: "email" },
+      { name: "facebook", label: "Facebook link", kind: "link" },
+      { name: "instagram", label: "Instagram link", kind: "link" },
+      { name: "youtube", label: "YouTube link", kind: "link" },
+      { name: "since_year", label: "With RHS since (year, for example 2019)", kind: "year" },
+      { name: "city", label: "Area / city", kind: "bi" },
+      { name: "qualification", label: "Qualification / profession", kind: "bi" },
+      { name: "looks_after", label: "What this person looks after", kind: "bi-area" },
       { name: "sort_order", label: "Order (smaller shows first)", kind: "number" },
       { name: "is_published", label: "Show on the website", kind: "bool" },
     ],
@@ -105,6 +115,30 @@ export function buildPayload(entity: Entity, get: (name: string) => string | nul
         const id = v ? youtubeId(v) : null;
         if (v && !id) errors.push(`${f.label}: paste a YouTube video link`);
         data[f.name] = id;
+        break;
+      }
+      case "phone": {
+        const v = (get(f.name) ?? "").trim();
+        if (v && !/^\+?[0-9][0-9 \-]{6,18}$/.test(v)) errors.push(`${f.label}: enter digits only, for example 0300 1234567`);
+        data[f.name] = v || null;
+        break;
+      }
+      case "email": {
+        const v = (get(f.name) ?? "").trim();
+        if (v && (v.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) errors.push(`${f.label}: the email is not valid`);
+        data[f.name] = v || null;
+        break;
+      }
+      case "link": {
+        const v = (get(f.name) ?? "").trim();
+        if (v && (v.length > 300 || !/^https:\/\/[^\s"'<>]+$/.test(v))) errors.push(`${f.label}: paste the full link starting with https://`);
+        data[f.name] = v || null;
+        break;
+      }
+      case "year": {
+        const v = (get(f.name) ?? "").trim();
+        if (v && !/^(19|20)\d{2}$/.test(v)) errors.push(`${f.label}: enter a 4 digit year`);
+        data[f.name] = v || null;
         break;
       }
       case "date": {

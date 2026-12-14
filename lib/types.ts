@@ -1,6 +1,9 @@
 import type { Bi } from "./i18n";
 
-export type TeamMember = { id: string; name: Bi; role_title: Bi; bio: Bi | null; photo_url: string | null };
+export type TeamMember = { id: string; name: Bi; role_title: Bi; bio: Bi | null; photo_url: string | null;
+  phone?: string | null; whatsapp?: string | null; email?: string | null; facebook?: string | null; instagram?: string | null; youtube?: string | null;
+  since_year?: string | null; city?: Bi | null; qualification?: Bi | null; looks_after?: Bi | null;
+};
 export type NewsItem = { id: string; title: Bi; body: Bi; image_url: string | null; published_on: string; tag?: Bi | null };
 export type Story = { id: string; title: Bi; body: Bi; image_url: string | null; created_at: string; category?: Bi | null; location?: Bi | null };
 export type MediaItem = { type: "image" | "video"; url: string };
