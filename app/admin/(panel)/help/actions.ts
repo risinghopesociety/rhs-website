@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { hasModule, requireStaff } from "@/lib/admin/auth";
-import { ASSIGNEE_STEPS, caseAccess } from "@/lib/admin/case-access";
+import { caseAccess } from "@/lib/admin/case-access";
 import { audit, flash, logCase } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
 import { assignableStaff } from "@/lib/admin/staff";
@@ -31,10 +31,10 @@ export async function updateCase(fd: FormData) {
   if (!p.success) flash(back, "error", "Check: " + p.error.issues.map((i) => String(i.path[0]).replace(/_/g, " ")).join(", "));
   const v = p.data;
 
-  // The super admin moves any case. The person a case is assigned to can verify it, save progress and complete it.
+  // Only the person who manages charity help moves a case. The person it is assigned to writes a verification report only (verifications/actions.ts).
   const access = await caseAccess(staff, v.id);
   if (!access) flash("/admin", "error", "That case is not assigned to you.");
-  if (access!.owner && !(ASSIGNEE_STEPS as readonly string[]).includes(v.step)) flash(back, "error", "Only the super admin can do that step.");
+  if (access!.owner) flash(`/admin/verifications/${v.id}`, "error", "You can only write the verification report on this case.");
   const db = access!.owner ? createAdminClient() : await createClient();
   if (!db) flash(back, "error", "The service key is not set on the server.");
   const { data: g } = await db!.from("grant_requests").select("status, decision").eq("id", v.id).maybeSingle();

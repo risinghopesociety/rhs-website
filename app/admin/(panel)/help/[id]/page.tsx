@@ -25,6 +25,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   // The super admin opens any case. Everyone else opens only a case assigned to them.
   const access = await caseAccess(staff, id);
   if (!access) redirect("/admin?e=forbidden");
+  if (access.owner) redirect(`/admin/verifications/${id}`); // the assigned member only does the field verification
   const isSuper = hasModule(staff, "help"); // may manage every case (assign, reopen, put on the website)
   const db = isSuper ? await createClient() : createAdminClient();
   if (!db) notFound();
@@ -56,7 +57,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <Link href={isSuper ? "/admin/help" : "/admin/users/tasks"} className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">{isSuper ? "← All requests" : "← My tasks"}</Link>
+      <Link href="/admin/help" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← All requests</Link>
       <H1 sub={g.help_type ?? ""}>{g.crn}</H1>
       <Flash ok={sp.ok} error={sp.error} />
       <ol className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -81,17 +82,22 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                 <form action={updateCase} className="space-y-4">
                   {hidden("verify")}
                   <h2 className="text-xl font-bold">2. Verification</h2>
+                  {g.verification_status && (
+                    <p className="rounded-lg bg-wash-strong px-3 py-2 text-sm text-ink">
+                      <strong>{g.assigned_to}</strong> has sent the field report: <strong>{g.verification_status === "Approved" ? "deserving" : "not deserving"}</strong>. It is filled in below. Check it, add the approved amount and save to decide.
+                    </p>
+                  )}
                   <fieldset>
                     <legend className="text-sm font-medium text-ink">Result</legend>
                     <div className="mt-1.5 grid grid-cols-2 gap-2">
                       {["Approved", "Rejected"].map((r) => (
                         <label key={r} className="flex min-h-12 items-center justify-center gap-2 rounded-lg border border-line-strong font-medium text-ink has-checked:border-ink has-checked:bg-wash-strong">
-                          <input type="radio" name="result" value={r} required className="size-5 accent-green" />{r}
+                          <input type="radio" name="result" value={r} required defaultChecked={g.verification_status === r} className="size-5 accent-green" />{r}
                         </label>
                       ))}
                     </div>
                   </fieldset>
-                  <div><Label htmlFor="verification_note">Verification comments (the applicant can see these)</Label><textarea id="verification_note" name="verification_note" rows={3} required className={inputCls} /></div>
+                  <div><Label htmlFor="verification_note">Verification comments (the applicant can see these)</Label><textarea id="verification_note" name="verification_note" rows={3} required defaultValue={g.verification_note} className={inputCls} /></div>
                   <div><Label htmlFor="amount_approved">Approved amount (Rs.), only when approving</Label><input id="amount_approved" name="amount_approved" inputMode="decimal" className={inputCls} /></div>
                   {note}
                   <PBtn className={`${btnCls} w-full sm:w-auto`}>Save verification</PBtn>

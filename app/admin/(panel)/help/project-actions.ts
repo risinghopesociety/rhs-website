@@ -24,7 +24,7 @@ export async function addCaseCost(fd: FormData) {
   const staff = await requireStaff();
   const id = idOf(fd);
   if (!id.success) flash("/admin", "error", "Bad request.");
-  if (!(await caseAccess(staff, id.data))) flash("/admin", "error", "That case is not assigned to you.");
+  if ((await caseAccess(staff, id.data))?.owner !== false) flash("/admin", "error", "Only the person who manages charity help can add costs.");
   const back = `/admin/help/${id.data}`;
   const p = cost.safeParse(Object.fromEntries(["kind", "date", "details", "amount"].map((k) => [k, String(fd.get(k) ?? "")])));
   if (!p.success) flash(back, "error", "Choose cost or refund, then enter a date, the details (at least 2 letters) and an amount above zero.");

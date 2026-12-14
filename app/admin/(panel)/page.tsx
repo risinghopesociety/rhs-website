@@ -23,19 +23,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   // Everyone except the super admin sees only their own tasks.
   if (staff.role !== "super_admin") {
     const adb = createAdminClient();
-    const rows = adb ? ((await adb.from("grant_requests").select("status, decision").eq("assigned_user", staff.id).limit(1000)).data ?? []) : [];
-    const n = (f: (r: { status: string; decision: string }) => boolean) => rows.filter(f).length;
-    const areas = visibleNav(NAV, staff).filter((l) => l.href !== "/admin" && l.href !== "/admin/users/tasks");
+    const rows = adb ? ((await adb.from("grant_requests").select("verification_status").eq("assigned_user", staff.id).limit(1000)).data ?? []) : [];
+    const n = (f: (r: { verification_status: string }) => boolean) => rows.filter(f).length;
+    const areas = visibleNav(NAV, staff).filter((l) => l.href !== "/admin" && l.href !== "/admin/verifications");
     return (
       <>
         <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
         <Flash error={e ? MSG[e] : undefined} />
         <section className="mb-7">
-          <h2 className="mb-3 !text-lg !font-semibold">Your tasks</h2>
+          <h2 className="mb-3 !text-lg !font-semibold">Your verifications</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            {tile("To verify", n((r) => r.status === "Assigned" && r.decision === ""), "/admin/users/tasks")}
-            {tile("Under process", n((r) => r.status === "Under Process" && r.decision === "Approved"), "/admin/users/tasks")}
-            {tile("Finished", n((r) => r.status === "Closed"), "/admin/users/tasks")}
+            {tile("To verify", n((r) => !r.verification_status), "/admin/verifications?t=pending")}
+            {tile("Verified by you", n((r) => !!r.verification_status), "/admin/verifications?t=verified")}
           </div>
         </section>
         {areas.length > 0 && (
@@ -47,7 +46,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </section>
         )}
         {!adb && <p className="rounded-2xl bg-danger/10 px-4 py-3 font-medium text-danger">The service key is not set on the server, so tasks cannot be read.</p>}
-        <Link href="/admin/users/tasks" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">Open my tasks</Link>
+        <Link href="/admin/verifications" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">Open verifications</Link>
       </>
     );
   }

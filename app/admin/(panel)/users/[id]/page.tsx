@@ -42,7 +42,7 @@ export default async function EditUser({ params, searchParams }: { params: Promi
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
                 <input type="radio" name="modules" value="" defaultChecked={u.modules.length === 0} className="mt-1 size-5 accent-green" />
-                <span><span className="block font-semibold text-ink">Only assigned cases</span><span className="block text-sm text-muted">No other part. They work on the cases you assign to them.</span></span>
+                <span><span className="block font-semibold text-ink">Only verification of assigned cases</span><span className="block text-sm text-muted">No other part. They only see the cases you ask them to verify and write a field report (deserving or not).</span></span>
               </label>
               {MODULES.map((m) => (
                 <label key={m.key} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
