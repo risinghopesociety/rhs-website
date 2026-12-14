@@ -10,6 +10,8 @@ const L = {
   work: { en: "Profession", ur: "پیشہ / تعلیم" } as Bi,
   looks: { en: "Looks after", ur: "ذمہ داری" } as Bi,
   call: { en: "Call", ur: "کال" } as Bi,
+  more: { en: "Read more", ur: "مزید پڑھیں" } as Bi,
+  less: { en: "Show less", ur: "کم دکھائیں" } as Bi,
   mail: { en: "Email", ur: "ای میل" } as Bi,
 };
 const has = (b?: Bi | null, lang: Locale = "en") => Boolean(b && t(b, lang)?.trim());
@@ -63,7 +65,16 @@ export function TeamCard({ m, lang }: { m: TeamMember; lang: Locale }) {
         <p className="text-sm font-medium text-green">{t(m.role_title, lang)}</p>
       </div>
 
-      {m.bio && has(m.bio, lang) && <p className="mt-3 text-center text-sm break-words text-muted">{t(m.bio, lang)}</p>}
+      {m.bio && has(m.bio, lang) && (
+        <details className="group mt-3 text-center text-sm text-muted">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <span className="line-clamp-3 break-words group-open:hidden">{t(m.bio, lang)}</span>
+            <span className="mt-1 inline-flex min-h-9 items-center font-semibold text-green group-open:hidden">{t(L.more, lang)}</span>
+            <span className="hidden min-h-9 items-center font-semibold text-green group-open:inline-flex">{t(L.less, lang)}</span>
+          </summary>
+          <p className="mt-1 break-words whitespace-pre-line">{t(m.bio, lang)}</p>
+        </details>
+      )}
 
       {(facts.length > 0 || has(m.looks_after, lang)) && (
         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
