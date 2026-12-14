@@ -149,3 +149,6 @@ Run `supabase/migrations/0014_team_contacts.sql` once. Then in Admin → Content
 ## Users page and click feedback (v15)
 - **Users** is one menu item with no drop-down. The page has the **Add user** form on top and the **User list** below, each person with **View · Edit · Delete**. Delete is refused while the person still has open cases and is replaced by "switch off" when old work points to the account.
 - Every link tapped in the staff panel (dashboard tiles, tabs, lists) shows a moving bar at the top at once, so a slow page no longer looks stuck. The staff lookup is also cached per request and its queries run together, so pages open faster.
+
+## Charity help as one menu (v16)
+**Charity help** is one menu item without a drop-down. It opens a list with seven tabs: All · New · Assigned · Approved · Rejected · Under process · Completed / Closed, and a search box (case number, name, CNIC, mobile) that keeps the chosen tab. "Approved" means every case the verification approved, including ones already under process or finished. The old "Case assigned" page now opens the New tab.

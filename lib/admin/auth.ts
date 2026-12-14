@@ -73,13 +73,7 @@ export const NAV: NavItem[] = [
       { href: "/admin/cashbook", label: "Cash book", access: "cashbook" },
     ],
   },
-  {
-    href: "/admin/help", label: "Charity help", access: "help",
-    children: [
-      { href: "/admin/help/assigned", label: "Case assigned", access: "help" },
-      { href: "/admin/help", label: "Charity help maintain", access: "help" },
-    ],
-  },
+  { href: "/admin/help", label: "Charity help", access: "help" },
   { href: "/admin/messages", label: "Messages", access: "messages" },
 ];
 
