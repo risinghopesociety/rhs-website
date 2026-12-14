@@ -25,7 +25,7 @@ const NEED = (e: z.ZodError) => "Check: " + e.issues.map((i) => String(i.message
 
 export async function createUser(fd: FormData) {
   const staff = await requireStaff(["super_admin"]);
-  const back = `${LIST}/new`;
+  const back = LIST;
   const p = create.safeParse(fields(fd, ["full_name", "phone", "role", "email", "password"]));
   if (!p.success) flash(back, "error", NEED(p.error));
   const db = createAdminClient();
@@ -93,4 +93,31 @@ export async function setUserActive(fd: FormData) {
   await audit(staff.id, to === "off" ? "disable_user" : "enable_user", "profiles", id);
   revalidatePath(LIST);
   flash(back, "ok", to === "off" ? "Account switched off." : "Account switched on.");
+}
+
+/** Delete an account for good. Only when the person has no open case and no work history; otherwise it is switched off instead. */
+export async function deleteUser(fd: FormData) {
+  const staff = await requireStaff(["super_admin"]);
+  const id = String(fd.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) flash(LIST, "error", "Bad request.");
+  if (id === staff.id) flash(LIST, "error", "You cannot delete your own account.");
+  const db = createAdminClient();
+  if (!db) flash(LIST, "error", "The service key is not set on the server.");
+  const { data: cur } = await db!.from("profiles").select("role, full_name").eq("id", id).maybeSingle();
+  if (!cur) flash(LIST, "error", "That user was not found.");
+  if (cur!.role === "super_admin" && (await otherSuperAdmins(db!, id)) === 0) flash(LIST, "error", "There must always be at least one active super admin.");
+  const { count } = await db!.from("grant_requests").select("id", { count: "exact", head: true }).eq("assigned_user", id).neq("status", "Closed");
+  if (count) flash(LIST, "error", `${cur!.full_name || "This person"} still has ${count} open case${count > 1 ? "s" : ""}. Give them to someone else first.`);
+  const { error } = await db!.auth.admin.deleteUser(id);
+  if (error) {
+    // Old work (cash entries, history) points to this account, so it cannot disappear: switch it off instead.
+    await db!.from("profiles").update({ is_active: false }).eq("id", id);
+    await db!.auth.admin.updateUserById(id, { ban_duration: "876000h" });
+    await audit(staff.id, "disable_user", "profiles", id, { reason: "delete blocked by history" });
+    revalidatePath(LIST);
+    flash(LIST, "ok", `${cur!.full_name || "The user"} has work history, so the account could not be erased. It is switched off and can no longer sign in.`);
+  }
+  await audit(staff.id, "delete_user", "profiles", id, { name: cur!.full_name });
+  revalidatePath(LIST);
+  flash(LIST, "ok", `User ${cur!.full_name || ""} deleted.`);
 }

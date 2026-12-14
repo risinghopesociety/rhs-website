@@ -30,7 +30,7 @@ export default async function EditUser({ params, searchParams }: { params: Promi
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               {ROLES.map((r) => (
                 <label key={r.value} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                  <input type="radio" name="role" value={r.value} required defaultChecked={r.value === "super_admin" ? u.role === "super_admin" : u.role !== "super_admin"} className="mt-1 size-5 accent-green" />
+                  <input type="radio" name="role" value={r.value} required defaultChecked={r.value === "super_admin" ? u.role === "super_admin" : u.role !== "super_admin"} className="mt-1 size-5 shrink-0 accent-green" />
                   <span><span className="block font-semibold text-ink">{r.label}</span><span className="block text-sm text-muted">{r.help}</span></span>
                 </label>
               ))}
@@ -41,12 +41,12 @@ export default async function EditUser({ params, searchParams }: { params: Promi
             <p className="text-sm text-muted">Choose one part. They see only it in their menu (plus the Dashboard and the cases assigned to them). One person, one job keeps the work simple. Not needed for a super admin.</p>
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
               <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                <input type="radio" name="modules" value="" defaultChecked={u.modules.length === 0} className="mt-1 size-5 accent-green" />
+                <input type="radio" name="modules" value="" defaultChecked={u.modules.length === 0} className="mt-1 size-5 shrink-0 accent-green" />
                 <span><span className="block font-semibold text-ink">Only verification of assigned cases</span><span className="block text-sm text-muted">No other part. They only see the cases you ask them to verify and write a field report (deserving or not).</span></span>
               </label>
               {MODULES.map((m) => (
                 <label key={m.key} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                  <input type="radio" name="modules" value={m.key} defaultChecked={u.modules.includes(m.key)} className="mt-1 size-5 accent-green" />
+                  <input type="radio" name="modules" value={m.key} defaultChecked={u.modules.includes(m.key)} className="mt-1 size-5 shrink-0 accent-green" />
                   <span><span className="block font-semibold text-ink">{m.label}</span><span className="block text-sm text-muted">{m.help}</span></span>
                 </label>
               ))}

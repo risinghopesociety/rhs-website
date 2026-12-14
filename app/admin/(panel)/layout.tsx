@@ -5,6 +5,8 @@ import { PBtn } from "@/components/Busy";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { SetupTabs } from "@/components/admin/SetupTabs";
 import { MobileNav } from "@/components/admin/MobileNav";
+import { ClickFeedback } from "@/components/admin/ClickFeedback";
+import { Suspense } from "react";
 
 const ROLE_LABEL = { super_admin: "Super admin", editor: "Staff member", finance: "Staff member", viewer: "Staff member" } as const;
 
@@ -24,6 +26,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   );
   return (
     <div className="admin-shell min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+      <Suspense fallback={null}><ClickFeedback /></Suspense>
       <MobileNav links={links} current="RHS staff" footer={who} />
       <aside className="hidden border-e border-line bg-white lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-y-auto">
         <div className="flex items-center gap-3 px-6 py-6">
