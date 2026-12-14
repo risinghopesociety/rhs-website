@@ -7,7 +7,8 @@ import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
-const TABS = [["", "Open"], ["New", "New"], ["Assigned", "Assigned"], ["Under Process", "Under process"], ["Completed", "Completed"], ["Rejected", "Rejected"], ["Closed", "Closed (all)"], ["all", "All"]] as const;
+// The seven stages, in the order a case travels. "Approved" is everything the verification approved (even if work or closing came later).
+const TABS = [["", "All"], ["New", "New"], ["Assigned", "Assigned"], ["Approved", "Approved"], ["Rejected", "Rejected"], ["Under Process", "Under process"], ["Closed", "Completed / Closed"]] as const;
 
 export default async function HelpList({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; page?: string }> }) {
   await requireModule("help");
@@ -21,24 +22,24 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
     .select("id, crn, name, cnic, mobile, help_type, amount_required, status, decision, created_at, updated_at, assigned_to", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (tab === "") query = query.neq("status", "Closed").neq("decision", "Rejected");
-  else if (tab === "New" || tab === "Assigned") query = query.eq("status", tab).eq("decision", "");
-  else if (tab === "Under Process") query = query.neq("status", "Closed").eq("decision", "Approved");
-  else if (tab === "Completed") query = query.eq("status", "Closed").eq("decision", "Approved");
+  if (tab === "New" || tab === "Assigned") query = query.eq("status", tab).eq("decision", "");
+  else if (tab === "Approved") query = query.eq("decision", "Approved");
   else if (tab === "Rejected") query = query.eq("decision", "Rejected");
-  else if (tab === "Closed") query = query.or("status.eq.Closed,decision.eq.Rejected");
+  else if (tab === "Under Process") query = query.neq("status", "Closed").eq("decision", "Approved");
+  else if (tab === "Closed") query = query.eq("status", "Closed");
   if (q) query = query.or(`name.ilike.%${q}%,cnic.ilike.%${q}%,mobile.ilike.%${q}%,crn.ilike.%${q}%`);
   const { data, count } = await query;
 
   return (
     <>
       <H1 sub="Search by case number, name, CNIC or mobile.">Charity help</H1>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap gap-2" role="tablist">
         {TABS.map(([v, label]) => (
-          <Link key={v} href={v ? `/admin/help?s=${encodeURIComponent(v)}` : "/admin/help"} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", (sp.s ?? "") === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
+          <Link key={v} href={`/admin/help${v || q ? "?" : ""}${[v && `s=${encodeURIComponent(v)}`, q && `q=${encodeURIComponent(q)}`].filter(Boolean).join("&")}`} role="tab" aria-selected={tab === v} className={cn("inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold", tab === v ? "bg-ink text-white" : "bg-wash text-ink hover:bg-line")}>{label}</Link>
         ))}
       </div>
       <LiveSearch label="Search cases…" />
+      <p className="mb-3 text-sm text-muted">{count ?? 0} case{count === 1 ? "" : "s"}</p>
       {!data?.length && <p className="rounded-2xl border border-line bg-surface px-4 py-10 text-center text-muted">No requests found.</p>}
       <ul className="grid gap-3 xl:grid-cols-2">
         {(data ?? []).map((g) => (
