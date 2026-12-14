@@ -60,10 +60,10 @@ export function Header({ lang, name, tagline }: Props) {
       )}
     >
       <div className="container-x flex h-20 items-center gap-4">
-        <Link href={base} className="flex items-center gap-3" aria-label={name}>
+        <Link href={base} className="flex min-w-0 items-center gap-3" aria-label={name}>
           <LogoMark className="size-11" />
-          <span className="leading-tight">
-            <span className="block whitespace-nowrap font-display text-base font-semibold text-ink sm:text-lg">{name}</span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-base font-semibold text-ink sm:text-lg">{name}</span>
             <span className="hidden text-xs text-muted sm:block">{tagline}</span>
           </span>
         </Link>
