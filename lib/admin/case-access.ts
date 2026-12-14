@@ -2,11 +2,10 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasModule, type Staff } from "./auth";
 
-export const ASSIGNEE_STEPS = ["verify", "progress", "complete"] as const;
-
 /**
- * Who may work on a case: the super admin (every case), or the staff member the case is assigned to (that case only).
- * Returns the access, or null when this person has nothing to do with the case.
+ * Who may open a case: the person who manages charity help (every case), or the staff member the case is assigned to.
+ * `owner: true` means "assigned to me": that person may only write the field verification report (see /admin/verifications),
+ * nothing else on the case. Returns null when this person has nothing to do with the case.
  */
 export async function caseAccess(staff: Staff & { role: string }, grantId: string): Promise<{ owner: boolean } | null> {
   if (hasModule(staff as Staff & { role: "super_admin" }, "help")) return { owner: false };

@@ -61,7 +61,7 @@ export function dmyTimeKarachi(iso: string | null | undefined): string {
 
 /** The plain words shown in a case history for each kind of event. */
 export const CASE_EVENT_TEXT: Record<string, string> = {
-  applied: "Application received", assign: "Case assigned", verified_ok: "Verification: approved", verified_no: "Verification: rejected, case closed",
+  applied: "Application received", reported: "Field verification report received", assign: "Case assigned", verified_ok: "Verification: approved", verified_no: "Verification: rejected, case closed",
   progress: "Progress update", cost: "Cost added", refund: "Refund added", complete: "Case completed", reopen: "Case reopened",
   on_air: "Put on the website", off_air: "Taken off the website",
 };

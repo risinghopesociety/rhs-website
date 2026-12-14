@@ -104,7 +104,7 @@ Android app releases), membership card (PNG/PDF), donation ledger (PDF), rate li
 
 ## Staff users and tasks (v7)
 
-Admin menu: **Users** (Create user · User list · Task assigned), Members, **Charity entry & cash book**, **Charity help** (Case assigned · Charity help maintain), Messages, Setup (banks moved here).
+Admin menu: **Users** (Create user · User list), **Verifications**, Members, **Charity entry & cash book**, **Charity help** (Case assigned · Charity help maintain), Messages, Setup (banks moved here).
 
 - Run `supabase/migrations/0009_staff_users.sql` once (adds `profiles.phone`, `profiles.is_active`, `grant_requests.assigned_user`).
 - Create user / User list / edit need `SUPABASE_SERVICE_ROLE_KEY` on the server. Only a super admin can use them. A super admin cannot remove their own role or switch themselves off, and the last active super admin is protected.
@@ -137,3 +137,11 @@ Admin menu: **Users** (Create user · User list · Task assigned), Members, **Ch
 
 ## Our Team card (v13)
 Run `supabase/migrations/0014_team_contacts.sql` once. Then in Admin → Content → Team each member can have Phone, WhatsApp, Email, Facebook/Instagram/YouTube links, "With RHS since" year, Area, Qualification and "What this person looks after". The public card shows the photo in an arch with round contact buttons on its lower edge; the other details are listed underneath. Empty fields are simply not shown. Until the migration is run the page still works with the old basic fields.
+
+## Verifications (v14)
+"Task assigned" / "My tasks" are replaced by one menu, **Verifications**, with tabs **All · Pending · Verified**.
+- A case is given to a member who lives near the applicant. The member opens it, sees the applicant (name, CNIC, mobile, address), visits, and sends **one report**: deserving or not deserving, with comments. After that the member has nothing more to do on the case.
+- The member cannot add costs, save progress or close a case, and cannot open the full case page.
+- The report does not move the case. The super admin sees it on the case (filled into the verification form), adds the approved amount and decides.
+- The super admin (and anyone with the Charity help part) sees every case in Verifications; everyone else sees only the cases given to them.
+- No new migration for this version (Team contacts still need 0014).

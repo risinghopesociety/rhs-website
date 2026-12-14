@@ -57,16 +57,15 @@ type NavItem = { href: string; label: string; access: Access; children?: NavItem
 const allowed = (a: Access, s: Pick<Staff, "role" | "modules">) =>
   a === "all" ? true : a === "others" ? s.role !== "super_admin" : a === "super" ? s.role === "super_admin" : hasModule(s, a);
 
-/** The side menu. A person sees only the parts the super admin gave them, plus "My tasks" (the cases assigned to them). */
+/** The side menu. A person sees only the parts the super admin gave them, plus "Verifications" (the cases they were asked to check). */
 export const NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", access: "all" },
-  { href: "/admin/users/tasks", label: "My tasks", access: "others" },
+  { href: "/admin/verifications", label: "Verifications", access: "all" },
   {
     href: "/admin/users", label: "Users", access: "super",
     children: [
       { href: "/admin/users/new", label: "Create user", access: "super" },
       { href: "/admin/users", label: "User list", access: "super" },
-      { href: "/admin/users/tasks", label: "Task assigned", access: "super" },
     ],
   },
   { href: "/admin/members", label: "Members", access: "members" },
