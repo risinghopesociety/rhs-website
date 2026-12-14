@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CASE_EVENT_TEXT, dmyTimeKarachi } from "@/lib/case-ledger";
 import { NAV, hasModule, visibleNav } from "@/lib/admin/auth";
 
 const MSG: Record<string, string> = { forbidden: "Your role cannot open that page." };
@@ -62,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   };
   const money = true;
   const monthStart = todayKarachi().slice(0, 8) + "01";
-  const [pending, active, expired, banned, fresh, assigned, working, completed, rejected, unread, summary, monthRows] = await Promise.all([
+  const [pending, active, expired, banned, fresh, assigned, working, completed, rejected, unread, summary, editReqs, eventsRes] = await Promise.all([
     count("members", (q) => q.eq("status", "Underprocess")),
     count("members", (q) => q.eq("status", "Active")),
     count("members", (q) => q.eq("status", "Expired")),
@@ -74,10 +75,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     count("grant_requests", (q) => q.eq("decision", "Rejected")),
     count("contact_messages", (q) => q.eq("is_read", false)),
     db.rpc("cash_summary", { p_month_start: monthStart }),
-    db.from("charity_donations").select("amount").gte("donated_on", monthStart).limit(5000),
+    count("member_change_requests", (q) => q.eq("status", "Pending")),
+    db.from("case_events").select("id, at, actor_name, kind, note, grant_id").order("at", { ascending: false }).limit(8),
   ]);
-  const monthTotal = (monthRows.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
-  const cash = (Array.isArray(summary.data) ? summary.data[0] : null) ?? { total_in: 0, total_out: 0 };
+  const cash = (Array.isArray(summary.data) ? summary.data[0] : null) ?? { total_in: 0, total_out: 0, month_in: 0, month_out: 0 };
+  // Latest happenings on the charity cases (names looked up in one go).
+  const evs = eventsRes.data ?? [];
+  const caseIds = [...new Set(evs.map((x) => x.grant_id))];
+  const caseNames = new Map(((caseIds.length ? (await db.from("grant_requests").select("id, crn, name").in("id", caseIds)).data : null) ?? []).map((c) => [c.id, c]));
 
   const group = (title: string, tiles: [string, string | number, string][]) => (
     <section className="mb-7">
@@ -97,6 +102,31 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <H1 sub={`Signed in as ${staff.name}`}>Dashboard</H1>
       <Flash error={e ? MSG[e] : undefined} />
+      {(editReqs > 0 || pending > 0 || fresh > 0 || assigned > 0) && group("Needs your attention", [
+        ["Member edits to approve", editReqs, "/admin/members/requests"],
+        ["Members waiting", pending, "/admin/members?status=Underprocess"],
+        ["New charity cases", fresh, "/admin/help?s=New"],
+        ["Waiting for verification", assigned, "/admin/help?s=Assigned"],
+      ])}
+      {evs.length > 0 && (
+        <section className="mb-7">
+          <h2 className="mb-3 !text-lg !font-semibold">Case activity</h2>
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+            {evs.map((x) => {
+              const c = caseNames.get(x.grant_id);
+              return (
+                <li key={x.id}>
+                  <Link href={`/admin/help/${x.grant_id}`} className="block min-w-0 px-4 py-3 hover:bg-wash">
+                    <p className="break-words font-medium text-ink">{CASE_EVENT_TEXT[x.kind] ?? x.kind}{c && <span className="font-normal text-muted"> · {c.crn} · {c.name}</span>}</p>
+                    <p className="text-sm text-muted">{dmyTimeKarachi(x.at)}{x.actor_name && <> · {x.actor_name}</>}</p>
+                    {x.note && <p className="mt-0.5 line-clamp-2 break-words text-sm text-ink-soft">{x.note}</p>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {group("Members", [
         ["Waiting for approval", pending, "/admin/members?status=Underprocess"],
         ["Active", active, "/admin/members?status=Active"],
@@ -104,7 +134,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         ["Banned", banned, "/admin/members?status=Banned"],
       ])}
       {money && group("Money", [
-        ["Charity this month", rs(monthTotal), "/admin/donations"],
+        ["Money in this month", rs(cash.month_in), "/admin/cashbook"],
         ["Total money in", rs(cash.total_in), "/admin/cashbook"],
         ["Total money out", rs(cash.total_out), "/admin/cashbook"],
         ["Cash balance", rs(Number(cash.total_in) - Number(cash.total_out)), "/admin/cashbook"],

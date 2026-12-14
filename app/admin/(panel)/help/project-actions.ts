@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireModule, requireStaff } from "@/lib/admin/auth";
 import { caseAccess } from "@/lib/admin/case-access";
 import { ENTITIES, buildPayload } from "@/lib/admin/entities";
-import { audit, flash } from "@/lib/admin/util";
+import { audit, flash, logCase } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -40,6 +40,7 @@ export async function addCaseCost(fd: FormData) {
     flash(back, "error", /under process/i.test(m) ? "Costs can only be added while the case is under process." : /not allowed/i.test(m) ? "You do not have permission." : /post_case_cost|does not exist|schema cache/i.test(m) ? "Run migration 0010 in Supabase first." : "Could not save the entry.");
   }
   await audit(staff.id, v.kind, "case_costs", id.data, { amount: v.amount });
+  await logCase(id.data, staff, v.kind, `Rs. ${v.amount.toLocaleString("en-PK")} · ${v.details}`);
   revalidatePath(back);
   revalidatePath("/admin/cashbook");
   flash(back, "ok", v.kind === "cost" ? "Cost added. It is also in the cash book as money out." : "Refund added. It is also in the cash book as money in.");
@@ -88,6 +89,7 @@ export async function saveProject(fd: FormData) {
   if (ge) flash(back, "error", "Saved the project, but could not save the two switches.");
 
   await audit(staff.id, onAir ? "on_air" : "off_air", "grant_requests", id.data, { show_ledger: showLedger, work: workId });
+  await logCase(id.data, staff, onAir ? "on_air" : "off_air", showLedger ? "Cost ledger is public" : "");
   updateTag("works"); updateTag(`work:${workId}`);
   revalidatePath("/[lang]/work", "page"); revalidatePath("/[lang]/work/[id]", "page"); revalidatePath(back);
   flash(back, "ok", onAir ? "Saved. The case is on air on the Our Work page." : "Saved. It is not shown on the website.");

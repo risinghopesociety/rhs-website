@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { ASSIGNEE_STEPS, caseAccess } from "@/lib/admin/case-access";
-import { audit, flash } from "@/lib/admin/util";
+import { audit, flash, logCase } from "@/lib/admin/util";
 import { stageOf, stepAllowed } from "@/lib/case-stage";
 import { assignableStaff } from "@/lib/admin/staff";
 import { createClient } from "@/lib/supabase/server";
@@ -82,6 +82,9 @@ export async function updateCase(fd: FormData) {
   if (error?.code === "23505") flash(back, "error", "This person already has another open case.");
   if (error || !data?.length) flash(back, "error", "Could not save. You may not have permission.");
   await audit(staff.id, v.step, "grant_requests", v.id, change);
+  const who = v.step === "assign" ? String(change.assigned_to) : "";
+  await logCase(v.id, staff, v.step === "verify" ? (v.result === "Approved" ? "verified_ok" : "verified_no") : v.step,
+    v.step === "assign" ? `Assigned to ${who}` : v.step === "verify" ? v.verification_note : v.decision_note);
   if (v.step === "reopen") {
     // a reopened case must not stay on the website
     const admin = createAdminClient();

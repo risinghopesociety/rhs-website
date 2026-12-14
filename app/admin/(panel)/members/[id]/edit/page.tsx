@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { correctMember } from "./actions";
+import { correctMember, requestMemberChange } from "./actions";
 import { PhotoReplace } from "@/components/admin/PhotoReplace";
 import { Card, Flash, H1, Label, StickyActions, btn2Cls, btnCls, inputCls } from "@/components/admin/ui";
 import { PBtn } from "@/components/Busy";
@@ -9,7 +9,8 @@ import { OPTIONS } from "@/lib/forms-i18n";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CorrectMemberPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
-  await requireStaff(["super_admin"]);
+  const staff = await requireModule("members");
+  const isSuper = staff.role === "super_admin";
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -35,9 +36,9 @@ export default async function CorrectMemberPage({ params, searchParams }: { para
   return (
     <>
       <Link href={`/admin/members/${id}`} className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← Back to member</Link>
-      <H1 sub={`${m.registration_no} · only a super admin can correct these details`}>Correct member details</H1>
+      <H1 sub={isSuper ? `${m.registration_no} · only a super admin can change these details` : `${m.registration_no} · the super admin must approve before anything changes`}>{isSuper ? "Correct member details" : "Ask for a correction"}</H1>
       <Flash ok={sp.ok} error={sp.error} />
-      <form action={correctMember} className="max-w-3xl space-y-4">
+      <form action={isSuper ? correctMember : requestMemberChange} className="max-w-3xl space-y-4">
         <input type="hidden" name="id" value={id} />
         <Card className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {input("full_name", "Full name", { required: true })}
@@ -53,9 +54,12 @@ export default async function CorrectMemberPage({ params, searchParams }: { para
           {input("registered_on", "Registration date", { type: "date", required: true })}
           <div className="sm:col-span-2"><Label htmlFor="address">Address</Label><textarea id="address" name="address" rows={3} defaultValue={m.address ?? ""} className={inputCls} /></div>
         </Card>
-        <StickyActions><PBtn className={`${btnCls} flex-1 sm:flex-none`}>Save correction</PBtn><Link href={`/admin/members/${id}`} className={`${btn2Cls} flex-1 sm:flex-none`}>Cancel</Link></StickyActions>
+        {!isSuper && (
+          <Card><Label htmlFor="reason">Why is this correction needed?</Label><textarea id="reason" name="reason" rows={2} required minLength={3} maxLength={500} className={inputCls} /></Card>
+        )}
+        <StickyActions><PBtn className={`${btnCls} flex-1 sm:flex-none`}>{isSuper ? "Save correction" : "Send for approval"}</PBtn><Link href={`/admin/members/${id}`} className={`${btn2Cls} flex-1 sm:flex-none`}>Cancel</Link></StickyActions>
       </form>
-      <Card className="mt-6 max-w-3xl"><PhotoReplace id={id} /></Card>
+      {isSuper && <Card className="mt-6 max-w-3xl"><PhotoReplace id={id} /></Card>}
     </>
   );
 }

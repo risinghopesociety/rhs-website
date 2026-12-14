@@ -22,12 +22,13 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   const db = await createClient();
   let query = db
     .from("members")
-    .select("id, registration_no, full_name, cnic, mobile, membership_type, status, valid_upto, registered_on", { count: "exact" })
+    .select("id, registration_no, full_name, cnic, mobile, membership_type, status, valid_upto, registered_on, photo_url", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`full_name.ilike.%${q}%,cnic.ilike.%${q}%,mobile.ilike.%${q}%,registration_no.ilike.%${q}%`);
   const { data, count, error } = await query;
+  const { count: pendingReqs } = (await db.from("member_change_requests").select("id", { count: "exact", head: true }).eq("status", "Pending")) as { count: number | null };
 
   const tab = (label: string, value?: string) => (
     <Link href={value ? `/admin/members?status=${value}` : "/admin/members"}
@@ -43,37 +44,37 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         {tab("All")}{tab("Waiting", "Underprocess")}{tab("Active", "Active")}{tab("Expired", "Expired")}{tab("Banned", "Banned")}
       </div>
       <Flash ok={sp.ok} error={sp.error} />
+      <div className="mb-4"><Link href="/admin/members/requests" className={`${btn2Cls} w-full sm:w-auto`}>Correction requests{(pendingReqs ?? 0) > 0 && ` (${pendingReqs} waiting)`}</Link></div>
       <LiveSearch label="Search members…" />
       {error && <p role="alert" className="mb-4 text-danger">Could not load members.</p>}
       {!error && !data?.length && <p className="rounded-2xl border border-line bg-surface px-4 py-10 text-center text-muted">No members found.</p>}
-      <ul className="grid gap-3 xl:grid-cols-2">
+      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
         {(data ?? []).map((m) => {
           const shown = effectiveStatus(m.status, m.valid_upto);
-          const actions = ([["Active", "Approve"], ["Expired", "Expire"], ["Banned", "Ban"]] as const).filter(([to]) => to !== shown);
           return (
-            <li key={m.id} className="min-w-0 rounded-2xl border border-line bg-surface p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="break-words font-semibold text-ink">{m.full_name}</p>
-                  <p className="text-sm text-muted">{m.registration_no} · {m.membership_type}</p>
-                </div>
+            <li key={m.id} className="flex min-w-0 items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4">
+              <Link href={`/admin/members/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4" aria-label={`Open ${m.full_name}`}>
+                <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-wash-strong text-lg font-semibold text-muted sm:size-14">
+                  {m.photo_url
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={`/admin/api/photo/${m.id}?t=1`} alt="" loading="lazy" width={56} height={56} className="size-full object-cover" />
+                    : (m.full_name ?? "?").trim().charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 break-words font-semibold text-ink">{m.full_name}</span>
+                  <span className="block truncate text-sm text-muted">{m.registration_no} · {m.membership_type}</span>
+                  <span className="block truncate text-sm text-ink-soft" dir="ltr">{m.cnic}{m.mobile && ` · ${m.mobile}`}</span>
+                </span>
+              </Link>
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
                 <Badge value={shown} />
-              </div>
-              <p className="mt-2 break-words text-sm">{m.cnic}{m.mobile && <> · <a href={`tel:${m.mobile}`} className="underline">{m.mobile}</a></>}</p>
-              {m.valid_upto && <p className="text-sm text-muted">Valid up to {dmy(m.valid_upto)}</p>}
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:flex">
-                <Link href={`/admin/members/${m.id}`} className={btn2Cls}>View / edit</Link>
-                {writable && actions.map(([to, label]) => (
-                  <form key={to} action={quickStatus}>
-                    <input type="hidden" name="id" value={m.id} />
-                    <input type="hidden" name="to" value={to} />
-                    <input type="hidden" name="filter" value={status ?? ""} />
-                    <input type="hidden" name="q" value={q} />
-                    <ConfirmButton message={`Change ${m.full_name} to ${to}?`} className={`inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 font-medium ${to === "Active" ? "bg-ok-wash text-ok-deep" : to === "Banned" ? "bg-danger/10 text-danger" : "bg-wash-strong text-ink"}`}>
-                      {shown !== "Underprocess" && to === "Active" ? "Activate" : label}
-                    </ConfirmButton>
+                {shown === "Underprocess" && (
+                  <form action={quickStatus}>
+                    <input type="hidden" name="id" value={m.id} /><input type="hidden" name="to" value="Active" />
+                    <input type="hidden" name="filter" value={status ?? ""} /><input type="hidden" name="q" value={q} />
+                    <ConfirmButton message={`Approve ${m.full_name}?`} className="inline-flex min-h-9 items-center rounded-lg bg-ok-wash px-3 text-sm font-semibold text-ok-deep">Approve</ConfirmButton>
                   </form>
-                ))}
+                )}
               </div>
             </li>
           );

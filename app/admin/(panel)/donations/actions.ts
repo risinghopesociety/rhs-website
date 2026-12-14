@@ -49,8 +49,14 @@ export async function addDonation(formData: FormData) {
   const r = data as { valid_upto: string | null; days_added: number; reactivated: boolean; below_minimum: boolean };
   await audit(staff.id, "add_donation", "charity_donations", null, { memberId, amount: v.amount, date: v.date });
   revalidatePath(BACK);
+  // A member's donation goes straight to the thank-you page (WhatsApp, email, letter).
+  let thankId: string | null = null;
+  if (memberId) {
+    const { data: last } = await db.from("charity_donations").select("id").eq("member_id", memberId).eq("donated_on", v.date).eq("amount", v.amount).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    thankId = last?.id ?? null;
+  }
   const effect = !memberId ? "" : r.below_minimum ? " Below the smallest rule, so the membership date did not change." : ` Membership now valid up to ${r.valid_upto?.split("-").reverse().join("-")} (+${r.days_added} days${r.reactivated ? ", member reactivated" : ""}).`;
-  flash(BACK, "ok", `Donation of Rs. ${v.amount.toLocaleString("en-PK")} recorded.${effect}`);
+  flash(thankId ? `/admin/donations/thank/${thankId}` : BACK, "ok", `Donation of Rs. ${v.amount.toLocaleString("en-PK")} recorded.${effect}`);
 }
 
 export type FoundMember = { registration_no: string; full_name: string; cnic: string };

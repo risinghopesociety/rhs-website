@@ -17,11 +17,13 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
   const staff = await requireModule("cashbook");
   const sp = await searchParams;
   const thisMonth = todayKarachi().slice(0, 7);
-  const ym = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "") ? sp.m! : thisMonth;
+  // The cash book opens only when a month is chosen, so nothing heavy loads with the page.
+  const isOpen = /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.m ?? "");
+  const ym = isOpen ? sp.m! : thisMonth;
   const next = shift(ym, 1);
 
   const db = await createClient();
-  const [{ data: sum }, { data: rows }, { data: opening }] = await Promise.all([
+  const [{ data: sum }, { data: rows }, { data: opening }] = !isOpen ? [{ data: null }, { data: null }, { data: null }] : await Promise.all([
     db.rpc("cash_summary", { p_month_start: `${ym}-01` }),
     db.from("cash_entries").select("id, entry_type, entry_date, source, amount, note").gte("entry_date", `${ym}-01`).lt("entry_date", `${next}-01`).order("entry_date", { ascending: true }).order("created_at", { ascending: true }).limit(1000),
     db.rpc("cash_opening", { p_before: `${ym}-01` }),
@@ -42,6 +44,17 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
       <H1 sub="Every donation and every case cost adds an entry here by itself. Add other money in or out below. Entries cannot be deleted; to fix a mistake, add an opposite entry.">Cashbook</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
+      <Card className="mb-6">
+        <h2 className="text-xl font-bold">Open the cash book</h2>
+        <form action="/admin/cashbook" className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="sm:w-56"><Label htmlFor="m">Month</Label><input id="m" name="m" type="month" required defaultValue={ym} max={thisMonth} className={inputCls} /></div>
+          <PBtn className={`${btnCls} w-full sm:w-auto`}>Open cash book</PBtn>
+          {isOpen && <Link href="/admin/cashbook" className={`${btn2Cls} w-full sm:w-auto`}>Close</Link>}
+        </form>
+        {!isOpen && <p className="mt-3 text-sm text-muted">Pick a month and press Open. Only that month is loaded.</p>}
+      </Card>
+
+      {isOpen && (<>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Link href={`/admin/cashbook?m=${shift(ym, -1)}`} className={btn2Cls}>← Earlier</Link>
         <span className="min-w-36 text-center text-xl font-semibold text-ink">{label}</span>
@@ -54,12 +67,13 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         {tile("Change this month", Number(s.month_in) - Number(s.month_out))}
         {tile("Balance, all time", Number(s.total_in) - Number(s.total_out))}
       </div>
+      </>)}
 
       {(
         <Card className="mb-8">
           <h2 className="text-xl font-bold">Add an entry</h2>
           <form action={addCashEntry} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <input type="hidden" name="m" value={ym} />
+            <input type="hidden" name="m" value={isOpen ? ym : ""} />
             <div><Label htmlFor="entry_type">Type</Label><select id="entry_type" name="entry_type" className={inputCls}><option value="Outflow">Money out (Credit)</option><option value="Inflow">Money in (Debit)</option></select></div>
             <div><Label htmlFor="entry_date">Date</Label><input id="entry_date" name="entry_date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>
             <div className="lg:col-span-2"><Label htmlFor="source">Description</Label><input id="source" name="source" required placeholder="e.g. Ration for 20 families" className={inputCls} /></div>
@@ -70,6 +84,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         </Card>
       )}
 
+      {isOpen && (<>
       <p className="mb-3 text-sm text-muted">Debit is money in (donations, refunds). Credit is money out (case costs and other spending). Balance runs on line by line.</p>
       <Table head={["Date", "Details", "Debit (in)", "Credit (out)", "Balance"]} empty={undefined}>
         <tr className="bg-wash"><Td className="font-medium">Opening</Td><Td className="text-muted">Balance brought forward</Td><Td>—</Td><Td>—</Td><Td className="whitespace-nowrap font-semibold">{rs(Number(opening ?? 0))}</Td></tr>
@@ -84,6 +99,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         ))}
         <tr className="bg-wash font-semibold"><Td>Closing</Td><Td className="text-muted">{book.lines.length ? "" : "No entries in this month."}</Td><Td className="whitespace-nowrap">{rs(book.debit)}</Td><Td className="whitespace-nowrap">{rs(book.credit)}</Td><Td className="whitespace-nowrap">{rs(book.closing)}</Td></tr>
       </Table>
+      </>)}
     </>
   );
 }

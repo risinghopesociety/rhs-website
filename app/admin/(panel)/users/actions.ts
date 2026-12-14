@@ -12,8 +12,8 @@ const base = {
   phone: z.string().trim().max(30),
   role: z.enum(["super_admin", "editor", "finance", "viewer"]).transform((r) => (r === "super_admin" ? r : "viewer")),
 };
-/** The parts of the office ticked on the form. A super admin needs none (has all). */
-const modulesOf = (fd: FormData, role: string) => (role === "super_admin" ? [] : cleanModules(fd.getAll("modules").map(String)));
+/** The one part of the office chosen on the form (one person, one job). A super admin needs none (has all). */
+const modulesOf = (fd: FormData, role: string) => (role === "super_admin" ? [] : cleanModules(fd.getAll("modules").map(String)).slice(0, 1));
 void MODULES;
 const password = z.string().min(10, "password").max(72);
 const create = z.object({ ...base, email: z.string().trim().toLowerCase().email("email").max(120), password });

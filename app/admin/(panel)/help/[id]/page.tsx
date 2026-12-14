@@ -4,7 +4,7 @@ import { updateCase } from "../actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { addCaseCost, saveProject } from "../project-actions";
 import { MediaListField } from "@/components/admin/MediaFields";
-import { dmyKarachi, isoDmy, withTotals } from "@/lib/case-ledger";
+import { CASE_EVENT_TEXT, dmyKarachi, dmyTimeKarachi, isoDmy, withTotals } from "@/lib/case-ledger";
 import { todayKarachi } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
@@ -37,6 +37,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const work = stageNow === "Completed" ? (await createAdminClient()?.from("works").select("*").eq("grant_id", g.id).maybeSingle())?.data ?? null : null;
   const bi = (k: string) => ((work?.[k] as { en: string; ur: string } | null) ?? { en: "", ur: "" });
   const people = isSuper ? await assignableStaff() : [];
+  // Tolerant: the history table comes from migration 0013.
+  const { data: events } = await db.from("case_events").select("id, at, actor_name, kind, note").eq("grant_id", g.id).order("at", { ascending: false }).limit(60);
 
   const stage = stageOf(g.status, g.decision);
   const steps = ["Assigned", "Verification", "Under process", stage === "Rejected" ? "Closed" : "Completed"];
@@ -152,6 +154,22 @@ export default async function CasePage({ params, searchParams }: { params: Promi
           </dl>
         </Card>
       </div>
+
+      <Card className="mt-6">
+        <h2 className="text-xl font-bold">Case history</h2>
+        <p className="mt-1 text-sm text-muted">Every step on this case, newest first.</p>
+        <ol className="mt-4 space-y-0">
+          {[...(events ?? []).map((e) => ({ key: e.id, at: e.at, title: CASE_EVENT_TEXT[e.kind] ?? e.kind, by: e.actor_name, note: e.note })),
+            { key: "applied", at: g.created_at, title: CASE_EVENT_TEXT.applied, by: g.name, note: "" }].map((e) => (
+            <li key={e.key} className="relative border-s-2 border-line ps-4 pb-4 last:pb-0">
+              <span className="absolute -start-[7px] top-1.5 size-3 rounded-full bg-ink" aria-hidden />
+              <p className="font-semibold text-ink">{e.title}</p>
+              <p className="text-sm text-muted">{dmyTimeKarachi(e.at)}{e.by && <> · {e.by}</>}</p>
+              {e.note && <p className="mt-1 break-words text-sm text-ink-soft">{e.note}</p>}
+            </li>
+          ))}
+        </ol>
+      </Card>
 
       {hasCosts && (
         <Card className="mt-6">

@@ -18,7 +18,7 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
 
   let query = (await createClient())
     .from("grant_requests")
-    .select("id, crn, name, cnic, mobile, help_type, amount_required, status, decision, created_at", { count: "exact" })
+    .select("id, crn, name, cnic, mobile, help_type, amount_required, status, decision, created_at, updated_at, assigned_to", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (tab === "") query = query.neq("status", "Closed").neq("decision", "Rejected");
@@ -52,6 +52,10 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
             </div>
             <p className="mt-2 break-words text-sm">{g.help_type} · <strong>{rs(g.amount_required)}</strong></p>
             <p className="break-words text-sm text-muted">{g.cnic}{g.mobile && <> · <a href={`tel:${g.mobile}`} className="underline">{g.mobile}</a></>}</p>
+            {g.status !== "Closed" && (() => {
+              const days = Math.max(0, Math.floor((Date.now() - new Date(g.updated_at ?? g.created_at).getTime()) / 86_400_000));
+              return <p className={cn("text-sm", days >= 7 ? "font-semibold text-danger" : "text-muted")}>{g.assigned_to ? `With ${g.assigned_to} · ` : "Not assigned · "}last update {days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`}{days >= 7 && " · needs a look"}</p>;
+            })()}
             <Link href={`/admin/help/${g.id}`} className={`${btn2Cls} mt-3 w-full sm:w-auto`}>View case</Link>
           </li>
         ))}

@@ -29,12 +29,16 @@ export default async function NewUser({ searchParams }: { searchParams: Promise<
             </div>
           </fieldset>
           <fieldset className="sm:col-span-2">
-            <legend className="text-sm font-medium text-ink">Parts of the office this person works in</legend>
-            <p className="text-sm text-muted">Tick only what you give them. They see only these in their menu (plus the Dashboard and their own assigned cases). Not needed for a super admin.</p>
+            <legend className="text-sm font-medium text-ink">The one job of this person</legend>
+            <p className="text-sm text-muted">Choose one part. They see only it in their menu (plus the Dashboard and the cases assigned to them). One person, one job keeps the work simple. Not needed for a super admin.</p>
             <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+              <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
+                <input type="radio" name="modules" value="" defaultChecked className="mt-1 size-5 accent-green" />
+                <span><span className="block font-semibold text-ink">Only assigned cases</span><span className="block text-sm text-muted">No other part. They work on the cases you assign to them.</span></span>
+              </label>
               {MODULES.map((m) => (
                 <label key={m.key} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                  <input type="checkbox" name="modules" value={m.key}  className="mt-1 size-5 accent-green" />
+                  <input type="radio" name="modules" value={m.key}  className="mt-1 size-5 accent-green" />
                   <span><span className="block font-semibold text-ink">{m.label}</span><span className="block text-sm text-muted">{m.help}</span></span>
                 </label>
               ))}
