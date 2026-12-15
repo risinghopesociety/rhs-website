@@ -82,6 +82,7 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
           )}
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
             <a href={`/admin/cashbook/voucher/${v.id}/pdf`} target="_blank" rel="noopener" className={btnCls}>Print voucher</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`Rising Hope Society\n${v.voucher_no} · ${dmy(v.voucher_date)}\nAmount: ${rs(v.amount)}${v.party ? `\n${v.party}` : ""}${v.status === "Cancelled" ? "\n(Cancelled)" : ""}`)}`} target="_blank" rel="noopener" className={btn2Cls}>Send on WhatsApp</a>
             <Link href="/admin/cashbook" className={btn2Cls}>Cash book</Link>
           </div>
           {multi && v.status === "Active" && <p className="mt-3 text-sm text-muted">A voucher with several lines cannot be edited. The super admin can cancel it, and a new voucher can be issued.</p>}
