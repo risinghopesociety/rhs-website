@@ -74,6 +74,7 @@ export const NAV: NavItem[] = [
       { href: "/admin/cashbook/issue", label: "Debit Voucher", access: "cashbook" },
       { href: "/admin/cashbook/transfer", label: "Journal Voucher", access: "cashbook" },
       { href: "/admin/cashbook/expenses", label: "Admin expenses", access: "cashbook" },
+      { href: "/admin/cashbook/requests", label: "Change requests", access: "super" },
     ],
   },
   { href: "/admin/help", label: "Charity help", access: "help" },

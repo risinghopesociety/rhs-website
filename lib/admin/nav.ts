@@ -1,4 +1,4 @@
-export type NavLink = { href: string; label: string; match?: string[]; children?: NavLink[] };
+export type NavLink = { href: string; label: string; match?: string[]; children?: NavLink[]; badge?: number };
 
 const hit = (pathname: string, h: string) => pathname === h || pathname.startsWith(`${h}/`);
 

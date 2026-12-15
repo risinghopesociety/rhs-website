@@ -174,3 +174,14 @@ Run `supabase/migrations/0016_voucher_lines.sql` after 0015.
 - **Journal Voucher** (`/admin/cashbook/transfer`): account to account.
 - "Open voucher" box on top opens any voucher by number (PV / RV / TV).
 - Multi-line debit vouchers cannot be edited; the super admin can only cancel them (reversal entries are posted).
+
+## Simple dashboard and menu numbers (v19)
+- Dashboard starts with "What needs you now" (counts with an Open button), then big "What do you want to do?" cards (only those the user may use), then money and latest case activity.
+- Menu items show a red number like Messages did: new messages, members waiting (+ member edits), new charity cases, cases to verify (for the assigned member), voucher change requests (super admin). On phones the total shows on the menu button. No new migration.
+
+## Easier and safer (v20)
+- Voucher Save asks "Is this right?" with date, total and account first; a debit voucher with no line, or a zero amount, is stopped with a plain message.
+- Search bar on top of every admin page, and `/admin/search`: members, charity cases, vouchers (each group only if the user has that module).
+- "Send on WhatsApp" on a voucher page (opens WhatsApp with a short text; the user picks the contact).
+- "How to fill this page" help box on Debit / Credit / Journal voucher.
+- Not built yet (planned): Urdu/English switch, day close / month lock, activity-log page. No new migration in v20.
