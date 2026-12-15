@@ -26,6 +26,7 @@ const badge: Record<string, string> = {
   Verified: "bg-ok-wash text-ok-deep",
   "Not deserving": "bg-danger/10 text-danger",
   Pending: "bg-gold-wash text-gold-deep",
+  Cancelled: "bg-danger/10 text-danger",
 };
 export const Badge = ({ value }: { value: string }) => (
   <span className={cn("inline-block shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold", badge[value] ?? "bg-wash text-ink")}>{value}</span>
