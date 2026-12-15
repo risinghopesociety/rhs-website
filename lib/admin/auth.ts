@@ -67,10 +67,13 @@ export const NAV: NavItem[] = [
   { href: "/admin/users", label: "Users", access: "super" },
   { href: "/admin/members", label: "Members", access: "members" },
   {
-    href: "/admin/donations", label: "Charity entry & cash book", access: "all",
+    href: "/admin/cashbook", label: "Cash book", access: "all",
     children: [
-      { href: "/admin/donations", label: "Charity entry", access: "donations" },
       { href: "/admin/cashbook", label: "Cash book", access: "cashbook" },
+      { href: "/admin/donations", label: "Charity Fund Received", access: "donations" },
+      { href: "/admin/cashbook/issue", label: "Charity Fund Issue", access: "cashbook" },
+      { href: "/admin/cashbook/transfer", label: "Charity Transfer", access: "cashbook" },
+      { href: "/admin/cashbook/expenses", label: "Admin expenses", access: "cashbook" },
     ],
   },
   { href: "/admin/help", label: "Charity help", access: "help" },

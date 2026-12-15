@@ -152,3 +152,17 @@ Run `supabase/migrations/0014_team_contacts.sql` once. Then in Admin → Content
 
 ## Charity help as one menu (v16)
 **Charity help** is one menu item without a drop-down. It opens a list with seven tabs: All · New · Assigned · Approved · Rejected · Under process · Completed / Closed, and a search box (case number, name, CNIC, mobile) that keeps the chosen tab. "Approved" means every case the verification approved, including ones already under process or finished. The old "Case assigned" page now opens the New tab.
+
+## Cash book with vouchers (v17)
+Run `supabase/migrations/0015_vouchers.sql` once (after 0008-0014).
+
+**Cash book menu** (a group): Cash book · Charity Fund Received · Charity Fund Issue · Charity Transfer · Admin expenses.
+- **Charity Fund Received**: the donation page. Each donation now issues a **receipt voucher (RV-)**.
+- **Charity Fund Issue**: choose an approved case that is under process, write what the money is for, the amount and the account. A **payment voucher (PV-)** is issued, the cash book gets a credit and the case cost ledger a debit.
+- **Charity Transfer**: move money between your own accounts (cash in hand, bank, wallet). A **transfer voucher (TV-)** posts one row out of each account. Transfers are not counted as money in or out. A new account starts at zero; fill it with a transfer.
+- **Admin expenses**: expense heads (Transportation, Stationery Expenses and more, you can add your own) and expense vouchers paid from the cash book. Open the ledger by month and head, with a by-head summary.
+- Every voucher has a page with a printable A4 PDF (signature, stamp, amount in words).
+- **A saved voucher is locked.** Staff with the Cash book part send a change or cancel request with a reason; only the super admin changes or cancels (also with a reason). Nothing is erased: a change keeps the old values in the voucher history, a cancel adds opposite cash book entries (and a refund line on the case ledger). Receipts are corrected from the donation record.
+- A payment cannot take an account below zero.
+- Cash book page: account balances, an account filter, links from each line to its voucher, and "Voucher requests" for the super admin.
+- Costs added on a case page also get a voucher number now.
