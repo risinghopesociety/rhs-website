@@ -8,7 +8,7 @@ import { getStaff, hasModule } from "@/lib/admin/auth";
 import { dmyTimeKarachi } from "@/lib/case-ledger";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { KIND_TITLE, VOUCHER_COLS, caseLabels, loadRefs, voucherSubject, type Voucher } from "@/lib/vouchers";
+import { KIND_TITLE, VOUCHER_COLS, caseLabels, loadLines, loadRefs, voucherSubject, type Voucher } from "@/lib/vouchers";
 import { redirect } from "next/navigation";
 
 export default async function VoucherPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
@@ -21,14 +21,16 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
   const { data } = await db.from("vouchers").select(VOUCHER_COLS).eq("id", id).maybeSingle();
   if (!data) notFound();
   const v = data as Voucher;
+  const lines = await loadLines(db, id);
   const [{ accName, headName }, cases, log, reqs] = await Promise.all([
-    loadRefs(db), caseLabels(db, [v]),
+    loadRefs(db), caseLabels(db, [v, ...lines]),
     db.from("voucher_log").select("id, at, actor_name, action, reason, before, after").eq("voucher_id", id).order("at"),
     db.from("voucher_requests").select("id, action, proposed, reason, status, requested_name, requested_at, decision_note").eq("voucher_id", id).order("requested_at", { ascending: false }),
   ]);
   const isSuper = staff.role === "super_admin";
   const canAsk = !isSuper && hasModule(staff as never, "cashbook");
-  const changeable = v.status === "Active" && v.kind !== "receipt";
+  const multi = lines.length > 1;
+  const changeable = v.status === "Active" && v.kind !== "receipt" && !multi;
   const pending = (reqs.data ?? []).some((r) => r.status === "Pending");
   const fact = (l: string, val: React.ReactNode) => (
     <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0"><dt className="shrink-0 text-muted">{l}</dt><dd className="min-w-0 break-words text-end font-medium text-ink">{val || "—"}</dd></div>
@@ -56,20 +58,60 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
           <dl className="mt-3">
             {fact("Date", dmy(v.voucher_date))}
             {fact(v.kind === "receipt" ? "Received from" : v.kind === "transfer" ? "Accounts" : "Paid to", v.party)}
-            {fact("For", voucherSubject(v, headName, cases))}
+            {fact("For", multi ? `${lines.length} lines` : voucherSubject(v, headName, cases))}
             {fact("Details", v.details)}
             {fact(v.kind === "transfer" ? "From account" : v.kind === "receipt" ? "Received in" : "Paid from", accName.get(v.account_id))}
             {v.to_account_id && fact("To account", accName.get(v.to_account_id))}
+            {v.narration_ur && fact("Narration in Urdu", <span dir="rtl" lang="ur">{v.narration_ur}</span>)}
+            {v.notes && fact("Currency notes", Object.entries(v.notes).map(([d, n]) => `${d}'s × ${n}`).join(", "))}
             {v.status === "Cancelled" && fact("Cancelled because", v.cancel_reason)}
           </dl>
+          {lines.length > 1 && (
+            <div className="mt-4 overflow-hidden rounded-xl border border-line">
+              <p className="border-b border-line bg-wash px-3 py-2 text-sm font-medium text-muted">Lines</p>
+              <ul className="divide-y divide-line">
+                {lines.map((l) => (
+                  <li key={l.id} className="flex items-start gap-3 px-3 py-2.5 text-sm">
+                    <span className="w-5 shrink-0 text-muted">{l.line_no}</span>
+                    <span className="min-w-0 flex-1"><span className="block break-words font-medium text-ink">{l.grant_id ? `Case ${cases.get(l.grant_id)?.crn ?? ""} - ${cases.get(l.grant_id)?.name ?? ""}` : headName.get(l.head_id ?? "") ?? ""}</span><span className="block break-words text-muted">{l.narration}</span></span>
+                    <span className="shrink-0 font-semibold">{rs(l.amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex">
             <a href={`/admin/cashbook/voucher/${v.id}/pdf`} target="_blank" rel="noopener" className={btnCls}>Print voucher</a>
             <Link href="/admin/cashbook" className={btn2Cls}>Cash book</Link>
           </div>
+          {multi && v.status === "Active" && <p className="mt-3 text-sm text-muted">A voucher with several lines cannot be edited. The super admin can cancel it, and a new voucher can be issued.</p>}
           {v.kind === "receipt" && <p className="mt-3 text-sm text-muted">A receipt voucher is created by the donation and is corrected only from the donation record.</p>}
         </Card>
 
         <div className="space-y-6">
+          {multi && v.status === "Active" && isSuper && (
+            <Card>
+              <form action={superCancelVoucher}>
+                <input type="hidden" name="id" value={v.id} />
+                <Label htmlFor="creason">Cancel this voucher</Label>
+                <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason for cancelling" className={inputCls} />
+                <ConfirmButton message={`Cancel ${v.voucher_no}? Opposite entries will be added to the cash book.`} className={`${btn2Cls} mt-3 w-full !text-danger sm:w-auto`}>Cancel voucher</ConfirmButton>
+              </form>
+            </Card>
+          )}
+          {multi && v.status === "Active" && canAsk && (
+            <Card>
+              <h2 className="text-xl font-bold">Need a correction?</h2>
+              {pending ? <p className="mt-3 rounded-lg bg-wash-strong px-3 py-2 text-ink">A request is waiting for the super admin.</p> : (
+                <form action={requestVoucherChange} className="mt-3">
+                  <input type="hidden" name="action" value="cancel" /><input type="hidden" name="id" value={v.id} />
+                  <Label htmlFor="creason">Ask to cancel this voucher</Label>
+                  <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason" className={inputCls} />
+                  <PBtn className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Send cancel request</PBtn>
+                </form>
+              )}
+            </Card>
+          )}
           {changeable && isSuper && (
             <Card>
               <h2 className="text-xl font-bold">Change this voucher</h2>

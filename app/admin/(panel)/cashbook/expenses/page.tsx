@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { addHead, issuePayment, toggleActive } from "../voucher-actions";
+import { addHead, toggleActive } from "../voucher-actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { VoucherList } from "@/components/admin/VoucherList";
@@ -26,39 +26,29 @@ export default async function AdminExpenses({ searchParams }: { searchParams: Pr
   const { accounts, heads, accName, headName } = await loadRefs(db);
   const activeHeads = heads.filter((h) => h.is_active), activeAcc = accounts.filter((a) => a.is_active);
 
-  // The ledger opens only when a month is chosen.
-  let ledger: Voucher[] = [];
+  // The ledger opens only when a month is chosen. Each expense line of a debit voucher is one row.
+  type Row = { id: string; head_id: string; narration: string; amount: number | string; vouchers: { id: string; voucher_no: string; voucher_date: string; account_id: string; party: string; status: string } };
+  let ledger: { id: string; vid: string; voucher_no: string; voucher_date: string; head_id: string; text: string; amount: number }[] = [];
   if (isOpen) {
-    let q = db.from("vouchers").select(VOUCHER_COLS).eq("kind", "payment").eq("purpose", "expense").eq("status", "Active")
-      .gte("voucher_date", `${ym}-01`).lt("voucher_date", `${shift(ym, 1)}-01`).order("voucher_date").order("created_at").limit(2000);
+    let q = db.from("voucher_lines").select("id, head_id, narration, amount, vouchers!inner(id, voucher_no, voucher_date, account_id, party, status)").not("head_id", "is", null)
+      .eq("vouchers.status", "Active").gte("vouchers.voucher_date", `${ym}-01`).lt("vouchers.voucher_date", `${shift(ym, 1)}-01`).limit(2000);
     if (headId) q = q.eq("head_id", headId);
-    ledger = ((await q).data ?? []) as Voucher[];
+    ledger = ((await q).data as unknown as Row[] ?? []).map((r) => ({ id: r.id, vid: r.vouchers.id, voucher_no: r.vouchers.voucher_no, voucher_date: r.vouchers.voucher_date, head_id: r.head_id,
+      text: [r.vouchers.party, r.narration, accName.get(r.vouchers.account_id)].filter(Boolean).join(" · "), amount: Number(r.amount) })).sort((a, b) => a.voucher_date.localeCompare(b.voucher_date) || a.voucher_no.localeCompare(b.voucher_no));
   }
-  const total = ledger.reduce((s, v) => s + Number(v.amount), 0);
+  const total = ledger.reduce((s, v) => s + v.amount, 0);
   const byHead = new Map<string, { n: number; sum: number }>();
-  for (const v of ledger) { const k = v.head_id ?? ""; const x = byHead.get(k) ?? { n: 0, sum: 0 }; x.n++; x.sum += Number(v.amount); byHead.set(k, x); }
-  const recent = ((await db.from("vouchers").select(VOUCHER_COLS).eq("kind", "payment").eq("purpose", "expense").order("voucher_date", { ascending: false }).order("created_at", { ascending: false }).limit(10)).data ?? []) as Voucher[];
+  for (const v of ledger) { const k = v.head_id; const x = byHead.get(k) ?? { n: 0, sum: 0 }; x.n++; x.sum += v.amount; byHead.set(k, x); }
+  const recent = ((await db.from("vouchers").select(VOUCHER_COLS).eq("kind", "payment").in("purpose", ["expense", "mixed"]).order("voucher_date", { ascending: false }).order("created_at", { ascending: false }).limit(10)).data ?? []) as Voucher[];
   const label = new Date(`${ym}-01T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
   let run = 0;
 
   return (
     <>
-      <H1 sub="Office and running costs of the organisation, kept head by head. Every expense is paid from the cash book with a payment voucher.">Admin expenses</H1>
+      <H1 sub="Office and running costs of the organisation, kept head by head. Every expense is paid from the cash book with a debit voucher.">Admin expenses</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
-      <Card className="mb-6">
-        <h2 className="text-xl font-bold">New expense voucher</h2>
-        <form action={issuePayment} className="mt-4 grid gap-4 sm:grid-cols-2">
-          <input type="hidden" name="back" value="expenses" />
-          <div><Label htmlFor="head">Expense head</Label><select id="head" name="head" required defaultValue="" className={inputCls}><option value="" disabled>Select a head…</option>{activeHeads.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></div>
-          <div><Label htmlFor="account">Paid from</Label><select id="account" name="account" className={inputCls}>{activeAcc.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
-          <div className="sm:col-span-2"><Label htmlFor="details">Details</Label><input id="details" name="details" required minLength={2} maxLength={200} placeholder="e.g. Rickshaw fare to the hospital, printer paper" className={inputCls} /></div>
-          <div><Label htmlFor="party">Paid to (optional)</Label><input id="party" name="party" maxLength={120} className={inputCls} /></div>
-          <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
-          <div><Label htmlFor="date">Date</Label><input id="date" name="date" type="date" required defaultValue={todayKarachi()} max={todayKarachi()} className={inputCls} /></div>
-          <div className="self-end"><PBtn className={`${btnCls} w-full sm:w-auto`}>Issue voucher</PBtn></div>
-        </form>
-      </Card>
+      <Link href="/admin/cashbook/issue?kind=expense" className={`${btnCls} mb-6 w-full sm:w-auto`}>New expense: open a Debit Voucher</Link>
 
       <Card className="mb-6">
         <h2 className="text-xl font-bold">Expense ledger</h2>
@@ -92,12 +82,12 @@ export default async function AdminExpenses({ searchParams }: { searchParams: Pr
 
         <h3 className="mb-2 text-lg font-semibold text-ink">Ledger</h3>
         <Table head={["Date", "Voucher", ...(headId ? [] : ["Head"]), "Details", "Amount", "Total"]} empty={ledger.length ? undefined : "No expense in this month."}>
-          {ledger.map((v) => { run += Number(v.amount); return (
+          {ledger.map((v) => { run += v.amount; return (
             <tr key={v.id}>
               <Td className="whitespace-nowrap">{dmy(v.voucher_date)}</Td>
-              <Td className="whitespace-nowrap"><Link href={`/admin/cashbook/voucher/${v.id}`} className="text-green hover:underline" dir="ltr">{v.voucher_no}</Link></Td>
-              {!headId && <Td>{headName.get(v.head_id ?? "") ?? "—"}</Td>}
-              <Td className="break-words">{[v.party, v.details, accName.get(v.account_id)].filter(Boolean).join(" · ")}</Td>
+              <Td className="whitespace-nowrap"><Link href={`/admin/cashbook/voucher/${v.vid}`} className="text-green hover:underline" dir="ltr">{v.voucher_no}</Link></Td>
+              {!headId && <Td>{headName.get(v.head_id) ?? "—"}</Td>}
+              <Td className="break-words">{v.text}</Td>
               <Td className="whitespace-nowrap font-medium">{rs(v.amount)}</Td>
               <Td className="whitespace-nowrap font-semibold">{rs(run)}</Td>
             </tr>); })}

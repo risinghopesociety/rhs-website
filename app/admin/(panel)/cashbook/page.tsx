@@ -62,8 +62,9 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
         ))}
       </section>
       <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <Link href="/admin/cashbook/issue" className={btn2Cls}>Charity Fund Issue</Link>
-        <Link href="/admin/cashbook/transfer" className={btn2Cls}>Charity Transfer</Link>
+        <Link href="/admin/donations" className={btn2Cls}>Credit Voucher</Link>
+        <Link href="/admin/cashbook/issue" className={btn2Cls}>Debit Voucher</Link>
+        <Link href="/admin/cashbook/transfer" className={btn2Cls}>Journal Voucher</Link>
         <Link href="/admin/cashbook/expenses" className={btn2Cls}>Admin expenses</Link>
         {staff.role === "super_admin" && <Link href="/admin/cashbook/requests" className={btn2Cls}>Voucher requests{(waitingReqs ?? 0) > 0 && ` (${waitingReqs})`}</Link>}
       </div>

@@ -6,6 +6,7 @@ import { requireModule } from "@/lib/admin/auth";
 import { audit, flash, safeTerm } from "@/lib/admin/util";
 import { CNIC_RE, formatCnic, todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { readExtras, saveExtras } from "@/lib/voucher-extras";
 
 const schema = z.object({
   who: z.string().trim().max(40),
@@ -26,6 +27,8 @@ export async function addDonation(formData: FormData) {
   const v = parsed.data;
   if (v.date > todayKarachi()) flash(BACK, "error", "The donation date cannot be in the future.");
 
+  const ex = readExtras(formData, v.amount);
+  if (!ex.ok) flash(BACK, "error", ex.error);
   const db = await createClient();
   let memberId: string | null = null;
   if (v.who) {
@@ -47,7 +50,11 @@ export async function addDonation(formData: FormData) {
   });
   if (error) flash(BACK, "error", "Could not save the donation. Nothing was recorded.");
 
-  const r = data as { valid_upto: string | null; days_added: number; reactivated: boolean; below_minimum: boolean };
+  const r = data as { voucher_no?: string; valid_upto: string | null; days_added: number; reactivated: boolean; below_minimum: boolean };
+  if (ex.ok && r.voucher_no) {
+    const { data: vv } = await db.from("vouchers").select("id").eq("voucher_no", r.voucher_no).maybeSingle();
+    if (vv) await saveExtras(vv.id, ex);
+  }
   await audit(staff.id, "add_donation", "charity_donations", null, { memberId, amount: v.amount, date: v.date });
   revalidatePath(BACK);
   // A member's donation goes straight to the thank-you page (WhatsApp, email, letter).

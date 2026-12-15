@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireModule, requireStaff } from "@/lib/admin/auth";
 import { audit, flash } from "@/lib/admin/util";
 import { dbMessage } from "@/lib/vouchers";
+import { readExtras, saveExtras } from "@/lib/voucher-extras";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,21 +17,35 @@ const fields = (fd: FormData, keys: string[]) => Object.fromEntries(keys.map((k)
 const voucherPage = (id: string) => `/admin/cashbook/voucher/${id}`;
 const refresh = () => { for (const p of ["/admin/cashbook", "/admin/cashbook/issue", "/admin/cashbook/transfer", "/admin/cashbook/expenses", "/admin/cashbook/requests"]) revalidatePath(p); };
 
-/** Charity Fund Issue (a case) or an administrative expense (a head): one payment voucher. */
-export async function issuePayment(fd: FormData) {
+const lineSchema = z.object({
+  grant: z.union([uuid, z.null()]), head: z.union([uuid, z.null()]),
+  narration: text(2, 200), amount: z.coerce.number().positive().max(1_000_000_000),
+});
+
+/** Debit voucher: one or more lines, each paying a charity case or an expense head, all from one account. */
+export async function issueDebit(fd: FormData) {
   const staff = await requireModule("cashbook");
   const back = String(fd.get("back")) === "expenses" ? "/admin/cashbook/expenses" : "/admin/cashbook/issue";
-  const p = z.object({ account: uuid, date, amount: money, details: text(2, 200), party: z.string().trim().max(120), grant: z.union([uuid, z.literal("")]), head: z.union([uuid, z.literal("")]) })
-    .safeParse(fields(fd, ["account", "date", "amount", "details", "party", "grant", "head"]));
-  if (!p.success) flash(back, "error", "Fill in every box: the account, a date, what it is for (at least 2 letters) and an amount above zero.");
+  const p = z.object({ account: uuid, date, details: z.string().trim().max(200), party: z.string().trim().max(120) }).safeParse(fields(fd, ["account", "date", "details", "party"]));
+  if (!p.success) flash(back, "error", "Choose the account and a date.");
+  let lines: z.infer<typeof lineSchema>[] = [];
+  try {
+    const parsed = z.array(lineSchema).min(1).max(30).safeParse(JSON.parse(String(fd.get("lines") ?? "[]")));
+    if (!parsed.success) throw new Error("bad");
+    lines = parsed.data;
+  } catch { flash(back, "error", "Add at least one line (case or expense head, narration and amount) before saving."); }
   const v = p.data!;
-  if (!!v.grant === !!v.head) flash(back, "error", back.endsWith("issue") ? "Select the case that receives the fund." : "Select the expense head.");
+  if (lines.some((l) => !!l.grant === !!l.head)) flash(back, "error", "Each line needs a case or an expense head.");
   if (v.date > todayKarachi()) flash(back, "error", "The date cannot be in the future.");
-  const { data, error } = await (await createClient()).rpc("issue_payment", { p_account: v.account, p_date: v.date, p_grant: v.grant || null, p_head: v.head || null, p_party: v.party, p_details: v.details, p_amount: v.amount });
-  if (error || !data) flash(back, "error", dbMessage(error, "Could not issue the voucher. Nothing was recorded. Run migration 0015 if you have not."));
-  await audit(staff.id, "issue_payment", "vouchers", data as string, { amount: v.amount, grant: v.grant || null, head: v.head || null });
+  const total = lines.reduce((s, l) => s + l.amount, 0);
+  const ex = readExtras(fd, total);
+  if (!ex.ok) flash(back, "error", ex.error);
+  const { data, error } = await (await createClient()).rpc("issue_debit", { p_account: v.account, p_date: v.date, p_party: v.party, p_narration: v.details, p_lines: lines });
+  if (error || !data) flash(back, "error", dbMessage(error, "Could not issue the voucher. Nothing was recorded. Run migrations 0015 and 0016 if you have not."));
+  if (ex.ok) await saveExtras(data as string, ex);
+  await audit(staff.id, "issue_debit", "vouchers", data as string, { total, lines: lines.length });
   refresh();
-  flash(voucherPage(data as string), "ok", "Payment voucher issued and saved. Print it from here.");
+  flash(voucherPage(data as string), "ok", "Debit voucher saved. Print it from here.");
 }
 
 export async function issueTransfer(fd: FormData) {
@@ -41,11 +56,14 @@ export async function issueTransfer(fd: FormData) {
   const v = p.data!;
   if (v.from === v.to) flash(back, "error", "Choose two different accounts.");
   if (v.date > todayKarachi()) flash(back, "error", "The date cannot be in the future.");
+  const ex = readExtras(fd, v.amount);
+  if (!ex.ok) flash(back, "error", ex.error);
   const { data, error } = await (await createClient()).rpc("issue_transfer", { p_date: v.date, p_from: v.from, p_to: v.to, p_amount: v.amount, p_details: v.details });
   if (error || !data) flash(back, "error", dbMessage(error, "Could not transfer. Nothing was recorded."));
+  if (ex.ok) await saveExtras(data as string, ex);
   await audit(staff.id, "issue_transfer", "vouchers", data as string, { amount: v.amount, from: v.from, to: v.to });
   refresh();
-  flash(voucherPage(data as string), "ok", "Transfer voucher issued and saved.");
+  flash(voucherPage(data as string), "ok", "Journal voucher saved.");
 }
 
 export async function addAccount(fd: FormData) {
