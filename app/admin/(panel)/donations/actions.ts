@@ -15,6 +15,7 @@ const schema = z.object({
   method: z.string().trim().max(60),
   reference: z.string().trim().max(120),
   note: z.string().trim().max(500),
+  account: z.union([z.string().uuid(), z.literal("")]),
 });
 const BACK = "/admin/donations";
 
@@ -42,7 +43,7 @@ export async function addDonation(formData: FormData) {
   const { data, error } = await db.rpc("add_donation", {
     p_member_id: memberId, p_amount: v.amount, p_date: v.date,
     p_method: v.method || null, p_reference: v.reference || null, p_note: v.note || null,
-    p_donor_name: memberId ? null : v.donor_name, p_cnic: null,
+    p_donor_name: memberId ? null : v.donor_name, p_cnic: null, p_account: v.account || null,
   });
   if (error) flash(BACK, "error", "Could not save the donation. Nothing was recorded.");
 
