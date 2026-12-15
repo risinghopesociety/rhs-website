@@ -8,6 +8,12 @@ import { ChevronDown } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { LinkSpinner } from "@/components/Busy";
 
+/** The red number on a menu item (new messages, waiting members ...). */
+export function CountBadge({ n }: { n?: number }) {
+  if (!n) return null;
+  return <span aria-label={`${n} waiting`} className="ms-auto inline-flex min-w-6 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold leading-6 text-white">{n > 99 ? "99+" : n}</span>;
+}
+
 const row = "flex items-center justify-between gap-2 min-h-12 whitespace-nowrap rounded-lg px-4 py-3 text-base font-medium transition-colors";
 
 /** A menu with sub-pages. It is open while you are inside it, and you can open or close it yourself. */
@@ -22,6 +28,7 @@ function Group({ link, pathname }: { link: NavLink; pathname: string }) {
       <button type="button" onClick={() => setMine(!open)} aria-expanded={open} aria-controls={id}
         className={cn(row, "w-full", inside ? "font-semibold text-ink" : "text-muted hover:bg-wash hover:text-ink")}>
         <span>{link.label}</span>
+        {!open && <CountBadge n={link.badge} />}
         <ChevronDown className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
@@ -30,6 +37,7 @@ function Group({ link, pathname }: { link: NavLink; pathname: string }) {
             <Link key={c.href} href={c.href} aria-current={current === c ? "page" : undefined}
               className={cn(row, "min-h-11 py-2.5 text-[0.95rem]", current === c ? "bg-wash-strong font-semibold text-ink" : "text-muted hover:bg-wash hover:text-ink")}>
               <span>{c.label}</span>
+              <CountBadge n={c.badge} />
               <LinkSpinner />
             </Link>
           ))}
@@ -51,6 +59,7 @@ export function AdminNav({ links, className }: { links: NavLink[]; className?: s
           <Link key={n.label} href={n.href} aria-current={isActive(pathname, n) ? "page" : undefined}
             className={cn(row, isActive(pathname, n) ? "bg-wash-strong font-semibold text-ink" : "text-muted hover:bg-wash hover:text-ink")}>
             <span>{n.label}</span>
+            <CountBadge n={n.badge} />
             <LinkSpinner />
           </Link>
         ),

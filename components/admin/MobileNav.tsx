@@ -23,6 +23,7 @@ export function MobileNav({ links, current, footer }: { links: NavLink[]; curren
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const total = links.reduce((n, l) => n + (l.badge ?? 0), 0);
   const label = activeLabel(pathname, links) ?? current;
   return (
     <header className={`sticky top-0 z-40 border-b border-line bg-white pt-[env(safe-area-inset-top)] lg:hidden ${open ? "admin-drawer-open" : ""}`}>
@@ -33,9 +34,10 @@ export function MobileNav({ links, current, footer }: { links: NavLink[]; curren
           aria-expanded={open}
           aria-controls="admin-drawer"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:bg-wash"
+          className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:bg-wash"
         >
           {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          {!open && total > 0 && <span className="absolute -end-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[0.7rem] font-bold leading-5 text-white">{total > 99 ? "99+" : total}</span>}
         </button>
         <span className="min-w-0 flex-1 truncate font-display text-base font-semibold text-ink">{label}</span>
         <LogoMark className="size-9 shrink-0" />
