@@ -70,9 +70,9 @@ export const NAV: NavItem[] = [
     href: "/admin/cashbook", label: "Cash book", access: "all",
     children: [
       { href: "/admin/cashbook", label: "Cash book", access: "cashbook" },
-      { href: "/admin/donations", label: "Charity Fund Received", access: "donations" },
-      { href: "/admin/cashbook/issue", label: "Charity Fund Issue", access: "cashbook" },
-      { href: "/admin/cashbook/transfer", label: "Charity Transfer", access: "cashbook" },
+      { href: "/admin/donations", label: "Credit Voucher", access: "donations" },
+      { href: "/admin/cashbook/issue", label: "Debit Voucher", access: "cashbook" },
+      { href: "/admin/cashbook/transfer", label: "Journal Voucher", access: "cashbook" },
       { href: "/admin/cashbook/expenses", label: "Admin expenses", access: "cashbook" },
     ],
   },

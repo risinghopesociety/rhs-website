@@ -6,7 +6,8 @@ export type VoucherDoc = {
   title: string; no: string; date: string; status: "Active" | "Cancelled";
   rows: [string, string][]; amount: number; preparedBy: string; generatedOn: string;
   signature?: string | null; stamp?: string | null;
-  receivedLabel: string; // e.g. "Received by", "Paid to"
+  receivedLabel: string;
+  lines?: { text: string; amount: number }[]; notes?: string; // e.g. "Received by", "Paid to"
 };
 
 const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
@@ -58,6 +59,18 @@ export async function buildVoucherPdf(d: VoucherDoc): Promise<Uint8Array> {
     y -= h;
   });
 
+  if (d.lines && d.lines.length > 1) {
+    y -= 6;
+    t("LINES", M, y, { size: 9, color: MUTED }); y -= 16;
+    for (const [i, l] of d.lines.slice(0, 12).entries()) {
+      const ls = wrapText(latinOnly(l.text) || "-", reg, 10, W - 2 * M - 150).slice(0, 2);
+      t(String(i + 1), M + 4, y, { size: 10, color: MUTED });
+      ls.forEach((x, j) => t(x, M + 24, y - j * 12, { size: 10 }));
+      t(`Rs. ${Math.round(l.amount).toLocaleString("en-US")}`, W - M - 4, y, { size: 10, right: true });
+      y -= 12 * ls.length + 6;
+    }
+  }
+  if (d.notes) { t(`Notes: ${d.notes}`, M, y - 4, { size: 9, color: MUTED }); y -= 14; }
   y -= 14;
   page.drawRectangle({ x: M, y: y - 52, width: W - 2 * M, height: 62, borderColor: INK, borderWidth: 1 });
   t("AMOUNT", M + 14, y - 8, { size: 9, color: MUTED });

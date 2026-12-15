@@ -166,3 +166,11 @@ Run `supabase/migrations/0015_vouchers.sql` once (after 0008-0014).
 - A payment cannot take an account below zero.
 - Cash book page: account balances, an account filter, links from each line to its voucher, and "Voucher requests" for the super admin.
 - Costs added on a case page also get a voucher number now.
+
+## Voucher screens (v18)
+Run `supabase/migrations/0016_voucher_lines.sql` after 0015.
+- **Debit Voucher** (`/admin/cashbook/issue`): voucher no, date, account + balance, party, grid of lines (case or expense head, narration, amount, "Add line"), Urdu narration, currency-notes counter, Save / Clear / Print last / Close. One voucher can carry many lines.
+- **Credit Voucher** (`/admin/donations`): same layout for receipts (donations).
+- **Journal Voucher** (`/admin/cashbook/transfer`): account to account.
+- "Open voucher" box on top opens any voucher by number (PV / RV / TV).
+- Multi-line debit vouchers cannot be edited; the super admin can only cancel them (reversal entries are posted).

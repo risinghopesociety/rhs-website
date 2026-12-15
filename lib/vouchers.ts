@@ -6,11 +6,13 @@ export type Voucher = {
   account_id: string; to_account_id: string | null; amount: number | string; party: string; details: string;
   grant_id: string | null; head_id: string | null; donation_id: string | null; status: "Active" | "Cancelled";
   cancel_reason: string; created_at: string; created_by?: string | null;
+  narration_ur?: string; notes?: Record<string, number> | null;
 };
-export const VOUCHER_COLS = "id, voucher_no, kind, purpose, voucher_date, account_id, to_account_id, amount, party, details, grant_id, head_id, donation_id, status, cancel_reason, created_at, created_by";
+export type VLine = { id: string; voucher_id: string; line_no: number; grant_id: string | null; head_id: string | null; narration: string; amount: number | string };
+export const VOUCHER_COLS = "id, voucher_no, kind, purpose, voucher_date, account_id, to_account_id, amount, party, details, grant_id, head_id, donation_id, status, cancel_reason, created_at, created_by, narration_ur, notes";
 
 export const KIND_TITLE = { receipt: "Receipt voucher", payment: "Payment voucher", transfer: "Transfer voucher" } as const;
-export const PURPOSE_TEXT: Record<string, string> = { donation: "Charity fund received", refund: "Case refund", charity: "Charity fund issued", expense: "Administrative expense", "": "Transfer between accounts" };
+export const PURPOSE_TEXT: Record<string, string> = { donation: "Charity fund received", refund: "Case refund", charity: "Charity fund issued", mixed: "Cases and expenses", expense: "Administrative expense", "": "Transfer between accounts" };
 
 export type Account = { id: string; name: string; kind: string; is_default: boolean; is_active: boolean };
 export type Head = { id: string; name: string; is_active: boolean };
@@ -43,4 +45,15 @@ export function voucherSubject(v: Voucher, heads: Map<string, string>, cases: Ma
 /** Friendly text for an error raised by one of the voucher functions in the database. */
 export function dbMessage(e: { code?: string; message?: string } | null | undefined, fallback: string): string {
   return e?.code === "P0001" && e.message ? `${e.message.charAt(0).toUpperCase()}${e.message.slice(1)}.` : fallback;
+}
+
+/** The number the next voucher of this kind will most likely get (shown on the form; the database assigns the real one). */
+export async function nextVoucherNo(db: SupabaseClient, prefix: "PV" | "RV" | "TV") {
+  const { data } = await db.from("vouchers").select("voucher_no").like("voucher_no", `${prefix}-%`).order("voucher_no", { ascending: false }).limit(1).maybeSingle();
+  const n = data ? parseInt(String(data.voucher_no).split("-")[1], 10) || 0 : 0;
+  return `${prefix}-${String(n + 1).padStart(6, "0")}`;
+}
+
+export async function loadLines(db: SupabaseClient, voucherId: string): Promise<VLine[]> {
+  return ((await db.from("voucher_lines").select("id, voucher_id, line_no, grant_id, head_id, narration, amount").eq("voucher_id", voucherId).order("line_no")).data ?? []) as VLine[];
 }
