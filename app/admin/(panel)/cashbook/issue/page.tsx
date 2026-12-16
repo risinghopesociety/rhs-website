@@ -1,15 +1,13 @@
 import { issueDebit } from "../voucher-actions";
 import { Flash, H1, Label, inputCls, rs } from "@/components/admin/ui";
 import { LineGrid } from "@/components/admin/LineGrid";
-import { LiveSearch } from "@/components/admin/LiveSearch";
-import { VoucherList } from "@/components/admin/VoucherList";
 import { VoucherDetail } from "@/components/admin/VoucherDetail";
 import { VoucherShell } from "@/components/admin/VoucherShell";
 import { requireModule } from "@/lib/admin/auth";
 import { safeTerm } from "@/lib/admin/util";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
-import { VOUCHER_COLS, caseLabels, loadRefs, nextVoucherNo, type Voucher } from "@/lib/vouchers";
+import { VOUCHER_COLS, loadRefs, nextVoucherNo, type Voucher } from "@/lib/vouchers";
 
 export default async function DebitVoucher({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string; ok?: string; error?: string; v?: string }> }) {
   await requireModule("cashbook");
@@ -32,7 +30,6 @@ export default async function DebitVoucher({ searchParams }: { searchParams: Pro
   const spent = new Map<string, number>();
   if (ids.length) for (const r of (await db.from("case_costs").select("grant_id, debit, credit").in("grant_id", ids).limit(5000)).data ?? []) spent.set(r.grant_id, (spent.get(r.grant_id) ?? 0) + Number(r.debit) - Number(r.credit));
   const rows = (recent.data ?? []) as Voucher[];
-  const caseMap = await caseLabels(db, rows);
   const active = accounts.filter((a) => a.is_active);
   const balances = new Map<string, number>(((bal.data ?? []) as { id: string; balance: number }[]).map((b) => [b.id, Number(b.balance)]));
   const mainCash = balances.get(accounts.find((a) => a.is_default)?.id ?? "") ?? 0;
@@ -53,10 +50,6 @@ export default async function DebitVoucher({ searchParams }: { searchParams: Pro
         <LineGrid cases={caseOpts} heads={headOpts} initialKind={sp.kind === "expense" ? "head" : "grant"} />
         <p className="text-sm text-muted">A saved voucher cannot be edited or deleted. To correct it, ask the super admin from the voucher page.</p>
       </VoucherShell>
-
-      <h2 className="mb-3 !text-xl !font-semibold">{q ? "Search result" : "Latest debit vouchers"}</h2>
-      <LiveSearch label="Search by voucher no., name or narration…" />
-      <VoucherList rows={rows} accName={accName} headName={headName} cases={caseMap} empty="No debit voucher found." />
     </>
   );
 }

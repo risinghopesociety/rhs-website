@@ -3,8 +3,6 @@ import { Badge, Flash, H1, Label, btn2Cls, inputCls, rs } from "@/components/adm
 import { VoucherDetail } from "@/components/admin/VoucherDetail";
 import { VoucherShell } from "@/components/admin/VoucherShell";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { LiveSearch } from "@/components/admin/LiveSearch";
-import { VoucherList } from "@/components/admin/VoucherList";
 import { PBtn } from "@/components/Busy";
 import { requireModule } from "@/lib/admin/auth";
 import { safeTerm } from "@/lib/admin/util";
@@ -80,10 +78,6 @@ export default async function CharityTransfer({ searchParams }: { searchParams: 
         </form>
         <p className="mt-3 text-sm text-muted">A new account starts at zero. Put money in it with a transfer.</p>
       </details>
-
-      <h2 className="mb-3 !text-xl !font-semibold">{q ? "Search result" : "Latest journal vouchers"}</h2>
-      <LiveSearch label="Search by voucher no. or reason…" />
-      <VoucherList rows={(recent.data ?? []) as Voucher[]} accName={accName} headName={headName} cases={new Map()} empty="No transfer yet." />
     </>
   );
 }
