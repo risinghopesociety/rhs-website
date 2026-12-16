@@ -195,3 +195,7 @@ Run `supabase/migrations/0017_voucher_edit_all.sql` after 0016.
   - Journal voucher: as before.
   - Remove adds the opposite cash entry. A removed receipt also leaves the donation lists; a receipt whose money was already spent cannot be removed.
 - Staff with the cash book module send a change or remove request; the super admin approves.
+
+### v22 changes
+- "Find entries" and the donation list are removed from the Credit Voucher screen: use **Open** instead.
+- A voucher picked from **Open** (or from search, the cash book or an old link) now opens on the same screen it was entered on (`?v=<id>` on Debit / Credit / Journal), with Print, Edit, Remove and (for member receipts) Thank you. "New voucher" returns to the empty form. No new migration.
