@@ -185,3 +185,13 @@ Run `supabase/migrations/0016_voucher_lines.sql` after 0015.
 - "Send on WhatsApp" on a voucher page (opens WhatsApp with a short text; the user picks the contact).
 - "How to fill this page" help box on Debit / Credit / Journal voucher.
 - Not built yet (planned): Urdu/English switch, day close / month lock, activity-log page. No new migration in v20.
+
+## Open, Edit and Remove vouchers (v21)
+Run `supabase/migrations/0017_voucher_edit_all.sql` after 0016.
+- **Open** (button on the Debit / Credit / Journal screens) shows the saved vouchers of that kind in a list (voucher no., date range, Refresh). Pick one to see it.
+- On a voucher the super admin can **Edit** and **Remove** (reason always required, old values kept in History, nothing erased from the cash book):
+  - Debit voucher with any number of lines: date, party, narration and amount of each line (cash book and case ledger follow).
+  - Credit voucher (receipt): date, amount, details; the donation record follows. The member's validity date is NOT recalculated.
+  - Journal voucher: as before.
+  - Remove adds the opposite cash entry. A removed receipt also leaves the donation lists; a receipt whose money was already spent cannot be removed.
+- Staff with the cash book module send a change or remove request; the super admin approves.
