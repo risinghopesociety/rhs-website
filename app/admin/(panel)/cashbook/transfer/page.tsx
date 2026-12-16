@@ -54,7 +54,7 @@ export default async function CharityTransfer({ searchParams }: { searchParams: 
       {active.length < 2 ? <p className="mb-6 rounded-2xl border border-line bg-surface p-4 text-muted">You need two accounts to make a journal voucher. Add one below, for example your bank account.</p> : (
         <VoucherShell title="Journal Voucher" subtitle="Charity Transfer between your own accounts" action={issueTransfer} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
           cashLabel="Cash in hand" cash={balances.get(accounts.find((a) => a.is_default)?.id ?? "") ?? 0} openPrefix="TV" closeHref="/admin/cashbook"
-          printHref={last ? `/admin/cashbook/voucher/${last}/pdf` : null} notes={false} saveLabel="Save voucher">
+          printHref={last ? `/admin/cashbook/voucher/${last}/pdf` : null} saveLabel="Save voucher">
           <div className="overflow-hidden rounded-xl border border-line">
             <div className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line bg-wash px-4 py-2 text-sm font-medium text-muted"><span>A/c</span><span>Dr / Cr</span></div>
             <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">

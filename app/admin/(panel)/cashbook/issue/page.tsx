@@ -42,13 +42,8 @@ export default async function DebitVoucher({ searchParams }: { searchParams: Pro
       <Flash ok={sp.ok} error={sp.error} />
       <VoucherShell title="Debit Voucher" subtitle="Charity Fund Issue · Admin expense" action={issueDebit} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
         cashLabel="Cash in hand" cash={mainCash} openPrefix="PV" closeHref="/admin/cashbook" printHref={rows[0] ? `/admin/cashbook/voucher/${rows[0].id}/pdf` : null} saveLabel="Save voucher">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label htmlFor="account">Paid from (account)</Label><select id="account" name="account" className={inputCls}>{active.map((a) => <option key={a.id} value={a.id}>{a.name} · {rs(balances.get(a.id) ?? 0)}</option>)}</select></div>
-          <div><Label htmlFor="party">Paid to (optional)</Label><input id="party" name="party" maxLength={120} placeholder="Name on the voucher" className={inputCls} /></div>
-          <div className="sm:col-span-2"><Label htmlFor="details">Voucher narration (optional, for several lines)</Label><input id="details" name="details" maxLength={200} className={inputCls} /></div>
-        </div>
+        <input type="hidden" name="account" value={(active.find((a) => a.is_default) ?? active[0])?.id ?? ""} />
         <LineGrid cases={caseOpts} heads={headOpts} initialKind={sp.kind === "expense" ? "head" : "grant"} />
-        <p className="text-sm text-muted">A saved voucher cannot be edited or deleted. To correct it, ask the super admin from the voucher page.</p>
       </VoucherShell>
     </>
   );

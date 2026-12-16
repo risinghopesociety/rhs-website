@@ -31,11 +31,9 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
           <div><Label htmlFor="donor_name">Donor name (non-member only)</Label><input id="donor_name" name="donor_name" className={inputCls} /></div>
           <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
           <div><Label htmlFor="method">Method</Label><input id="method" name="method" placeholder="Bank, Cash, JazzCash…" className={inputCls} /></div>
-          {accounts.length > 1 && <div><Label htmlFor="account">Received in</Label><select id="account" name="account" className={inputCls}>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>}
           <div><Label htmlFor="reference">Reference / slip no.</Label><input id="reference" name="reference" className={inputCls} /></div>
           <div className="sm:col-span-2 lg:col-span-3"><Label htmlFor="note">Narration</Label><input id="note" name="note" className={inputCls} /></div>
         </div>
-        <p className="text-sm text-muted">After saving a member&apos;s donation you can send the thank-you message on WhatsApp or email, or print the letter.</p>
       </VoucherShell>
     </>
   );
