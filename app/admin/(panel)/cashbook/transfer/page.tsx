@@ -1,5 +1,6 @@
 import { addAccount, issueTransfer, toggleActive } from "../voucher-actions";
 import { Badge, Flash, H1, Label, btn2Cls, inputCls, rs } from "@/components/admin/ui";
+import { VoucherDetail } from "@/components/admin/VoucherDetail";
 import { VoucherShell } from "@/components/admin/VoucherShell";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { LiveSearch } from "@/components/admin/LiveSearch";
@@ -11,9 +12,10 @@ import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { VOUCHER_COLS, loadRefs, nextVoucherNo, type Voucher } from "@/lib/vouchers";
 
-export default async function CharityTransfer({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; error?: string }> }) {
+export default async function CharityTransfer({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; error?: string; v?: string }> }) {
   const staff = await requireModule("cashbook");
   const sp = await searchParams;
+  if (sp.v && /^[0-9a-f-]{36}$/i.test(sp.v)) return <VoucherDetail id={sp.v} ok={sp.ok} error={sp.error} />;
   const q = safeTerm(sp.q ?? "");
   const db = await createClient();
   const [{ accName, headName, accounts }, bal, recent, no] = await Promise.all([

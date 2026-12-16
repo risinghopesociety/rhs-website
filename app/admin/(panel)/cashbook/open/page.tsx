@@ -48,7 +48,7 @@ export default async function OpenVoucher({ searchParams }: { searchParams: Prom
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {list.map((v) => (
             <li key={v.id}>
-              <Link href={`/admin/cashbook/voucher/${v.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-wash">
+              <Link href={`${k.back}?v=${v.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-wash">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-ink" dir="ltr">{v.voucher_no}</span>
                   <span className="block truncate text-sm text-muted">{dmy(v.voucher_date)}{v.party && <> · {v.party}</>}{v.details && <> · {v.details}</>}</span>

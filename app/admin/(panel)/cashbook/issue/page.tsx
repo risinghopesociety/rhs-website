@@ -3,6 +3,7 @@ import { Flash, H1, Label, inputCls, rs } from "@/components/admin/ui";
 import { LineGrid } from "@/components/admin/LineGrid";
 import { LiveSearch } from "@/components/admin/LiveSearch";
 import { VoucherList } from "@/components/admin/VoucherList";
+import { VoucherDetail } from "@/components/admin/VoucherDetail";
 import { VoucherShell } from "@/components/admin/VoucherShell";
 import { requireModule } from "@/lib/admin/auth";
 import { safeTerm } from "@/lib/admin/util";
@@ -10,9 +11,10 @@ import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { VOUCHER_COLS, caseLabels, loadRefs, nextVoucherNo, type Voucher } from "@/lib/vouchers";
 
-export default async function DebitVoucher({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string; ok?: string; error?: string }> }) {
+export default async function DebitVoucher({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string; ok?: string; error?: string; v?: string }> }) {
   await requireModule("cashbook");
   const sp = await searchParams;
+  if (sp.v && /^[0-9a-f-]{36}$/i.test(sp.v)) return <VoucherDetail id={sp.v} ok={sp.ok} error={sp.error} />;
   const q = safeTerm(sp.q ?? "");
   const db = await createClient();
   const [{ accounts, accName, headName, heads }, cases, recent, no, bal] = await Promise.all([
