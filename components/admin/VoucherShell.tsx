@@ -6,9 +6,9 @@ import { NotesCounter } from "@/components/admin/NotesCounter";
 /** One voucher screen laid out like an accounts program: title band, voucher no / date / cash in hand,
     the entry area, Urdu narration, currency notes and a Save · Clear · Print · Close bar. */
 const HELP: Record<string, string[]> = {
-  "Debit Voucher": ["Pick the account the money comes from.", "Choose a case (help money) or the Expense head tab (office expense).", "Write what it is for and the amount, then press Add line. Add more lines if needed.", "Press Save. Check the summary and say OK."],
-  "Credit Voucher": ["Find the member or write the donor name.", "Write the amount and how it was received.", "Press Save. Then print the receipt from the list below."],
-  "Journal Voucher": ["Pick the account the money goes to and the account it comes from.", "Write the amount and a short reason.", "Press Save."],
+  "Debit Voucher": ["Pick the account the money comes from.", "Choose a case (help money) or the Expense head tab (office expense).", "Write what it is for and the amount, then press Add line. Add more lines if needed.", "Press Save. Check the summary and say OK.", "To see, edit or remove an old voucher press Open, pick it from the list."],
+  "Credit Voucher": ["Find the member or write the donor name.", "Write the amount and how it was received.", "Press Save. Then print the receipt from the list below.", "To see, edit or remove an old receipt press Open, pick it from the list."],
+  "Journal Voucher": ["Pick the account the money goes to and the account it comes from.", "Write the amount and a short reason.", "Press Save.", "To see or remove an old one press Open."],
 };
 
 export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate, cashLabel, cash, openPrefix, closeHref, printHref, notes = true, saveLabel = "Save", children }: {
@@ -17,12 +17,6 @@ export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate
 }) {
   return (
     <div className="mb-8">
-      <form action="/admin/cashbook/voucher/find" className="mb-3 flex max-w-md items-end gap-2">
-        <input type="hidden" name="prefix" value={openPrefix} />
-        <div className="min-w-0 flex-1"><Label htmlFor="findno">Open a saved voucher</Label><input id="findno" name="no" required inputMode="numeric" placeholder={`${openPrefix}-000001 or 1`} className={inputCls} /></div>
-        <button className={`${btn2Cls} shrink-0`}>Open</button>
-      </form>
-
       {HELP[title] && (
         <details className="mb-3 max-w-xl rounded-2xl border border-line bg-surface px-4 py-3">
           <summary className="min-h-8 cursor-pointer font-semibold text-ink">How to fill this page</summary>
@@ -42,8 +36,9 @@ export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate
           {notes && <NotesCounter />}
         </div>
         <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-line bg-wash p-3 sm:flex sm:flex-wrap sm:px-6">
-          <SaveConfirm title={title} className={`${btnCls} sm:min-w-28`}>{saveLabel}</SaveConfirm>
+          <SaveConfirm title={title} className={`${btnCls} col-span-2 sm:col-span-1 sm:min-w-28`}>{saveLabel}</SaveConfirm>
           <button type="reset" className={`${btn2Cls} sm:min-w-28`}>Clear</button>
+          <Link href={`/admin/cashbook/open?prefix=${openPrefix}`} className={`${btn2Cls} sm:min-w-28`}>Open</Link>
           {printHref ? <a href={printHref} target="_blank" rel="noopener" className={`${btn2Cls} sm:min-w-28`}>Print last</a> : <span className={`${btn2Cls} cursor-not-allowed opacity-40 sm:min-w-28`} aria-disabled>Print</span>}
           <Link href={closeHref} className={`${btn2Cls} sm:min-w-28`}>Close</Link>
         </div>
