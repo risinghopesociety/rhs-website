@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { Label, btn2Cls, btnCls, inputCls, rs } from "@/components/admin/ui";
 import { SaveConfirm } from "@/components/admin/SaveConfirm";
-import { NotesCounter } from "@/components/admin/NotesCounter";
 
 /** One voucher screen laid out like an accounts program: title band, voucher no / date / cash in hand,
     the entry area, Urdu narration, currency notes and a Save · Clear · Print · Close bar. */
 const HELP: Record<string, string[]> = {
-  "Debit Voucher": ["Pick the account the money comes from.", "Choose a case (help money) or the Expense head tab (office expense).", "Write what it is for and the amount, then press Add line. Add more lines if needed.", "Press Save. Check the summary and say OK.", "To see, edit or remove an old voucher press Open, pick it from the list."],
+  "Debit Voucher": ["Choose a case (help money) or the Expense head tab (office expense).", "Write what it is for and the amount, then press Add line. Add more lines if needed.", "Press Save. Check the summary and say OK.", "To see, edit or remove an old voucher press Open, pick it from the list."],
   "Credit Voucher": ["Find the member or write the donor name.", "Write the amount and how it was received.", "Press Save. Then print the receipt from the list below.", "To see, edit or remove an old receipt press Open, pick it from the list."],
-  "Journal Voucher": ["Pick the account the money goes to and the account it comes from.", "Write the amount and a short reason.", "Press Save.", "To see or remove an old one press Open."],
+  "Journal Voucher": ["Pick the account the money goes to (Dr) and the account it comes from (Cr).", "Write the amount and a short reason.", "Press Save.", "To see or remove an old one press Open."],
 };
 
-export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate, cashLabel, cash, openPrefix, closeHref, printHref, notes = true, saveLabel = "Save", children }: {
+export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate, cashLabel, cash, openPrefix, closeHref, printHref, saveLabel = "Save", children }: {
   title: string; subtitle: string; action: (fd: FormData) => void | Promise<void>; voucherNo: string; date: string; maxDate: string;
-  cashLabel: string; cash: number; openPrefix: string; closeHref: string; printHref?: string | null; notes?: boolean; saveLabel?: string; children: React.ReactNode;
+  cashLabel: string; cash: number; openPrefix: string; closeHref: string; printHref?: string | null; saveLabel?: string; children: React.ReactNode;
 }) {
   return (
     <div className="mb-8">
@@ -32,8 +31,6 @@ export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate
             <div><span className="mb-1.5 block text-sm font-medium text-danger">{cashLabel}</span><p className="flex h-12 items-center justify-end rounded-lg border border-line bg-wash px-3 font-display text-lg font-semibold text-ink">{rs(cash)}</p></div>
           </div>
           {children}
-          <div><Label htmlFor="narration_ur">Narration in Urdu (optional)</Label><textarea id="narration_ur" name="narration_ur" dir="rtl" lang="ur" rows={2} maxLength={300} className={`${inputCls} !h-auto py-2`} /></div>
-          {notes && <NotesCounter />}
         </div>
         <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-line bg-wash p-3 sm:flex sm:flex-wrap sm:px-6">
           <SaveConfirm title={title} className={`${btnCls} col-span-2 sm:col-span-1 sm:min-w-28`}>{saveLabel}</SaveConfirm>
