@@ -199,3 +199,6 @@ Run `supabase/migrations/0017_voucher_edit_all.sql` after 0016.
 ### v22 changes
 - "Find entries" and the donation list are removed from the Credit Voucher screen: use **Open** instead.
 - A voucher picked from **Open** (or from search, the cash book or an old link) now opens on the same screen it was entered on (`?v=<id>` on Debit / Credit / Journal), with Print, Edit, Remove and (for member receipts) Thank you. "New voucher" returns to the empty form. No new migration.
+
+### v24: simpler voucher screens
+Debit and Credit vouchers always use the main account ("Cash in hand"); the account choice, "Paid to", voucher narration, Urdu narration, currency notes and the "saved voucher cannot be edited" note are removed from the entry screens. Journal Voucher keeps To / From account (that is its purpose). Old vouchers that already have these values still show them. No new migration.
