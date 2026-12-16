@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requestVoucherChange, superCancelVoucher, superChangeVoucher } from "../../voucher-actions";
+import { requestVoucherChange, superCancelVoucher, superChangeDebitLines, superChangeVoucher } from "../../voucher-actions";
 import { Badge, Card, Flash, H1, Label, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { PBtn } from "@/components/Busy";
@@ -30,7 +30,7 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
   const isSuper = staff.role === "super_admin";
   const canAsk = !isSuper && hasModule(staff as never, "cashbook");
   const multi = lines.length > 1;
-  const changeable = v.status === "Active" && v.kind !== "receipt" && !multi;
+  const changeable = v.status === "Active" && !multi;
   const pending = (reqs.data ?? []).some((r) => r.status === "Pending");
   const fact = (l: string, val: React.ReactNode) => (
     <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0"><dt className="shrink-0 text-muted">{l}</dt><dd className="min-w-0 break-words text-end font-medium text-ink">{val || "—"}</dd></div>
@@ -40,8 +40,8 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
       <input type="hidden" name="id" value={v.id} />
       <div><Label htmlFor="date">Date</Label><input id="date" name="date" type="date" required defaultValue={v.voucher_date} max={todayKarachi()} className={inputCls} /></div>
       <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required defaultValue={String(Number(v.amount))} className={inputCls} /></div>
-      <div className="sm:col-span-2"><Label htmlFor="details">Details</Label><input id="details" name="details" required minLength={2} maxLength={200} defaultValue={v.details} className={inputCls} /></div>
-      {v.kind === "payment" && <div className="sm:col-span-2"><Label htmlFor="party">Paid to</Label><input id="party" name="party" maxLength={120} defaultValue={v.party} className={inputCls} /></div>}
+      <div className="sm:col-span-2"><Label htmlFor="details">Details</Label><input id="details" name="details" required={v.kind !== "receipt"} minLength={v.kind === "receipt" ? 0 : 2} maxLength={200} defaultValue={v.details} className={inputCls} /></div>
+      {(v.kind === "payment" || v.kind === "receipt") && <div className="sm:col-span-2"><Label htmlFor="party">{v.kind === "receipt" ? "Received from" : "Paid to"}</Label><input id="party" name="party" maxLength={120} defaultValue={v.party} className={inputCls} /></div>}
       {v.kind === "transfer" && <input type="hidden" name="party" value={v.party} />}
       <div className="sm:col-span-2"><Label htmlFor="reason">Reason for the change</Label><input id="reason" name="reason" required minLength={5} maxLength={300} className={inputCls} /></div>
     </>
@@ -85,18 +85,40 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
             <a href={`https://wa.me/?text=${encodeURIComponent(`Rising Hope Society\n${v.voucher_no} · ${dmy(v.voucher_date)}\nAmount: ${rs(v.amount)}${v.party ? `\n${v.party}` : ""}${v.status === "Cancelled" ? "\n(Cancelled)" : ""}`)}`} target="_blank" rel="noopener" className={btn2Cls}>Send on WhatsApp</a>
             <Link href="/admin/cashbook" className={btn2Cls}>Cash book</Link>
           </div>
-          {multi && v.status === "Active" && <p className="mt-3 text-sm text-muted">A voucher with several lines cannot be edited. The super admin can cancel it, and a new voucher can be issued.</p>}
-          {v.kind === "receipt" && <p className="mt-3 text-sm text-muted">A receipt voucher is created by the donation and is corrected only from the donation record.</p>}
+          {v.kind === "receipt" && v.status === "Active" && <p className="mt-3 text-sm text-muted">Changing or removing a receipt also changes the donation record. The member's validity date is not recalculated; if needed, correct it from the member's page.</p>}
         </Card>
 
         <div className="space-y-6">
           {multi && v.status === "Active" && isSuper && (
             <Card>
-              <form action={superCancelVoucher}>
+              <h2 className="text-xl font-bold">Edit this voucher</h2>
+              <p className="mt-1 text-sm text-muted">Change the date, party, or the narration and amount of any line. To pay a different case or head, remove this voucher and make a new one.</p>
+              <form action={superChangeDebitLines} className="mt-3 space-y-4">
                 <input type="hidden" name="id" value={v.id} />
-                <Label htmlFor="creason">Cancel this voucher</Label>
-                <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason for cancelling" className={inputCls} />
-                <ConfirmButton message={`Cancel ${v.voucher_no}? Opposite entries will be added to the cash book.`} className={`${btn2Cls} mt-3 w-full !text-danger sm:w-auto`}>Cancel voucher</ConfirmButton>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div><Label htmlFor="mdate">Date</Label><input id="mdate" name="date" type="date" required defaultValue={v.voucher_date} max={todayKarachi()} className={inputCls} /></div>
+                  <div><Label htmlFor="mparty">Paid to</Label><input id="mparty" name="party" maxLength={120} defaultValue={v.party} className={inputCls} /></div>
+                </div>
+                <ul className="space-y-3">
+                  {lines.map((l) => (
+                    <li key={l.id} className="rounded-xl border border-line p-3">
+                      <input type="hidden" name="line_no" value={l.line_no} />
+                      <p className="mb-2 text-sm font-medium text-muted">Line {l.line_no} · {l.grant_id ? `Case ${cases.get(l.grant_id)?.crn ?? ""}` : headName.get(l.head_id ?? "") ?? ""}</p>
+                      <div className="grid gap-3 sm:grid-cols-[1fr_9rem]">
+                        <input name="narration" required minLength={2} maxLength={200} defaultValue={l.narration} aria-label={`Narration of line ${l.line_no}`} className={inputCls} />
+                        <input name="amount" required inputMode="numeric" defaultValue={String(Number(l.amount))} aria-label={`Amount of line ${l.line_no}`} className={inputCls} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div><Label htmlFor="mreason">Reason for the change</Label><input id="mreason" name="reason" required minLength={5} maxLength={300} className={inputCls} /></div>
+                <PBtn className={`${btnCls} w-full sm:w-auto`}>Save change</PBtn>
+              </form>
+              <form action={superCancelVoucher} className="mt-6 border-t border-line pt-4">
+                <input type="hidden" name="id" value={v.id} />
+                <Label htmlFor="creason">Remove this voucher</Label>
+                <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason for removing" className={inputCls} />
+                <ConfirmButton message={`Remove ${v.voucher_no}? Opposite entries will be added to the cash book.`} className={`${btn2Cls} mt-3 w-full !text-danger sm:w-auto`}>Remove voucher</ConfirmButton>
               </form>
             </Card>
           )}
@@ -106,9 +128,9 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
               {pending ? <p className="mt-3 rounded-lg bg-wash-strong px-3 py-2 text-ink">A request is waiting for the super admin.</p> : (
                 <form action={requestVoucherChange} className="mt-3">
                   <input type="hidden" name="action" value="cancel" /><input type="hidden" name="id" value={v.id} />
-                  <Label htmlFor="creason">Ask to cancel this voucher</Label>
+                  <Label htmlFor="creason">Ask to remove this voucher</Label>
                   <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason" className={inputCls} />
-                  <PBtn className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Send cancel request</PBtn>
+                  <PBtn className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Send remove request</PBtn>
                 </form>
               )}
             </Card>
@@ -119,9 +141,9 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
               <form action={superChangeVoucher} className="mt-3 grid gap-4 sm:grid-cols-2">{editFields}<div className="sm:col-span-2"><PBtn className={`${btnCls} w-full sm:w-auto`}>Save change</PBtn></div></form>
               <form action={superCancelVoucher} className="mt-6 border-t border-line pt-4">
                 <input type="hidden" name="id" value={v.id} />
-                <Label htmlFor="creason">Cancel this voucher</Label>
-                <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason for cancelling" className={inputCls} />
-                <ConfirmButton message={`Cancel ${v.voucher_no}? Opposite entries will be added to the cash book.`} className={`${btn2Cls} mt-3 w-full !text-danger sm:w-auto`}>Cancel voucher</ConfirmButton>
+                <Label htmlFor="creason">Remove this voucher</Label>
+                <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason for removing" className={inputCls} />
+                <ConfirmButton message={`Remove ${v.voucher_no}? Opposite entries will be added to the cash book.`} className={`${btn2Cls} mt-3 w-full !text-danger sm:w-auto`}>Remove voucher</ConfirmButton>
               </form>
             </Card>
           )}
@@ -136,9 +158,9 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
                 </form>
                 <form action={requestVoucherChange} className="mt-6 border-t border-line pt-4">
                   <input type="hidden" name="action" value="cancel" /><input type="hidden" name="id" value={v.id} />
-                  <Label htmlFor="creason">Ask to cancel this voucher</Label>
+                  <Label htmlFor="creason">Ask to remove this voucher</Label>
                   <input id="creason" name="reason" required minLength={5} maxLength={300} placeholder="Reason" className={inputCls} />
-                  <PBtn className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Send cancel request</PBtn>
+                  <PBtn className={`${btn2Cls} mt-3 w-full sm:w-auto`}>Send remove request</PBtn>
                 </form>
               </>)}
             </Card>
