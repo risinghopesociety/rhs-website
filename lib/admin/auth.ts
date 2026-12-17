@@ -7,15 +7,16 @@ export type Role = "super_admin" | "editor" | "finance" | "viewer";
 
 /** The parts of the office the super admin can give to a staff member. (The Dashboard is for everyone; Users stays with the super admin.) */
 export const MODULES = [
-  { key: "members", label: "Members", help: "Member list, cards and certificates, corrections." },
-  { key: "donations", label: "Charity entry", help: "Enter charity received from donors." },
-  { key: "cashbook", label: "Cash book", help: "See the cash book and add cash entries." },
-  { key: "help", label: "Charity help", help: "All charity cases: assign, approve or reject, costs, put on the website." },
-  { key: "messages", label: "Messages", help: "Read and answer contact messages." },
+  { key: "members", label: "Membership management", help: "Member list, cards and certificates, corrections (edits need the super admin's approval)." },
+  { key: "help", label: "Charity case management", help: "All charity cases: assign, approve or reject, costs, put on the website. (Field verification is done only by the person the case is given to.)" },
+  { key: "cashbook", label: "Cash book / Accountant", help: "Charity received, charity issued, transfers, expenses, the cash book and vouchers." },
+  { key: "messages", label: "Messages and complaints", help: "Read and answer contact messages and complaints." },
   { key: "setup", label: "Setup", help: "Website content, settings, bank accounts, donation rules, Android app." },
 ] as const;
-export type Module = (typeof MODULES)[number]["key"];
-const MODULE_KEYS = MODULES.map((m) => m.key) as string[];
+// "donations" (Charity entry) was joined into "cashbook". Old accounts that still have it keep working.
+const MODULE_ALIASES = ["donations"];
+export type Module = (typeof MODULES)[number]["key"] | "donations";
+const MODULE_KEYS = [...MODULES.map((m) => m.key), ...MODULE_ALIASES] as string[];
 export const cleanModules = (v: unknown): Module[] => (Array.isArray(v) ? v.filter((x): x is Module => typeof x === "string" && MODULE_KEYS.includes(x)) : []);
 
 export type Staff = { id: string; email: string; name: string; role: Role | null; modules: Module[] };
@@ -46,7 +47,8 @@ export async function requireStaff(roles?: Role[]): Promise<Staff & { role: Role
 }
 
 /** The super admin can do everything; everyone else only in the parts the super admin gave them. */
-export const hasModule = (s: Pick<Staff, "role" | "modules">, m: Module) => s.role === "super_admin" || s.modules.includes(m);
+export const hasModule = (s: Pick<Staff, "role" | "modules">, m: Module) =>
+  s.role === "super_admin" || s.modules.includes(m) || (m === "donations" && s.modules.includes("cashbook")) || (m === "cashbook" && s.modules.includes("donations"));
 
 /** Use at the top of a page or action that belongs to one part of the office. */
 export async function requireModule(m: Module): Promise<Staff & { role: Role }> {

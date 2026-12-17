@@ -202,3 +202,10 @@ Run `supabase/migrations/0017_voucher_edit_all.sql` after 0016.
 
 ### v24: simpler voucher screens
 Debit and Credit vouchers always use the main account ("Cash in hand"); the account choice, "Paid to", voucher narration, Urdu narration, currency notes and the "saved voucher cannot be edited" note are removed from the entry screens. Journal Voucher keeps To / From account (that is its purpose). Old vouchers that already have these values still show them. No new migration.
+
+## Jobs and verification evidence (v25)
+Run `supabase/migrations/0018_verification_evidence_and_jobs.sql` after 0017.
+- **Five jobs** (a staff member gets one): Membership management, Charity case management, Cash book / Accountant (includes charity received / Credit Voucher), Messages and complaints, Setup. Dashboard and Verifications are for everyone. Field verification is done only by the member the case is given to.
+- "Charity entry" is joined into Cash book: a user with the Cash book job can now open Credit Voucher. Old accounts that had "Charity entry" are moved to Cash book by the migration.
+- Verification report: the member can add up to 5 photos (shrunk on the phone, stored privately in Cloudinary, seen only by the super admin, Charity case management and the assigned member) and an optional Google Maps location (paste a link or "Use my current location"). Shown on the verification page and on the case page.
+- Photo upload needs the Cloudinary keys that member photos already use. next.config allows 4 MB for server-action uploads.
