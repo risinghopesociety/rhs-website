@@ -44,7 +44,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <Badge value={u.active ? "Active" : "Switched off"} />
             </div>
             <p className="mt-2 text-sm"><strong>{roleLabel(u.role)}</strong>{u.phone && <> · <a href={`tel:${u.phone}`} className="underline" dir="ltr">{u.phone}</a></>} · Open cases: <strong>{open.get(u.id) ?? 0}</strong></p>
-            <p className="mt-1 text-sm text-muted">{u.role === "super_admin" ? "All parts of the office" : u.modules.length ? u.modules.map((k) => MODULES.find((m) => m.key === k)?.label ?? k).join(" · ") : "Verification of assigned cases only"}</p>
+            <p className="mt-1 text-sm text-muted">{u.role === "super_admin" ? "All parts of the office" : u.modules.length ? u.modules.map((k) => MODULES.find((m) => m.key === (k === "donations" ? "cashbook" : k))?.label ?? k).join(" · ") : "Verification of assigned cases only"}</p>
             <div className="mt-3 grid grid-cols-3 gap-2">
               <Link href={`/admin/users/${u.id}/view`} className={`${btn2Cls} !px-2`}>View</Link>
               <Link href={`/admin/users/${u.id}`} className={`${btn2Cls} !px-2`}>Edit</Link>

@@ -46,7 +46,7 @@ export default async function EditUser({ params, searchParams }: { params: Promi
               </label>
               {MODULES.map((m) => (
                 <label key={m.key} className="flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-line-strong p-3 has-checked:border-ink has-checked:bg-wash-strong">
-                  <input type="radio" name="modules" value={m.key} defaultChecked={u.modules.includes(m.key)} className="mt-1 size-5 shrink-0 accent-green" />
+                  <input type="radio" name="modules" value={m.key} defaultChecked={u.modules.includes(m.key) || (m.key === "cashbook" && u.modules.includes("donations" as never))} className="mt-1 size-5 shrink-0 accent-green" />
                   <span><span className="block font-semibold text-ink">{m.label}</span><span className="block text-sm text-muted">{m.help}</span></span>
                 </label>
               ))}

@@ -16,7 +16,7 @@ export default async function ViewUser({ params }: { params: Promise<{ id: strin
   const { data: cases } = db ? await db.from("grant_requests").select("verification_status, status").eq("assigned_user", id).limit(2000) : { data: [] };
   const all = cases ?? [];
   const waiting = all.filter((c) => !c.verification_status).length;
-  const part = u.role === "super_admin" ? "All parts of the office" : u.modules.length ? u.modules.map((k) => MODULES.find((m) => m.key === k)?.label ?? k).join(" · ") : "Verification of assigned cases only";
+  const part = u.role === "super_admin" ? "All parts of the office" : u.modules.length ? u.modules.map((k) => MODULES.find((m) => m.key === (k === "donations" ? "cashbook" : k))?.label ?? k).join(" · ") : "Verification of assigned cases only";
   const fact = (l: string, v: React.ReactNode) => (
     <div className="flex justify-between gap-4 border-t border-line py-2.5 first:border-t-0"><dt className="shrink-0 text-muted">{l}</dt><dd className="min-w-0 break-words text-end font-medium text-ink">{v || "—"}</dd></div>
   );

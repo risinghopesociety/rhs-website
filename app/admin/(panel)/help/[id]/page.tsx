@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VerifyEvidenceView } from "@/components/admin/VerifyEvidenceView";
 import { notFound } from "next/navigation";
 import { updateCase } from "../actions";
 import { Badge, Card, Flash, H1, Label, Table, Td, btn2Cls, btnCls, dmy, inputCls, rs } from "@/components/admin/ui";
@@ -151,6 +152,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             {g.assigned_contact && fact("Their contact", g.assigned_contact)}
             {g.verification_status && fact("Verification", <Badge value={g.verification_status} />)}
             {g.verification_note && fact("Verification comments", g.verification_note)}
+            {((g.verification_photos as string[] | null)?.length || g.verification_location) ? <div className="border-t border-line py-3"><VerifyEvidenceView id={g.id} photos={g.verification_photos as string[] | null} location={g.verification_location as string | null} /></div> : null}
             {g.amount_approved !== null && fact("Amount approved", rs(g.amount_approved))}
             {g.decision_note && fact("Message to applicant", g.decision_note)}
             {fact("Name", g.name)}{fact("Father / husband", g.father_name)}{fact("CNIC", g.cnic)}

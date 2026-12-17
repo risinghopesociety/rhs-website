@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { saveVerification } from "../actions";
 import { Badge, Card, Flash, H1, Label, btn2Cls, btnCls, dmy, inputCls } from "@/components/admin/ui";
+import { VerifyEvidence } from "@/components/admin/VerifyEvidence";
+import { VerifyEvidenceView } from "@/components/admin/VerifyEvidenceView";
 import { PBtn } from "@/components/Busy";
 import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { dmyKarachi } from "@/lib/case-ledger";
@@ -17,6 +19,8 @@ export default async function VerifyCase({ params, searchParams }: { params: Pro
   if (!db) notFound();
   const { data: g } = await db.from("grant_requests").select("id, crn, name, father_name, cnic, mobile, address, help_type, amount_required, created_at, assigned_at, assigned_to, assigned_user, status, decision, verification_status, verification_note").eq("id", id).maybeSingle();
   if (!g) notFound();
+  // photos and location come from migration 0018; the page still opens before it is run
+  const ev = (await db.from("grant_requests").select("verification_photos, verification_location").eq("id", id).maybeSingle()).data as { verification_photos: string[] | null; verification_location: string | null } | null;
   const manager = hasModule(me, "help");
   if (!manager && g.assigned_user !== me.id) redirect("/admin?e=forbidden");
 
@@ -45,7 +49,7 @@ export default async function VerifyCase({ params, searchParams }: { params: Pro
         <Card className="self-start">
           <h2 className="text-xl font-bold">Your verification report</h2>
           {canWrite ? (
-            <form action={saveVerification} className="mt-3 space-y-4">
+            <form action={saveVerification} encType="multipart/form-data" className="mt-3 space-y-4">
               <input type="hidden" name="id" value={g.id} />
               <p className="text-sm text-muted">Visit the applicant and see their situation. Then tell us if they truly deserve charity. You can send this only once.</p>
               <fieldset>
@@ -59,12 +63,14 @@ export default async function VerifyCase({ params, searchParams }: { params: Pro
                 </div>
               </fieldset>
               <div><Label htmlFor="note">Your comments</Label><textarea id="note" name="note" rows={5} required minLength={5} maxLength={1000} placeholder="What did you see? Family, house, income, why they need help." className={inputCls} /></div>
+              <VerifyEvidence />
               <PBtn className={`${btnCls} w-full sm:w-auto`}>Send report</PBtn>
             </form>
           ) : done ? (
             <div className="mt-3 space-y-3">
               <p className="flex flex-wrap items-center gap-2 font-medium text-ink">Result: <Badge value={g.verification_status === "Approved" ? "Verified" : "Not deserving"} /> <span className="text-muted">{g.verification_status === "Approved" ? "deserving" : "not deserving"}</span></p>
               <p className="break-words rounded-lg bg-wash-strong px-3 py-2 text-ink">{g.verification_note}</p>
+              <VerifyEvidenceView id={g.id} photos={ev?.verification_photos ?? null} location={ev?.verification_location ?? null} />
               <p className="text-sm text-muted">{manager ? "The report is in. Decide on the case from Charity help." : "Thank you. Your part in this case is finished."}</p>
               {manager && <Link href={`/admin/help/${g.id}`} className={`${btn2Cls} w-full sm:w-auto`}>Open the full case</Link>}
             </div>
