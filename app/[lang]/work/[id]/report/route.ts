@@ -3,7 +3,8 @@ import { siteSeals } from "@/lib/card-data";
 import { buildCaseReportPdf } from "@/lib/case-report-pdf";
 import { loadCaseReport } from "@/lib/case-report";
 import { getSite, getWork } from "@/lib/cms";
-import { projectPhotoJpeg } from "@/lib/cloudinary";
+import { privatePhotoBytes, projectPhotoJpeg } from "@/lib/cloudinary";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
   // the project's photos (cover first, then the rest), at most six
   const urls = [...new Set([work.cover_url, ...((work.media ?? []) as { type: string; url: string }[]).filter((m) => m.type === "image").map((m) => m.url)].filter((u): u is string => !!u))].slice(0, 6);
   const photos = (await Promise.all(urls.map(projectPhotoJpeg))).filter((b): b is Uint8Array => !!b);
+  // verification photos: only when the super admin allowed them for this case
+  let verificationPhotos: Uint8Array[] = [];
+  if (report.verificationPhotos > 0 && gid) {
+    const ids = ((await createAdminClient()?.from("grant_requests").select("verification_photos").eq("id", gid).maybeSingle())?.data?.verification_photos ?? []) as string[];
+    const sharp = (await import("sharp")).default;
+    const got = (await Promise.all(ids.slice(0, 6).map((i) => privatePhotoBytes(i, 2 * 1024 * 1024)))).filter((p): p is NonNullable<typeof p> => !!p);
+    // pdf-lib reads JPEG and PNG only, so every photo is turned into a small JPEG
+    verificationPhotos = (await Promise.all(got.map(async (p): Promise<Uint8Array | null> => {
+      try { return new Uint8Array(await sharp(p.bytes).rotate().flatten({ background: "#ffffff" }).resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 72 }).toBuffer()); } catch { return null; }
+    }))).filter((b) => b !== null) as Uint8Array[];
+  }
   const pdf = await buildCaseReportPdf({
+    caseNo: report.caseNo, timeline: report.timeline, verificationPhotos, verificationLocation: report.verificationLocation,
     org: { name: site.name.en, tagline: site.tagline.en, phone: site.phone, email: site.email },
     title: work.title.en || report.beneficiary.helpType.en,
     place: work.location?.en ?? "",

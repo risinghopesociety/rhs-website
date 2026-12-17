@@ -33,6 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p className="text-end"><Link href="/admin/forgot" className="text-sm font-medium text-ink underline">Forgot password?</Link></p>
           <PBtn type="submit" className="w-full btn-press h-12 rounded-lg bg-green px-6 font-medium text-white hover:bg-green-deep disabled:bg-green-disabled">Sign in</PBtn>
         </form>
+        <p className="mt-5 border-t border-line pt-4 text-center"><Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink hover:underline"><span aria-hidden>←</span> Back to Home Page</Link></p>
       </div>
     </main>
   );

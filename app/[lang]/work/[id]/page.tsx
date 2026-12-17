@@ -13,8 +13,8 @@ import { UI, isLocale, t, type Bi } from "@/lib/i18n";
 export const revalidate = 300;
 
 const L = {
-  about: { en: "About this work", ur: "اس کام کے بارے میں" } as Bi,
-  gallery: { en: "Photo gallery", ur: "تصویری گیلری" } as Bi,
+  about: { en: "Project completion: about this work", ur: "منصوبے کی تکمیل: اس کام کے بارے میں" } as Bi,
+  gallery: { en: "Project completion: photos", ur: "منصوبے کی تکمیل: تصاویر" } as Bi,
   photos: { en: "photos", ur: "تصاویر" } as Bi,
   videos: { en: "videos", ur: "ویڈیوز" } as Bi,
   share: { en: "Share", ur: "شیئر کریں" } as Bi,
@@ -85,7 +85,7 @@ export default async function WorkDetail({ params }: { params: Promise<{ lang: s
             <p className="mt-3 whitespace-pre-line break-words">{detail}</p>
           </div>
         )}
-        {report && <CaseReportCard lang={lang} report={report} pdfHref={`/${lang}/work/${work.id}/report`} />}
+        {report && <CaseReportCard lang={lang} report={report} pdfHref={`/${lang}/work/${work.id}/report`} workId={work.id} />}
         {images.length > 0 && (
           <div className={card}>
             <h2 className="mb-4 !text-lg">{t(L.gallery, lang)} ({images.length})</h2>

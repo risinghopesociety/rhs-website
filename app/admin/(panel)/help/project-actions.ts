@@ -86,6 +86,9 @@ export async function saveProject(fd: FormData) {
     workId = data!.id as string;
   }
   const { error: ge } = await db.from("grant_requests").update({ on_air: onAir, show_ledger: showLedger }).eq("id", id.data);
+  // the two verification-evidence switches (migration 0019); a case without evidence keeps both off
+  const evidence = await db.from("grant_requests").update({ show_verification_photos: fd.get("show_verification_photos") === "on", show_verification_location: fd.get("show_verification_location") === "on" }).eq("id", id.data);
+  if (evidence.error && (fd.get("show_verification_photos") === "on" || fd.get("show_verification_location") === "on")) flash(back, "error", "Saved, but the verification switches need the latest database update (migration 0019).");
   if (ge) flash(back, "error", "Saved the project, but could not save the two switches.");
 
   await audit(staff.id, onAir ? "on_air" : "off_air", "grant_requests", id.data, { show_ledger: showLedger, work: workId });

@@ -217,10 +217,20 @@ export default async function CasePage({ params, searchParams }: { params: Promi
 
       {stageNow === "Completed" && isSuper && (
         <Card className="mt-6">
-          <h2 className="text-xl font-bold">Show this case on the website</h2>
+          <h2 className="text-xl font-bold">Our Work page and PDF progress report</h2>
           <p className="mt-1 text-muted">Add the project details, photos and videos, then tick <strong>On air</strong>. The case appears on the Our Work page with a downloadable PDF report: beneficiary name, CNIC as <span dir="ltr">3520******567</span>, applied date, assigned date, the assigned person and their number, the verification report and comments.</p>
           <form action={saveProject} className="mt-5 space-y-5">
             <input type="hidden" name="id" value={g.id} />
+            <div className="rounded-2xl border border-line p-4">
+              <h3 className="text-lg font-semibold text-ink">1. Verification (comes from the field report)</h3>
+              <p className="mt-1 text-sm text-muted">The photos and the place were added by the member who visited. You decide if the public may see them. They are shown by default. They show the applicant&apos;s home, so untick them if the family did not agree.</p>
+              {((g.verification_photos as string[] | null)?.length || g.verification_location)
+                ? <div className="mt-3"><VerifyEvidenceView id={g.id} photos={g.verification_photos as string[] | null} location={g.verification_location as string | null} /></div>
+                : <p className="mt-3 text-sm text-muted">The member did not add photos or a place.</p>}
+              {(g.verification_photos as string[] | null)?.length ? <label className="mt-3 flex min-h-11 items-start gap-3 font-medium text-ink"><input type="checkbox" name="show_verification_photos" defaultChecked={g.show_verification_photos !== false} className="mt-0.5 size-6 shrink-0 accent-green" /><span>Show the verification photos on Our Work and in the PDF</span></label> : null}
+              {g.verification_location ? <label className="mt-2 flex min-h-11 items-start gap-3 font-medium text-ink"><input type="checkbox" name="show_verification_location" defaultChecked={g.show_verification_location !== false} className="mt-0.5 size-6 shrink-0 accent-green" /><span>Show the place (Google Maps) on Our Work and in the PDF</span></label> : null}
+            </div>
+            <h3 className="text-lg font-semibold text-ink">2. Project completion (title, details, photos, videos)</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div><Label htmlFor="title_en">Project title (English) *</Label><input id="title_en" name="title_en" required defaultValue={bi("title").en || `${g.help_type ?? "Charity"} project`} className={inputCls} /></div>
               <div><Label htmlFor="title_ur">Project title (اردو)</Label><input id="title_ur" name="title_ur" defaultValue={bi("title").ur} dir="rtl" lang="ur" className={inputCls} /></div>

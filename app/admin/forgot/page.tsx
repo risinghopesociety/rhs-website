@@ -47,7 +47,7 @@ export default async function ForgotPage({ searchParams }: { searchParams: Promi
           <PBtn type="submit" className={btn}>Send code</PBtn>
         </form>
       )}
-      <p className="mt-6 text-center"><Link href="/admin/login" className="text-sm font-medium text-ink underline">Back to sign in</Link></p>
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-x-5 text-center"><Link href="/admin/login" className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline">Back to sign in</Link><Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-ink underline">Home Page</Link></p>
     </AuthShell>
   );
 }
