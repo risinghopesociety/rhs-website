@@ -216,3 +216,8 @@ Run `supabase/migrations/0019_public_verification_evidence.sql` after 0018.
 - The public case report on Our Work is in parts: 1 Case summary, 2 Step by step timeline (dates only), 3 Field verification, 4 Funds and costs. The project completion details and photos are shown as their own sections on the page.
 - The PDF is now a **Case Progress Report** for official records: contents list, Part 1 Case summary, Part 2 Timeline, Part 3 Field verification (member, result, comments, optional photos and map link), Part 4 Funds and costs (with the ledger when allowed), Part 5 Project completion, Part 6 Authorisation with signature and stamp.
 - Verification photos stay private; a public route serves them only when the case is on air and the photos switch is ticked.
+
+### v27
+- Run `supabase/migrations/0020_verification_evidence_shown_by_default.sql` after 0019. Verification photos and the Google Maps place are now **shown by default** on Our Work and in the PDF (the super admin can untick either on the case page). Before 0019/0020 are run they are shown too.
+- "Back to Home Page" link on the staff login page (and "Home Page" on the forgot-password page).
+- PDF verification photos are converted to JPEG on the server (PNG/WebP photos work).

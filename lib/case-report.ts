@@ -44,8 +44,12 @@ export async function loadCaseReport(grantId: string, workId: string): Promise<C
     ledger = withTotals((data ?? []).map((r) => ({ date: r.cost_date, details: r.details, debit: Number(r.debit), credit: Number(r.credit) })));
   }
   // the two evidence switches and the photos come from migrations 0018 / 0019; before them the report simply has no evidence
-  const ev = (await db.from("grant_requests").select("show_verification_photos, show_verification_location, verification_photos, verification_location").eq("id", grantId).maybeSingle()).data as
-    { show_verification_photos: boolean; show_verification_location: boolean; verification_photos: string[] | null; verification_location: string | null } | null;
+  // photos and place come from migration 0018, the two show/hide switches from 0019. Without 0019 the evidence is shown (the default).
+  const ev = (await db.from("grant_requests").select("verification_photos, verification_location").eq("id", grantId).maybeSingle()).data as
+    { verification_photos: string[] | null; verification_location: string | null } | null;
+  const sw = await db.from("grant_requests").select("show_verification_photos, show_verification_location").eq("id", grantId).maybeSingle();
+  const showPhotos = sw.error ? true : sw.data?.show_verification_photos !== false;
+  const showPlace = sw.error ? true : sw.data?.show_verification_location !== false;
   const { data: ev2 } = await db.from("case_events").select("at, kind").eq("grant_id", grantId).in("kind", Object.keys(KINDS_TIMELINE)).order("at").limit(50);
   const firstCost = (await db.from("case_costs").select("cost_date").eq("grant_id", grantId).gt("debit", 0).order("cost_date").limit(1)).data?.[0]?.cost_date as string | undefined;
   const lastCost = (await db.from("case_costs").select("cost_date").eq("grant_id", grantId).gt("debit", 0).order("cost_date", { ascending: false }).limit(1)).data?.[0]?.cost_date as string | undefined;
@@ -62,8 +66,8 @@ export async function loadCaseReport(grantId: string, workId: string): Promise<C
     amountApproved: g.amount_approved === null ? null : Number(g.amount_approved),
     caseNo: g.crn ?? "",
     timeline,
-    verificationPhotos: ev?.show_verification_photos ? (ev.verification_photos ?? []).length : 0,
-    verificationLocation: ev?.show_verification_location ? ev.verification_location ?? "" : "",
+    verificationPhotos: showPhotos ? (ev?.verification_photos ?? []).length : 0,
+    verificationLocation: showPlace ? ev?.verification_location ?? "" : "",
     ledger,
   };
 }
