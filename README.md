@@ -209,3 +209,10 @@ Run `supabase/migrations/0018_verification_evidence_and_jobs.sql` after 0017.
 - "Charity entry" is joined into Cash book: a user with the Cash book job can now open Credit Voucher. Old accounts that had "Charity entry" are moved to Cash book by the migration.
 - Verification report: the member can add up to 5 photos (shrunk on the phone, stored privately in Cloudinary, seen only by the super admin, Charity case management and the assigned member) and an optional Google Maps location (paste a link or "Use my current location"). Shown on the verification page and on the case page.
 - Photo upload needs the Cloudinary keys that member photos already use. next.config allows 4 MB for server-action uploads.
+
+## Progress report, verification evidence and project completion (v26)
+Run `supabase/migrations/0019_public_verification_evidence.sql` after 0018.
+- The case page of a finished case now has two parts: **1. Verification** (the member's photos and Google Maps place, with two tick boxes: show photos / show place on Our Work and in the PDF; both OFF by default because they show the applicant's home) and **2. Project completion** (title, details, photos, videos) plus On air / Show cost ledger.
+- The public case report on Our Work is in parts: 1 Case summary, 2 Step by step timeline (dates only), 3 Field verification, 4 Funds and costs. The project completion details and photos are shown as their own sections on the page.
+- The PDF is now a **Case Progress Report** for official records: contents list, Part 1 Case summary, Part 2 Timeline, Part 3 Field verification (member, result, comments, optional photos and map link), Part 4 Funds and costs (with the ledger when allowed), Part 5 Project completion, Part 6 Authorisation with signature and stamp.
+- Verification photos stay private; a public route serves them only when the case is on air and the photos switch is ticked.

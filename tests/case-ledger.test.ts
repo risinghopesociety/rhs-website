@@ -49,6 +49,8 @@ const report = (n: number): CaseReportPdf => ({
   verificationStatus: "Approved", verificationNote: "Visited the home. Genuine need. ".repeat(10), amountApproved: 40000,
   ledger: withTotals(Array.from({ length: n }, (_, i) => ({ date: "2026-12-05", details: `Medicine bill number ${i + 1} from the pharmacy near the hospital`, debit: 100 + i, credit: 0 }))),
   generatedOn: "21 December 2026",
+  caseNo: "CRN-2026-12-04", verificationLocation: "https://www.google.com/maps?q=29.3,71",
+  timeline: [{ date: "01-12-2026", step: "Application received" }, { date: "02-12-2026", step: "Case given to a member for field verification" }, { date: "04-12-2026", step: "Field verification report submitted" }, { date: "20-12-2026", step: "Project completed and case closed" }],
 });
 
 test("case report PDF: with and without the ledger, short and long", async () => {
@@ -56,7 +58,7 @@ test("case report PDF: with and without the ledger, short and long", async () =>
     const bytes = await buildCaseReportPdf(report(n));
     assert.equal(Buffer.from(bytes.slice(0, 5)).toString(), "%PDF-");
     const pages = (await PDFDocument.load(bytes)).getPageCount();
-    assert.ok(pages >= 1 && pages <= (n === 80 ? 6 : 2), `${n} rows -> ${pages} pages`);
+    assert.ok(pages >= 1 && pages <= (n === 80 ? 7 : 3), `${n} rows -> ${pages} pages`);
   }
   const noLedger = await buildCaseReportPdf({ ...report(5), ledger: null });
   assert.ok(noLedger.length > 1000);

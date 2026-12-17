@@ -14,6 +14,11 @@ export type CaseReportPdf = {
   amountApproved: number | null;
   ledger: { lines: CostLine[]; debit: number; credit: number; total: number } | null;
   generatedOn: string;
+  caseNo: string;
+  timeline: { date: string; step: string }[];
+  /** JPEG bytes of the verification photos (only when allowed by the office). */
+  verificationPhotos?: Uint8Array[];
+  verificationLocation?: string;
   /** JPEG bytes of the project photos (the first is the cover). */
   photos?: Uint8Array[];
   signature?: string | null;
@@ -48,7 +53,7 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
     text(d.org.name, M, A4.h - 44, { size: 20, font: bold });
     text(d.org.tagline, M, A4.h - 62, { size: 10, color: MUTED });
     text([d.org.phone, d.org.email].filter(Boolean).join("   |   "), M, A4.h - 77, { size: 8.5, color: MUTED });
-    text("CASE PROJECT REPORT", A4.w - M, A4.h - 44, { size: 12, font: bold, color: RAUSCH, align: "right" });
+    text("CASE PROGRESS REPORT", A4.w - M, A4.h - 44, { size: 12, font: bold, color: RAUSCH, align: "right" });
     text(first ? `Report date: ${d.generatedOn}` : winAnsi(d.title).slice(0, 50), A4.w - M, A4.h - 62, { size: 9.5, color: MUTED, align: "right" });
     y = A4.h - 124;
   };
@@ -72,33 +77,14 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
     for (const part of value.split("\n")) for (const l of wrapText(part, regular, 10, W)) { ensure(16); text(l, M, y, { size: 10, color: BODY }); y -= 14; }
   };
 
-  section("Beneficiary");
-  row("Name", d.beneficiary.name);
-  row("CNIC", d.beneficiary.cnic);
-  row("Type of help", d.beneficiary.helpType);
-  if (d.amountApproved !== null) row("Amount approved", money(d.amountApproved));
-  y -= 8;
-
-  section("Timeline");
-  row("Applied on", d.appliedOn);
-  row("Case assigned on", d.assignedOn);
-  row("Assigned to", d.assignedTo);
-  row("Contact number", d.assignedContact);
-  row("Completed on", d.completedOn);
-  y -= 8;
-
-  section("Verification report");
-  row("Result", d.verificationStatus);
-  if (d.verificationNote) { text("Comments", M, y, { size: 9.5, color: MUTED }); y -= 15; para(d.verificationNote); }
-  y -= 10;
-
-  if (d.detail) { section("Project details"); para(d.detail); y -= 10; }
-
-  // project photos
-  const shots: Awaited<ReturnType<typeof pdf.embedJpg>>[] = [];
-  for (const b of (d.photos ?? []).slice(0, 6)) { try { shots.push(await pdf.embedJpg(b)); } catch { /* skip a broken photo */ } }
-  if (shots.length) {
-    section("Project photos");
+  let partNo = 0;
+  const part = (label: string) => { partNo += 1; section(`Part ${partNo}: ${label}`); };
+  const shotsOf = async (list?: Uint8Array[]) => {
+    const out: Awaited<ReturnType<typeof pdf.embedJpg>>[] = [];
+    for (const b of (list ?? []).slice(0, 6)) { try { out.push(await pdf.embedJpg(b)); } catch { /* skip a broken photo */ } }
+    return out;
+  };
+  const drawShots = (shots: Awaited<ReturnType<typeof pdf.embedJpg>>[]) => {
     const gap = 10, cw = (W - gap) / 2, ch = 150;
     for (let i = 0; i < shots.length; i += 2) {
       ensure(ch + 10);
@@ -111,10 +97,58 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
       y -= ch + gap;
     }
     y -= 6;
+  };
+  const vShots = await shotsOf(d.verificationPhotos);
+  const pShots = await shotsOf(d.photos);
+
+  // what is inside this report
+  const parts = ["Case summary", "Step by step timeline", "Field verification", d.ledger ? "Funds and costs" : "Funds", ...(d.detail || pShots.length ? ["Project completion"] : []), "Authorisation"];
+  ensure(40 + parts.length * 14);
+  page.drawRectangle({ x: M, y: y - parts.length * 14 - 18, width: W, height: parts.length * 14 + 34, color: WASH });
+  text("CONTENTS OF THIS REPORT", M + 12, y, { size: 8.5, font: bold, color: MUTED });
+  parts.forEach((p, i) => text(`Part ${i + 1}   ${p}`, M + 12, y - 16 - i * 14, { size: 10 }));
+  y -= parts.length * 14 + 40;
+
+  part("Case summary");
+  row("Case no.", d.caseNo);
+  row("Beneficiary", d.beneficiary.name);
+  row("CNIC", d.beneficiary.cnic);
+  row("Type of help", d.beneficiary.helpType);
+  if (d.amountApproved !== null) row("Amount approved", money(d.amountApproved));
+  row("Case status", "Completed and closed");
+  y -= 8;
+
+  part("Step by step timeline");
+  for (const [i, st] of d.timeline.entries()) {
+    ensure(34);
+    page.drawCircle({ x: M + 5, y: y + 3, size: 3.5, color: RAUSCH });
+    if (i < d.timeline.length - 1) page.drawLine({ start: { x: M + 5, y: y - 1 }, end: { x: M + 5, y: y - 21 }, thickness: 0.8, color: LINE });
+    text(st.date, M + 18, y, { size: 9.5, font: bold, color: MUTED });
+    for (const [k, l] of wrapText(st.step, regular, 10, W - 120).entries()) text(l, M + 100, y - k * 12, { size: 10 });
+    y -= Math.max(1, wrapText(st.step, regular, 10, W - 120).length) * 12 + 10;
   }
+  y -= 6;
+
+  part("Field verification");
+  row("Verified by", d.assignedTo);
+  row("Contact number", d.assignedContact);
+  row("Result", d.verificationStatus === "Approved" ? "Deserving (approved)" : d.verificationStatus);
+  if (d.verificationNote) { text("Comments of the member", M, y, { size: 9.5, color: MUTED }); y -= 15; para(d.verificationNote); }
+  if (d.verificationLocation) {
+    y -= 4;
+    row("Place of the visit", "Google Maps");
+    for (const l of wrapText(d.verificationLocation, regular, 8.5, W)) { ensure(14); text(l, M, y, { size: 8.5, color: MUTED }); y -= 12; }
+  }
+  if (vShots.length) { y -= 6; ensure(180); text("Photos taken during verification", M, y, { size: 9.5, color: MUTED }); y -= 10; drawShots(vShots); }
+  y -= 10;
+
+  part(d.ledger ? "Funds and costs" : "Funds");
+  if (d.amountApproved !== null) row("Amount approved", money(d.amountApproved));
+  if (d.ledger) { row("Total cost", money(d.ledger.total)); y -= 4; }
+  else { para("The detailed cost ledger of this case is not published."); y -= 6; }
 
   if (d.ledger) {
-    section("Cost ledger");
+    text("COST LEDGER", M, y, { size: 8.5, font: bold, color: MUTED }); y -= 14;
     const X = { date: M + 8, det: M + 78, dr: M + 360, cr: M + 435, tot: M + W - 8 };
     const head = () => {
       page.drawRectangle({ x: M, y: y - 7, width: W, height: 20, color: WASH });
@@ -144,6 +178,16 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
     y -= 40;
   }
 
+  if (d.detail || pShots.length) {
+    part("Project completion");
+    if (d.detail) { para(d.detail); y -= 8; }
+    if (pShots.length) { ensure(180); text("Photos of the finished project", M, y, { size: 9.5, color: MUTED }); y -= 10; drawShots(pShots); }
+    y -= 6;
+  }
+
+  part("Authorisation");
+  para(`This report is a record of case ${d.caseNo || ""} of ${d.org.name}, prepared from the office records: the application, the field verification, the funds issued and the completion of the project.`);
+  y -= 6;
   // signature + stamp
   ensure(75);
   const embedUrl = async (u?: string | null) => {
@@ -162,7 +206,7 @@ export async function buildCaseReportPdf(input: CaseReportPdf): Promise<Uint8Arr
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: M - 6 }, end: { x: M + W, y: M - 6 }, thickness: 0.5, color: LINE });
-    p.drawText(winAnsi("Computer-generated report. The CNIC is partly hidden for the beneficiary's privacy."), { x: M, y: M - 18, size: 8, font: regular, color: MUTED });
+    p.drawText(winAnsi("Computer-generated progress report. The CNIC is partly hidden for the beneficiary's privacy."), { x: M, y: M - 18, size: 8, font: regular, color: MUTED });
     const label = `Page ${i + 1} of ${pages.length}`;
     p.drawText(label, { x: M + W - regular.widthOfTextAtSize(label, 8), y: M - 18, size: 8, font: regular, color: MUTED });
   });
