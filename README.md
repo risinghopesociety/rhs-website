@@ -221,3 +221,10 @@ Run `supabase/migrations/0019_public_verification_evidence.sql` after 0018.
 - Run `supabase/migrations/0020_verification_evidence_shown_by_default.sql` after 0019. Verification photos and the Google Maps place are now **shown by default** on Our Work and in the PDF (the super admin can untick either on the case page). Before 0019/0020 are run they are shown too.
 - "Back to Home Page" link on the staff login page (and "Home Page" on the forgot-password page).
 - PDF verification photos are converted to JPEG on the server (PNG/WebP photos work).
+
+## v28 / v29 (Our Team round cards, Finance Management, simple vouchers)
+- **Our Team**: round portrait with a ring, name and role, round contact buttons below the photo, "Since" pill, then the details (`components/TeamCard.tsx`).
+- **"Cash book" is now "Finance Management"** in the menu, the job list and the dashboard. Menu: Account book, Money In (Credit), Money Out (Debit), Move Money (Journal), Office expenses, Change requests. URLs are unchanged.
+- **Vouchers made simple**: each screen shows 3 numbered steps. Debit: choose a case or an office expense and write the amount; the line is added by itself, "Add another" is only for more lines, and "What is it for?" is optional. Credit: payment method is a list (Cash, Bank, JazzCash, EasyPaisa, Cheque, Other); slip number and note are under "More details". Journal: "Money goes to / comes from". "Open" is now "Old vouchers".
+- **Dashboard**: "Waiting for you" is one compact list with a total; "At a glance" has six plain tiles; recent case work is folded away.
+- No new migration.
