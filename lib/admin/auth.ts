@@ -9,7 +9,7 @@ export type Role = "super_admin" | "editor" | "finance" | "viewer";
 export const MODULES = [
   { key: "members", label: "Membership management", help: "Member list, cards and certificates, corrections (edits need the super admin's approval)." },
   { key: "help", label: "Charity case management", help: "All charity cases: assign, approve or reject, costs, put on the website. (Field verification is done only by the person the case is given to.)" },
-  { key: "cashbook", label: "Cash book / Accountant", help: "Charity received, charity issued, transfers, expenses, the cash book and vouchers." },
+  { key: "cashbook", label: "Finance Management / Accountant", help: "Money in, money out, moving money, office expenses and the account book." },
   { key: "messages", label: "Messages and complaints", help: "Read and answer contact messages and complaints." },
   { key: "setup", label: "Setup", help: "Website content, settings, bank accounts, donation rules, Android app." },
 ] as const;
@@ -69,13 +69,13 @@ export const NAV: NavItem[] = [
   { href: "/admin/users", label: "Users", access: "super" },
   { href: "/admin/members", label: "Members", access: "members" },
   {
-    href: "/admin/cashbook", label: "Cash book", access: "all",
+    href: "/admin/cashbook", label: "Finance Management", access: "all",
     children: [
-      { href: "/admin/cashbook", label: "Cash book", access: "cashbook" },
-      { href: "/admin/donations", label: "Credit Voucher", access: "donations" },
-      { href: "/admin/cashbook/issue", label: "Debit Voucher", access: "cashbook" },
-      { href: "/admin/cashbook/transfer", label: "Journal Voucher", access: "cashbook" },
-      { href: "/admin/cashbook/expenses", label: "Admin expenses", access: "cashbook" },
+      { href: "/admin/cashbook", label: "Account book", access: "cashbook" },
+      { href: "/admin/donations", label: "Money In (Credit)", access: "donations" },
+      { href: "/admin/cashbook/issue", label: "Money Out (Debit)", access: "cashbook" },
+      { href: "/admin/cashbook/transfer", label: "Move Money (Journal)", access: "cashbook" },
+      { href: "/admin/cashbook/expenses", label: "Office expenses", access: "cashbook" },
       { href: "/admin/cashbook/requests", label: "Change requests", access: "super" },
     ],
   },
