@@ -16,8 +16,8 @@ const L = {
 };
 const has = (b?: Bi | null, lang: Locale = "en") => Boolean(b && t(b, lang)?.trim());
 
-/** "Arch card": the photo sits in an arch with a row of contact buttons resting on its lower edge,
-    and the member's details are listed underneath. Plain links only, so it works with no script. */
+/** Round portrait card: a round photo with a ring, name and role, a row of round contact buttons,
+    then the member's details. Plain links only, so it works with no script. */
 export function TeamCard({ m, lang }: { m: TeamMember; lang: Locale }) {
   const name = t(m.name, lang);
   const wa = waNumber(m.whatsapp || m.phone);
@@ -36,34 +36,33 @@ export function TeamCard({ m, lang }: { m: TeamMember; lang: Locale }) {
 
   return (
     <article className="card-flat flex h-full flex-col rounded-2xl border border-line bg-surface p-4 pb-5">
-      <div className="relative mx-auto w-full max-w-64">
-        <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-t-[999px] rounded-b-2xl bg-wash-strong text-muted-soft">
-          {m.photo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={optimize(m.photo_url, { w: 480, h: 600, crop: "fill" })} alt={name} loading="lazy" className="size-full object-cover" />
-          ) : (
-            <PersonIcon className="size-16" />
-          )}
-        </div>
-        {m.since_year && <span className="absolute start-2 top-[14%] rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-green shadow-sm">{t(L.since, lang)} {m.since_year}</span>}
-        {chips.length > 0 && (
-          <ul className="absolute inset-x-0 -bottom-5 flex flex-wrap justify-center gap-1.5 px-1">
-            {chips.map((c) => (
-              <li key={c.href}>
-                <a href={c.href} aria-label={c.label} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="flex size-10 items-center justify-center rounded-full border border-line bg-surface text-green shadow-md transition hover:bg-green hover:text-white focus-visible:bg-green focus-visible:text-white">
-                  <c.Icon className="size-5" />
-                </a>
-              </li>
-            ))}
-          </ul>
+      <div className="mx-auto flex size-32 items-center justify-center overflow-hidden rounded-full bg-wash-strong text-muted-soft ring-2 ring-green ring-offset-4 ring-offset-surface sm:size-36">
+        {m.photo_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={optimize(m.photo_url, { w: 360, h: 360, crop: "fill" })} alt={name} loading="lazy" className="size-full object-cover" />
+        ) : (
+          <PersonIcon className="size-14" />
         )}
       </div>
 
-      <div className={`text-center ${chips.length ? "mt-9" : "mt-5"}`}>
+      <div className="mt-4 text-center">
         <h2 className="!text-lg !font-semibold break-words">{name}</h2>
         <p className="text-sm font-medium text-green">{t(m.role_title, lang)}</p>
+        {m.since_year && <span className="mt-2 inline-block rounded-full border border-line px-3 py-0.5 text-xs font-semibold text-muted">{t(L.since, lang)} {m.since_year}</span>}
       </div>
+
+      {chips.length > 0 && (
+        <ul className="mt-4 flex flex-wrap justify-center gap-2">
+          {chips.map((c) => (
+            <li key={c.href}>
+              <a href={c.href} aria-label={c.label} {...(c.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="flex size-11 items-center justify-center rounded-full bg-green text-white transition hover:bg-green-deep focus-visible:bg-green-deep">
+                <c.Icon className="size-5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {m.bio && has(m.bio, lang) && (
         <details className="group mt-3 text-center text-sm text-muted">

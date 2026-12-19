@@ -5,9 +5,9 @@ import { SaveConfirm } from "@/components/admin/SaveConfirm";
 /** One voucher screen laid out like an accounts program: title band, voucher no / date / cash in hand,
     the entry area, Urdu narration, currency notes and a Save · Clear · Print · Close bar. */
 const HELP: Record<string, string[]> = {
-  "Debit Voucher": ["Choose a case (help money) or the Expense head tab (office expense).", "Write what it is for and the amount, then press Add line. Add more lines if needed.", "Press Save. Check the summary and say OK.", "To see, edit or remove an old voucher press Open, pick it from the list."],
-  "Credit Voucher": ["Find the member or write the donor name.", "Write the amount and how it was received.", "Press Save. Then print the receipt from the list below.", "To see, edit or remove an old receipt press Open, pick it from the list."],
-  "Journal Voucher": ["Pick the account the money goes to (Dr) and the account it comes from (Cr).", "Write the amount and a short reason.", "Press Save.", "To see or remove an old one press Open."],
+  "Debit Voucher": ["Choose who the money is for: a help case or an office expense.", "Write the amount.", "Press Save, then OK. For more than one payment press Add another."],
+  "Credit Voucher": ["Search the member, or write the donor name.", "Write the amount.", "Press Save. The receipt is ready to print."],
+  "Journal Voucher": ["Choose where the money goes and where it comes from.", "Write the amount and a short reason.", "Press Save."],
 };
 
 export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate, cashLabel, cash, openPrefix, closeHref, printHref, saveLabel = "Save", children }: {
@@ -17,10 +17,10 @@ export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate
   return (
     <div className="mb-8">
       {HELP[title] && (
-        <details className="mb-3 max-w-xl rounded-2xl border border-line bg-surface px-4 py-3">
-          <summary className="min-h-8 cursor-pointer font-semibold text-ink">How to fill this page</summary>
-          <ol className="mt-2 list-decimal space-y-1 ps-5 text-sm text-ink-soft">{HELP[title].map((t) => <li key={t}>{t}</li>)}</ol>
-        </details>
+        <ol className="mb-3 grid gap-2 sm:grid-cols-3">{HELP[title].map((t, i) => (
+          <li key={t} className="flex items-start gap-3 rounded-2xl border border-line bg-surface px-3 py-3 text-sm text-ink">
+            <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span><span className="min-w-0 break-words">{t}</span>
+          </li>))}</ol>
       )}
       <form action={action} className="card-flat overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="border-b border-line bg-ink px-4 py-3 text-white sm:px-6"><h2 className="font-display text-xl font-semibold !text-white">{title}</h2><p className="text-sm text-white/75">{subtitle}</p></div>
@@ -35,7 +35,7 @@ export function VoucherShell({ title, subtitle, action, voucherNo, date, maxDate
         <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-line bg-wash p-3 sm:flex sm:flex-wrap sm:px-6">
           <SaveConfirm title={title} className={`${btnCls} col-span-2 sm:col-span-1 sm:min-w-28`}>{saveLabel}</SaveConfirm>
           <button type="reset" className={`${btn2Cls} sm:min-w-28`}>Clear</button>
-          <Link href={`/admin/cashbook/open?prefix=${openPrefix}`} className={`${btn2Cls} sm:min-w-28`}>Open</Link>
+          <Link href={`/admin/cashbook/open?prefix=${openPrefix}`} className={`${btn2Cls} sm:min-w-28`}>Old vouchers</Link>
           {printHref ? <a href={printHref} target="_blank" rel="noopener" className={`${btn2Cls} sm:min-w-28`}>Print last</a> : <span className={`${btn2Cls} cursor-not-allowed opacity-40 sm:min-w-28`} aria-disabled>Print</span>}
           <Link href={closeHref} className={`${btn2Cls} sm:min-w-28`}>Close</Link>
         </div>
