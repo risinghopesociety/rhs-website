@@ -38,9 +38,9 @@ export default async function DebitVoucher({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <H1 sub="Money going out: charity fund issued to approved cases and administrative expenses. One voucher can carry several lines.">Debit Voucher</H1>
+      <H1 sub="Use this when money goes out: help money for a case, or an office expense.">Debit Voucher</H1>
       <Flash ok={sp.ok} error={sp.error} />
-      <VoucherShell title="Debit Voucher" subtitle="Charity Fund Issue · Admin expense" action={issueDebit} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
+      <VoucherShell title="Debit Voucher" subtitle="Money Out · help money or office expense" action={issueDebit} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
         cashLabel="Cash in hand" cash={mainCash} openPrefix="PV" closeHref="/admin/cashbook" printHref={rows[0] ? `/admin/cashbook/voucher/${rows[0].id}/pdf` : null} saveLabel="Save voucher">
         <input type="hidden" name="account" value={(active.find((a) => a.is_default) ?? active[0])?.id ?? ""} />
         <LineGrid cases={caseOpts} heads={headOpts} initialKind={sp.kind === "expense" ? "head" : "grant"} />

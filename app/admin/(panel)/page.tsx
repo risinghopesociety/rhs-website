@@ -14,31 +14,32 @@ const MSG: Record<string, string> = { forbidden: "Your role cannot open that pag
 
 type Job = { href: string; title: string; hint: string; need?: Parameters<typeof hasModule>[1] };
 const JOBS: Job[] = [
-  { href: "/admin/donations", title: "Receive donation", hint: "Someone gave money. Write it and print the receipt.", need: "donations" },
-  { href: "/admin/cashbook/issue", title: "Give help money", hint: "Pay a case or an office expense.", need: "cashbook" },
+  { href: "/admin/donations", title: "Money in", hint: "Someone gave money. Print the receipt.", need: "donations" },
+  { href: "/admin/cashbook/issue", title: "Money out", hint: "Pay a case or an office expense.", need: "cashbook" },
   { href: "/admin/cashbook/issue?kind=expense", title: "Add office expense", hint: "Transport, stationery and so on.", need: "cashbook" },
-  { href: "/admin/cashbook/transfer", title: "Move money", hint: "From one account to another.", need: "cashbook" },
+  { href: "/admin/cashbook/transfer", title: "Move money", hint: "From cash to the bank, and so on.", need: "cashbook" },
   { href: "/admin/help", title: "Charity cases", hint: "See, approve or follow a help request.", need: "help" },
   { href: "/admin/members", title: "Members", hint: "Find, approve or correct a member.", need: "members" },
-  { href: "/admin/cashbook", title: "Cash book", hint: "See every rupee in and out.", need: "cashbook" },
+  { href: "/admin/cashbook", title: "Finance Management", hint: "See every rupee in and out.", need: "cashbook" },
   { href: "/admin/messages", title: "Messages", hint: "Read what people wrote to us.", need: "messages" },
 ];
 
 function Todo({ items }: { items: [number, string, string][] }) {
   const open = items.filter(([n]) => n > 0);
+  const sum = open.reduce((a, [n]) => a + n, 0);
   return (
     <section className="mb-7">
-      <h2 className="mb-3 !text-lg !font-semibold">What needs you now</h2>
+      <h2 className="mb-3 !text-lg !font-semibold">Waiting for you{sum > 0 && <span className="ms-2 inline-flex min-w-7 items-center justify-center rounded-full bg-danger px-2 text-sm font-bold text-white">{sum > 99 ? "99+" : sum}</span>}</h2>
       {open.length === 0 ? (
-        <p className="rounded-2xl border border-line bg-surface px-4 py-4 font-medium text-ink">Nothing is waiting. All work is done.</p>
+        <p className="rounded-2xl border border-line bg-surface px-4 py-4 font-medium text-ink">All done. Nothing is waiting.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {open.map(([n, text, href]) => (
             <li key={text}>
-              <Link href={href} className="flex min-h-14 items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3 hover:border-ink/40">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-danger text-base font-bold text-white">{n > 99 ? "99+" : n}</span>
-                <span className="min-w-0 flex-1 break-words font-semibold text-ink">{text}</span>
-                <span className="shrink-0 text-sm font-semibold text-ink underline">Open</span>
+              <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-wash">
+                <span className="min-w-8 shrink-0 text-center font-display text-xl font-bold text-danger">{n > 99 ? "99+" : n}</span>
+                <span className="min-w-0 flex-1 break-words font-medium text-ink">{text}</span>
+                <span aria-hidden className="shrink-0 text-ink-soft">›</span>
               </Link>
             </li>
           ))}
@@ -88,8 +89,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <H1 sub="Your work is listed below.">{hello}</H1>
         <Flash error={e ? MSG[e] : undefined} />
         <Todo items={[
-          [badges["/admin/verifications"] ?? 0, "Cases waiting for your verification", "/admin/verifications?t=pending"],
-          [badges["/admin/messages"] ?? 0, "New messages to read", "/admin/messages"],
+          [badges["/admin/verifications"] ?? 0, "Cases to verify", "/admin/verifications?t=pending"],
+          [badges["/admin/messages"] ?? 0, "New messages", "/admin/messages"],
         ]} />
         <QuickWork staff={staff} />
         {verified > 0 && <section className="mb-7"><div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{tile("Verified by you", verified, "/admin/verifications?t=verified")}</div></section>}
@@ -122,36 +123,31 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <H1 sub="Everything that needs you is first. Tap a card to start.">{hello}</H1>
+      <H1 sub="What is waiting is first. Tap a card to start.">{hello}</H1>
       <Flash error={e ? MSG[e] : undefined} />
       <Todo items={[
-        [badges["/admin/help"] ?? 0, "New charity help requests", "/admin/help?s=New"],
-        [assigned, "Cases sent to a member, waiting for his verification", "/admin/help?s=Assigned"],
-        [badges["/admin/members"] ?? 0, "Members waiting for your approval", "/admin/members?status=Underprocess"],
+        [badges["/admin/help"] ?? 0, "New help requests", "/admin/help?s=New"],
+        [assigned, "Cases with a member for verification", "/admin/help?s=Assigned"],
+        [badges["/admin/members"] ?? 0, "Members to approve", "/admin/members?status=Underprocess"],
         [badges["/admin/cashbook/requests"] ?? 0, "Voucher change requests", "/admin/cashbook/requests"],
-        [badges["/admin/messages"] ?? 0, "Unread messages", "/admin/messages"],
+        [badges["/admin/messages"] ?? 0, "New messages", "/admin/messages"],
       ]} />
       <QuickWork staff={staff} />
       <section className="mb-7">
-        <h2 className="mb-3 !text-lg !font-semibold">Money</h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {tile("Cash balance now", rs(Number(cash.total_in) - Number(cash.total_out)), "/admin/cashbook")}
-          {tile("Received this month", rs(cash.month_in), "/admin/cashbook")}
-          {tile("Spent this month", rs(cash.month_out), "/admin/cashbook")}
-          {tile("Active members", active, "/admin/members?status=Active")}
-        </div>
-      </section>
-      <section className="mb-7">
-        <h2 className="mb-3 !text-lg !font-semibold">Help cases</h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {tile("Under process", working, "/admin/help?s=Under%20Process")}
-          {tile("Completed", completed, "/admin/help?s=Completed")}
+        <h2 className="mb-3 !text-lg !font-semibold">At a glance</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {tile("Money in hand", rs(Number(cash.total_in) - Number(cash.total_out)), "/admin/cashbook")}
+          {tile("Came in this month", rs(cash.month_in), "/admin/cashbook")}
+          {tile("Went out this month", rs(cash.month_out), "/admin/cashbook")}
+          {tile("Members", active, "/admin/members?status=Active")}
+          {tile("Cases in progress", working, "/admin/help?s=Under%20Process")}
+          {tile("Cases finished", completed, "/admin/help?s=Completed")}
         </div>
       </section>
       {evs.length > 0 && (
-        <section className="mb-7">
-          <h2 className="mb-3 !text-lg !font-semibold">Latest on cases</h2>
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        <details className="mb-7 rounded-2xl border border-line bg-surface">
+          <summary className="min-h-12 cursor-pointer px-4 py-3 font-semibold text-ink">Recent work on cases</summary>
+          <ul className="divide-y divide-line border-t border-line">
             {evs.map((x) => {
               const c = caseNames.get(x.grant_id);
               return (
@@ -165,7 +161,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               );
             })}
           </ul>
-        </section>
+        </details>
       )}
     </>
   );

@@ -21,18 +21,22 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <H1 sub="Charity Fund Received. Every donation issues a receipt voucher and adds an entry to the cash book.">Credit Voucher</H1>
+      <H1 sub="Use this when money comes in: a donation or a member fee. A receipt is made for you.">Credit Voucher</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
-      <VoucherShell title="Credit Voucher" subtitle="Charity Fund Received" action={addDonation} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
+      <VoucherShell title="Credit Voucher" subtitle="Money In · donation received" action={addDonation} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
         cashLabel="Cash in hand" cash={mainCash} openPrefix="RV" closeHref="/admin/cashbook" printHref={lastVoucher ? `/admin/cashbook/voucher/${lastVoucher}/pdf` : null} saveLabel="Save and issue receipt">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="min-w-0 sm:col-span-2 lg:col-span-3"><MemberPicker key={sp.ok} /></div>
-          <div><Label htmlFor="donor_name">Donor name (non-member only)</Label><input id="donor_name" name="donor_name" className={inputCls} /></div>
+          <div className="sm:col-span-2 lg:col-span-1"><Label htmlFor="donor_name">Not a member? Write the donor name</Label><input id="donor_name" name="donor_name" className={inputCls} /></div>
           <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
-          <div><Label htmlFor="method">Method</Label><input id="method" name="method" placeholder="Bank, Cash, JazzCash…" className={inputCls} /></div>
-          <div><Label htmlFor="reference">Reference / slip no.</Label><input id="reference" name="reference" className={inputCls} /></div>
-          <div className="sm:col-span-2 lg:col-span-3"><Label htmlFor="note">Narration</Label><input id="note" name="note" className={inputCls} /></div>
+          <div><Label htmlFor="method">How was it received?</Label><select id="method" name="method" defaultValue="Cash" className={inputCls}>{["Cash", "Bank", "JazzCash", "EasyPaisa", "Cheque", "Other"].map((m) => <option key={m}>{m}</option>)}</select></div>
+          <details className="sm:col-span-2 lg:col-span-3"><summary className="min-h-11 cursor-pointer py-2 font-medium text-green">More details (not needed)</summary>
+            <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div><Label htmlFor="reference">Slip or reference number</Label><input id="reference" name="reference" className={inputCls} /></div>
+              <div><Label htmlFor="note">Note</Label><input id="note" name="note" className={inputCls} /></div>
+            </div>
+          </details>
         </div>
       </VoucherShell>
     </>

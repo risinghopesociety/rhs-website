@@ -46,7 +46,7 @@ export default async function VoucherRequests({ searchParams }: { searchParams: 
 
   return (
     <>
-      <Link href="/admin/cashbook" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← Cash book</Link>
+      <Link href="/admin/cashbook" className="mb-2 inline-flex min-h-11 items-center text-green hover:underline">← Finance Management</Link>
       <H1 sub="Staff cannot change a saved voucher. They ask here, and nothing changes until you approve.">Voucher requests</H1>
       <Flash ok={sp.ok} error={sp.error} />
       <h2 className="mb-3 !text-xl !font-semibold">Waiting <span className="font-normal text-muted">· {waiting.length}</span></h2>

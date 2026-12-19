@@ -33,7 +33,7 @@ export default async function CharityTransfer({ searchParams }: { searchParams: 
 
   return (
     <>
-      <H1 sub="Move charity money from one of your accounts to another, for example cash in hand to the bank. This is not money in or out of the organisation.">Journal Voucher</H1>
+      <H1 sub="Use this to move money between your own accounts, for example from cash to the bank. No money comes in or goes out.">Journal Voucher</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
       <section aria-label="Accounts" className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -52,18 +52,18 @@ export default async function CharityTransfer({ searchParams }: { searchParams: 
       </section>
 
       {active.length < 2 ? <p className="mb-6 rounded-2xl border border-line bg-surface p-4 text-muted">You need two accounts to make a journal voucher. Add one below, for example your bank account.</p> : (
-        <VoucherShell title="Journal Voucher" subtitle="Charity Transfer between your own accounts" action={issueTransfer} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
+        <VoucherShell title="Journal Voucher" subtitle="Move Money · between your own accounts" action={issueTransfer} voucherNo={no} date={todayKarachi()} maxDate={todayKarachi()}
           cashLabel="Cash in hand" cash={balances.get(accounts.find((a) => a.is_default)?.id ?? "") ?? 0} openPrefix="TV" closeHref="/admin/cashbook"
           printHref={last ? `/admin/cashbook/voucher/${last}/pdf` : null} saveLabel="Save voucher">
           <div className="overflow-hidden rounded-xl border border-line">
-            <div className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line bg-wash px-4 py-2 text-sm font-medium text-muted"><span>A/c</span><span>Dr / Cr</span></div>
+            <div className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-line bg-wash px-4 py-2 text-sm font-medium text-muted"><span>Which accounts?</span><span></span></div>
             <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
-              <div><Label htmlFor="to">To account <span className="font-normal text-muted">(Debit, receives)</span></Label><select id="to" name="to" defaultValue={active[1]?.id} className={inputCls}>{active.map((a) => <option key={a.id} value={a.id}>{a.name} ({rs(balances.get(a.id) ?? 0)})</option>)}</select></div>
-              <div><Label htmlFor="from">From account <span className="font-normal text-muted">(Credit, gives)</span></Label><select id="from" name="from" className={inputCls}>{active.map((a) => <option key={a.id} value={a.id}>{a.name} ({rs(balances.get(a.id) ?? 0)})</option>)}</select></div>
+              <div><Label htmlFor="to">Money goes to <span className="font-normal text-muted">(receives)</span></Label><select id="to" name="to" defaultValue={active[1]?.id} className={inputCls}>{active.map((a) => <option key={a.id} value={a.id}>{a.name} ({rs(balances.get(a.id) ?? 0)})</option>)}</select></div>
+              <div><Label htmlFor="from">Money comes from <span className="font-normal text-muted">(gives)</span></Label><select id="from" name="from" className={inputCls}>{active.map((a) => <option key={a.id} value={a.id}>{a.name} ({rs(balances.get(a.id) ?? 0)})</option>)}</select></div>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="sm:col-span-2"><Label htmlFor="details">Narration</Label><input id="details" name="details" required minLength={2} maxLength={200} placeholder="e.g. Deposited in the bank" className={inputCls} /></div>
+            <div className="sm:col-span-2"><Label htmlFor="details">Reason</Label><input id="details" name="details" required minLength={2} maxLength={200} placeholder="e.g. Deposited in the bank" className={inputCls} /></div>
             <div><Label htmlFor="amount">Amount (Rs.)</Label><input id="amount" name="amount" inputMode="numeric" required className={inputCls} /></div>
           </div>
         </VoucherShell>

@@ -51,7 +51,7 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <H1 sub="Every receipt, payment and transfer voucher posts here by itself. Entries are never deleted; a cancelled voucher adds opposite entries.">Cash book</H1>
+      <H1 sub="Every voucher you save is written here by itself. Nothing is ever erased.">Finance Management</H1>
       <Flash ok={sp.ok} error={sp.error} />
 
       <section aria-label="Account balances" className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -63,18 +63,18 @@ export default async function Cashbook({ searchParams }: { searchParams: Promise
       </section>
       <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Link href="/admin/donations" className={btn2Cls}>Credit Voucher</Link>
-        <Link href="/admin/cashbook/issue" className={btn2Cls}>Debit Voucher</Link>
-        <Link href="/admin/cashbook/transfer" className={btn2Cls}>Journal Voucher</Link>
-        <Link href="/admin/cashbook/expenses" className={btn2Cls}>Admin expenses</Link>
+        <Link href="/admin/cashbook/issue" className={btn2Cls}>Money Out</Link>
+        <Link href="/admin/cashbook/transfer" className={btn2Cls}>Move Money</Link>
+        <Link href="/admin/cashbook/expenses" className={btn2Cls}>Office expenses</Link>
         {staff.role === "super_admin" && <Link href="/admin/cashbook/requests" className={btn2Cls}>Voucher requests{(waitingReqs ?? 0) > 0 && ` (${waitingReqs})`}</Link>}
       </div>
 
       <Card className="mb-6">
-        <h2 className="text-xl font-bold">Open the cash book</h2>
+        <h2 className="text-xl font-bold">Open the account book</h2>
         <form action="/admin/cashbook" className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="sm:w-56"><Label htmlFor="m">Month</Label><input id="m" name="m" type="month" required defaultValue={ym} max={thisMonth} className={inputCls} /></div>
           <div className="sm:w-64"><Label htmlFor="a">Account</Label><select id="a" name="a" defaultValue={acc} className={inputCls}><option value="">All accounts</option>{accounts.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-          <PBtn className={`${btnCls} w-full sm:w-auto`}>Open cash book</PBtn>
+          <PBtn className={`${btnCls} w-full sm:w-auto`}>Open account book</PBtn>
           {isOpen && <Link href="/admin/cashbook" className={`${btn2Cls} w-full sm:w-auto`}>Close</Link>}
         </form>
         {!isOpen && <p className="mt-3 text-sm text-muted">Pick a month and press Open. Only that month is loaded.</p>}
