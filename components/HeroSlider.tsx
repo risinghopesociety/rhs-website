@@ -87,7 +87,7 @@ export function HeroSlider({ slides, labels }: { slides: SlideView[]; labels: La
                 aria-selected={idx === i}
                 aria-label={s.title}
                 onClick={() => setI(idx)}
-                className="group flex h-6 items-center"
+                className="group flex h-8 min-w-6 items-center justify-center px-1"
               >
                 <span
                   className={cn(

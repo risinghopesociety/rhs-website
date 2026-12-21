@@ -9,10 +9,10 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
   const col = (title: string, items: { href: string; label: string }[]) => (
     <div>
       <h2 className="font-sans text-base font-semibold text-ink">{title}</h2>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-3 space-y-1">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={base + i.href} className="text-sm text-ink hover:underline">
+            <Link href={base + i.href} className="inline-block py-1.5 text-sm text-ink hover:underline">
               {i.label}
             </Link>
           </li>
@@ -61,18 +61,18 @@ export function Footer({ lang, site, apkUrl }: { lang: Locale; site: SiteSetting
         <div>
           <h2 className="font-sans text-base font-semibold text-ink">{t(UI.common.contactUs, lang)}</h2>
           <ul className="mt-4 space-y-3 text-sm text-ink">
-            {site.phone && <li dir="ltr" className="text-start"><a href={`tel:${site.phone.replace(/\s|-/g, "")}`} className="hover:underline">{site.phone}</a></li>}
-            {site.email && <li dir="ltr" className="break-all text-start"><a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a></li>}
-            <li><Link href={`${base}/contact`} className="font-semibold text-ink underline">{t(UI.common.contactUs, lang)}</Link></li>
+            {site.phone && <li dir="ltr" className="text-start"><a href={`tel:${site.phone.replace(/\s|-/g, "")}`} className="inline-block py-1.5 hover:underline">{site.phone}</a></li>}
+            {site.email && <li dir="ltr" className="break-all text-start"><a href={`mailto:${site.email}`} className="inline-block py-1.5 hover:underline">{site.email}</a></li>}
+            <li><Link href={`${base}/contact`} className="inline-block py-1.5 font-semibold text-ink underline">{t(UI.common.contactUs, lang)}</Link></li>
           </ul>
         </div>
       </div>
       <div className="border-t border-line">
         <div className="container-x flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted">
           <p>© {new Date().getFullYear()} {t(site.name, lang)}, {t(site.location, lang)}</p>
-          <p className="flex gap-5">
-            <Link href={`${base}/privacy`} className="hover:underline">{t(UI.common.privacy, lang)}</Link>
-            <Link href={`${base}/terms`} className="hover:underline">{t(UI.common.terms, lang)}</Link>
+          <p className="flex gap-3">
+            <Link href={`${base}/privacy`} className="inline-block py-2 hover:underline">{t(UI.common.privacy, lang)}</Link>
+            <Link href={`${base}/terms`} className="inline-block px-1 py-2 hover:underline">{t(UI.common.terms, lang)}</Link>
           </p>
         </div>
       </div>
