@@ -7,6 +7,8 @@ import { PAGE_SIZE, pageOf, safeTerm } from "@/lib/admin/util";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Charity help" };
+
 // The seven stages, in the order a case travels. "Approved" is everything the verification approved (even if work or closing came later).
 const TABS = [["", "All"], ["New", "New"], ["Assigned", "Assigned"], ["Approved", "Approved"], ["Rejected", "Rejected"], ["Under Process", "Under process"], ["Closed", "Completed / Closed"]] as const;
 
@@ -52,7 +54,7 @@ export default async function HelpList({ searchParams }: { searchParams: Promise
               <Badge value={stageOf(g.status, g.decision)} />
             </div>
             <p className="mt-2 break-words text-sm">{g.help_type} · <strong>{rs(g.amount_required)}</strong></p>
-            <p className="break-words text-sm text-muted">{g.cnic}{g.mobile && <> · <a href={`tel:${g.mobile}`} className="underline">{g.mobile}</a></>}</p>
+            <p className="break-words text-sm text-muted">{g.cnic}{g.mobile && <> · <a href={`tel:${g.mobile}`} className="inline-block py-1.5 underline">{g.mobile}</a></>}</p>
             {g.status !== "Closed" && (() => {
               const days = Math.max(0, Math.floor((Date.now() - new Date(g.updated_at ?? g.created_at).getTime()) / 86_400_000));
               return <p className={cn("text-sm", days >= 7 ? "font-semibold text-danger" : "text-muted")}>{g.assigned_to ? `With ${g.assigned_to} · ` : "Not assigned · "}last update {days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`}{days >= 7 && " · needs a look"}</p>;

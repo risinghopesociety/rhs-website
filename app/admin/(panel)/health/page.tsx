@@ -3,6 +3,8 @@ import { requireModule } from "@/lib/admin/auth";
 import { cloudinarySelfTest, type Step } from "@/lib/cloudinary";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export const metadata = { title: "Site health" };
+
 const ENV: { name: string; need: "required" | "optional"; why: string }[] = [
   { name: "NEXT_PUBLIC_SUPABASE_URL", need: "required", why: "database address" },
   { name: "NEXT_PUBLIC_SUPABASE_ANON_KEY", need: "required", why: "public database key" },

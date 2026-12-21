@@ -8,6 +8,8 @@ import { VoucherDetail } from "@/components/admin/VoucherDetail";
 import { VoucherShell } from "@/components/admin/VoucherShell";
 import { nextVoucherNo } from "@/lib/vouchers";
 
+export const metadata = { title: "Money In" };
+
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; v?: string }> }) {
   await requireModule("donations");
   const sp = await searchParams;

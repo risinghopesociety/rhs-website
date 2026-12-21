@@ -9,6 +9,8 @@ import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { VOUCHER_COLS, loadRefs, nextVoucherNo, type Voucher } from "@/lib/vouchers";
 
+export const metadata = { title: "Money Out" };
+
 export default async function DebitVoucher({ searchParams }: { searchParams: Promise<{ q?: string; kind?: string; ok?: string; error?: string; v?: string }> }) {
   await requireModule("cashbook");
   const sp = await searchParams;

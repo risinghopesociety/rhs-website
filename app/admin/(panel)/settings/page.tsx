@@ -6,6 +6,8 @@ import { defaultSite, type SiteSettings } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
+export const metadata = { title: "Settings" };
+
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireModule("setup");
   const sp = await searchParams;

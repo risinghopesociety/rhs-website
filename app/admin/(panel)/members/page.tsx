@@ -9,6 +9,8 @@ import { effectiveStatus } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
+export const metadata = { title: "Members" };
+
 const STATUSES = ["Underprocess", "Active", "Expired", "Banned"] as const;
 
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string; ok?: string; error?: string }> }) {

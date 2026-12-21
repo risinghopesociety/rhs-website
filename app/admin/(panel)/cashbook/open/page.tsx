@@ -6,6 +6,8 @@ import { getStaff, hasModule } from "@/lib/admin/auth";
 import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Old vouchers" };
+
 const KINDS = {
   PV: { kind: "payment", title: "Debit Voucher", back: "/admin/cashbook/issue" },
   RV: { kind: "receipt", title: "Credit Voucher", back: "/admin/donations" },

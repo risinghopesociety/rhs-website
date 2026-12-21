@@ -4,6 +4,8 @@ import { requireModule } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
+export const metadata = { title: "Messages" };
+
 export default async function Messages({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireModule("messages");
   const sp = await searchParams;

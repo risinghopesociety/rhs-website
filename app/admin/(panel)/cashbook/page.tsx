@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 import { loadRefs } from "@/lib/vouchers";
 
+export const metadata = { title: "Finance Management" };
+
 const shift = (ym: string, by: number) => {
   const [y, m] = ym.split("-").map(Number);
   const d = new Date(Date.UTC(y, m - 1 + by, 1));

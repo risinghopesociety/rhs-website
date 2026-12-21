@@ -3,6 +3,8 @@ import { H1, Badge, dmy, rs } from "@/components/admin/ui";
 import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Search" };
+
 /** One search for everything: members, charity cases and vouchers. Each group shows only what this person may open. */
 export default async function SearchAll({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const staff = await requireStaff();

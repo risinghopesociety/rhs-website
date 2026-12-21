@@ -3,6 +3,8 @@ import { Badge, H1, dmy } from "@/components/admin/ui";
 import { hasModule, requireStaff } from "@/lib/admin/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export const metadata = { title: "Verifications" };
+
 type Row = { id: string; crn: string; name: string; help_type: string; address: string; assigned_at: string | null; created_at: string; assigned_to: string; verification_status: string };
 const TABS = [["all", "All"], ["pending", "Pending"], ["verified", "Verified"]] as const;
 

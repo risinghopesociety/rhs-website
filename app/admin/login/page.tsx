@@ -6,6 +6,7 @@ import { PasswordField } from "@/components/admin/PasswordField";
 
 const MESSAGES: Record<string, string> = {
   invalid: "Wrong email or password.",
+  rate: "Too many tries. Please wait 15 minutes and try again.",
   noaccess: "This account has no staff role yet. Ask a super admin to give you one.",
   reset: "Your password was changed. Sign in with the new one.",
   config: "The database is not connected yet (Supabase keys are missing).",

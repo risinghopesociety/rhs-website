@@ -9,6 +9,8 @@ import { todayKarachi } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { VOUCHER_COLS, loadRefs, type Voucher } from "@/lib/vouchers";
 
+export const metadata = { title: "Office expenses" };
+
 const shift = (ym: string, by: number) => {
   const [y, m] = ym.split("-").map(Number);
   const d = new Date(Date.UTC(y, m - 1 + by, 1));

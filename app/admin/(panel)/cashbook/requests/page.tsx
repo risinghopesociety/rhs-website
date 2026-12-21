@@ -7,6 +7,8 @@ import { requireStaff } from "@/lib/admin/auth";
 import { dmyTimeKarachi } from "@/lib/case-ledger";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Change requests" };
+
 export default async function VoucherRequests({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff(["super_admin"]);
   const sp = await searchParams;
@@ -33,7 +35,7 @@ export default async function VoucherRequests({ searchParams }: { searchParams: 
         {r.status === "Pending" && (
           <form action={decideVoucherRequest} className="mt-3 space-y-2">
             <input type="hidden" name="id" value={r.id} />
-            <input name="note" maxLength={300} placeholder="Note (optional)" className={inputCls} />
+            <input name="note" aria-label="Note" maxLength={300} placeholder="Note (optional)" className={inputCls} />
             <div className="grid grid-cols-2 gap-2">
               <button name="decision" value="approve" className={`${btnCls} !px-2`}>Approve</button>
               <ConfirmButton name="decision" value="reject" message="Reject this request?" className={`${btn2Cls} !px-2`}>Reject</ConfirmButton>

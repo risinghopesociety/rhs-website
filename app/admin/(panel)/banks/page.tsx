@@ -4,6 +4,8 @@ import { requireModule } from "@/lib/admin/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PBtn } from "@/components/Busy";
 
+export const metadata = { title: "Bank accounts" };
+
 export default async function BanksPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireModule("setup");
   const sp = await searchParams;
