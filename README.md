@@ -228,3 +228,11 @@ Run `supabase/migrations/0019_public_verification_evidence.sql` after 0018.
 - **Vouchers made simple**: each screen shows 3 numbered steps. Debit: choose a case or an office expense and write the amount; the line is added by itself, "Add another" is only for more lines, and "What is it for?" is optional. Credit: payment method is a list (Cash, Bank, JazzCash, EasyPaisa, Cheque, Other); slip number and note are under "More details". Journal: "Money goes to / comes from". "Open" is now "Old vouchers".
 - **Dashboard**: "Waiting for you" is one compact list with a total; "At a glance" has six plain tiles; recent case work is folded away.
 - No new migration.
+
+## v30 (audit fixes)
+- Security headers on every page (nosniff, frame protection, referrer policy, permissions policy, HSTS).
+- Admin login: 8 tries per email and 30 per address in 15 minutes ("Too many tries"). If the limiter cannot answer, login still works.
+- Footer links, hero dots and phone links have bigger tap areas on mobile; one unlabeled note box labelled.
+- Every admin page now has its own browser-tab title.
+- Added `.gitignore` and `.env.example`; removed a stray `.whl` file and `tsconfig.tsbuildinfo`.
+- No new migration.
